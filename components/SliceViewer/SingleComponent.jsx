@@ -1,8 +1,49 @@
 import React, { useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import validator from  "@/lib/slices/sliceValidator";
+import validator from "@/lib/slices/sliceValidator";
 import { default as portalData } from "../../services/portalData.json";
 import { Plus, X, HelpCircle } from "lucide-react";
+
+const labelStyle = {
+  fontSize: 12,
+  fontWeight: 500,
+  color: "#1B3A5C",
+  marginBottom: 2,
+  display: "flex",
+  alignItems: "center",
+  gap: 4,
+};
+
+const inputStyle = {
+  width: "100%",
+  height: 32,
+  border: "1px solid #E2E6EA",
+  padding: "0 8px",
+  fontSize: 12,
+  color: "#2D3540",
+  outline: "none",
+  background: "#fff",
+};
+
+const selectStyle = {
+  ...inputStyle,
+  cursor: "pointer",
+};
+
+const disabledInputStyle = {
+  ...inputStyle,
+  background: "#F7F9FB",
+  color: "#5A6370",
+  cursor: "not-allowed",
+};
+
+const alertStyle = {
+  fontSize: 12,
+  color: "#8A6D00",
+  background: "#FDF6DC",
+  border: "1px solid #F0D67A",
+  padding: "6px 10px",
+  margin: "4px 0",
+};
 
 export default function SingleComponent({ component, onSliceComponentAdd, onSliceComponentDelete, addedComponents }) {
   const [componentTypeModel] = useState({
@@ -34,11 +75,9 @@ export default function SingleComponent({ component, onSliceComponentAdd, onSlic
       "name": componentName,
       "model": componentModel
     };
-
     setComponentType("");
     setComponentName("");
     setComponentModel("");
-
     onSliceComponentAdd(nodeComponent);
   };
 
@@ -60,32 +99,21 @@ export default function SingleComponent({ component, onSliceComponentAdd, onSlic
   };
 
   const validationResult = validator.validateSingleComponent(componentType, componentName, componentModel, addedComponents);
-  const renderTooltip = (id, content) => (
-    <Tooltip id={id}>
-      {content}
-    </Tooltip>
-  );
 
-  return(
+  return (
     <div>
-      {
-        !component ?
+      {!component ? (
         <div>
-          <div className="form-row mx-1">
-            <div className="form-group slice-builder-form-group col-md-4">
-              <label htmlFor="inputComponent" className="slice-builder-label">
+          <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1.2fr auto", gap: 8, alignItems: "end" }}>
+            <div>
+              <label style={labelStyle}>
                 Component Type
-                <OverlayTrigger
-                  placement="right"
-                  delay={{ show: 100, hide: 300 }}
-                  overlay={renderTooltip("component-tooltip", portalData.helperText.componentDescription)}
-                >
-                  <HelpCircle className="mx-2 text-secondary" size={16} />
-                </OverlayTrigger>
+                <span title={portalData.helperText.componentDescription}>
+                  <HelpCircle size={13} color="#9BA3AE" />
+                </span>
               </label>
               <select
-                className="form-control form-control-sm"
-                id="componentSelect"
+                style={selectStyle}
                 value={componentType}
                 onChange={handleComponentTypeChange}
               >
@@ -98,97 +126,102 @@ export default function SingleComponent({ component, onSliceComponentAdd, onSlic
                 <option value="Storage">Storage</option>
               </select>
             </div>
-            <div className="form-group slice-builder-form-group col-md-3">
-              <label htmlFor="inputComponentName" className="slice-builder-label">Name</label>
+            <div>
+              <label style={labelStyle}>Name</label>
               <input
-                type="text" className="form-control form-control-sm" id="inputComponentName"
+                type="text"
+                style={inputStyle}
                 value={componentName}
                 onChange={handleComponentNameChange}
-                placeholder={"at least 2 characters..."}
+                placeholder="at least 2 characters..."
               />
             </div>
-            <div className="form-group slice-builder-form-group col-md-4">
-              <label htmlFor="inputComponent" className="slice-builder-label">Model</label>
+            <div>
+              <label style={labelStyle}>Model</label>
               <select
-                className="form-control form-control-sm"
-                id="componentSelect"
+                style={componentType === "" ? disabledInputStyle : selectStyle}
                 disabled={componentType === ""}
                 value={componentModel}
                 onChange={handleComponentModelChange}
               >
                 <option value="">Choose...</option>
-                {
-                  componentType !== "" &&
+                {componentType !== "" &&
                   componentTypeModel[componentType].map(model =>
                     <option value={model} key={model}>{model}</option>
                   )
                 }
               </select>
             </div>
-            <div className="form-group slice-builder-form-group col-md-1">
-              <button
-                className="btn btn-sm btn-outline-success mt-4"
-                type="button"
-                disabled={!validationResult.isValid}
-                onClick={handleComponentAdd}
-              >
-                <Plus size={16} />
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={!validationResult.isValid}
+              onClick={handleComponentAdd}
+              style={{
+                border: "1px solid #1E7A45",
+                color: "#1E7A45",
+                background: "#fff",
+                width: 32,
+                height: 32,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: validationResult.isValid ? "pointer" : "not-allowed",
+                opacity: validationResult.isValid ? 1 : 0.4,
+              }}
+            >
+              <Plus size={16} />
+            </button>
           </div>
-          {
-            componentModel !== "" && componentModel !== "" &&
-            <span className="text-sm-size mb-2 badge bg-secondary">
-              {
-                'Model Details: ' + modelDetails[componentModel]
-              }
-            </span>
-          }
-          {!validationResult.isValid && validationResult.message !== "" &&
-            <div className="my-2 mx-1 sm-alert">
-              {validationResult.message}
+          {componentModel !== "" && (
+            <div style={{
+              fontSize: 11,
+              color: "#5A6370",
+              background: "#F7F9FB",
+              border: "1px solid #E2E6EA",
+              padding: "4px 8px",
+              marginTop: 4,
+            }}>
+              Model Details: {modelDetails[componentModel]}
             </div>
-          }
+          )}
+          {!validationResult.isValid && validationResult.message !== "" && (
+            <div style={alertStyle}>{validationResult.message}</div>
+          )}
         </div>
-        :
-        <div>
-          <div className="form-row mx-1">
-            <div className="form-group slice-builder-form-group col-md-3">
-              <select
-                className="form-control form-control-sm"
-                disabled
-              >
-                <option>{component.type}</option>
-              </select>
-            </div>
-            <div className="form-group slice-builder-form-group col-md-4">
-              <input
-                type="text"
-                className="form-control form-control-sm"
-                defaultValue={component.name}
-                disabled
-              />
-            </div>
-            <div className="form-group slice-builder-form-group col-md-4">
-              <select
-                className="form-control form-control-sm"
-                disabled
-              >
-                <option>{component.model}</option>
-              </select>
-            </div>
-            <div className="form-group slice-builder-form-group col-md-1">
-              <button
-                className="btn btn-sm btn-outline-danger"
-                type="button"
-                onClick={handleComponentDelete}
-              >
-                <X size={14} />
-              </button>
-            </div>
-          </div>
+      ) : (
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "1.2fr 1fr 1.2fr auto",
+          gap: 8,
+          alignItems: "center",
+          marginBottom: 4,
+        }}>
+          <select style={disabledInputStyle} disabled>
+            <option>{component.type}</option>
+          </select>
+          <input type="text" style={disabledInputStyle} defaultValue={component.name} disabled />
+          <select style={disabledInputStyle} disabled>
+            <option>{component.model}</option>
+          </select>
+          <button
+            type="button"
+            onClick={handleComponentDelete}
+            style={{
+              border: "1px solid #D9534F",
+              color: "#D9534F",
+              background: "#fff",
+              width: 32,
+              height: 32,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            <X size={14} />
+          </button>
         </div>
-      }
+      )}
     </div>
   );
 }

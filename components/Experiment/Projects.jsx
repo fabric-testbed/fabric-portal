@@ -2,17 +2,38 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import SpinnerWithText from "../common/SpinnerWithText";
 import Pagination from "../common/Pagination";
-import ProjectsTable from "../Project/ProjectsTable";
-import RadioBtnGroup from "../common/RadioBtnGroup";
 import { getCurrentUser } from "../../services/peopleService.js";
 import { getProjects } from "../../services/projectService.js";
 import { default as portalData } from "../../services/portalData.json";
 import checkGlobalRoles from "@/lib/permissions/checkGlobalRoles";
 import toLocaleTime from "../../utils/toLocaleTime";
+import shortenStr from "../../utils/shortenStr";
 import Multiselect from 'multiselect-react-dropdown';
 import { toast } from "react-toastify";
-import Dropdown from 'react-bootstrap/Dropdown';
 import { LogIn, Search, HelpCircle } from "lucide-react";
+
+const thStyle = {
+  padding: "9px 14px",
+  background: "#F7F9FB",
+  borderBottom: "1px solid #E2E6EA",
+  fontSize: 10,
+  fontWeight: 600,
+  letterSpacing: ".08em",
+  textTransform: "uppercase",
+  color: "#9BA3AE",
+  whiteSpace: "nowrap",
+};
+
+const tdStyle = {
+  padding: "10px 14px",
+  borderBottom: "1px solid #F0F2F5",
+  fontSize: 12,
+  color: "#2D3540",
+};
+
+const getTextfromHTML = (htmlStr) => {
+  return new DOMParser().parseFromString(htmlStr, "text/html").documentElement.textContent;
+};
 
 function Projects() {
   const [projects, setProjects] = useState([]);
@@ -20,10 +41,7 @@ function Projects() {
   const [pageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
-  const [radioBtnValues, setRadioBtnValues] = useState([
-    { display: "My Projects", value: "myProjects", isActive: true },
-    { display: "All Projects", value: "allProjects", isActive: false },
-  ]);
+  const [projectType, setProjectType] = useState("myProjects");
   const [globalRoles, setGlobalRoles] = useState({
     isProjectAdmin: false,
     isFacilityOperator: false,
@@ -34,7 +52,7 @@ function Projects() {
     { name: "Software", id: 1 }, { name: "Hardware", id: 2 }, { name: "Networks", id: 3 },
     { name: "Computer systems organization", id: 4 }, { name: "Information systems", id: 5 },
     { name: "Security and privacy", id: 6 }, { name: "Human-centered computing", id: 7 }, { name: "Applied computing", id: 8 },
-    { name:  "Mathematics of computing", id: 9 }, { name: "Computing methodologies", id: 10 }, { name: "HPC", id: 11 }, { name: "RNE", id: 12}
+    { name: "Mathematics of computing", id: 9 }, { name: "Computing methodologies", id: 10 }, { name: "HPC", id: 11 }, { name: "RNE", id: 12 }
   ]);
   const [filterOption, setFilterOption] = useState("description");
   const [selectedList] = useState([]);
@@ -51,7 +69,7 @@ function Projects() {
         let loadedProjects = res2.results;
 
         loadedProjects = loadedProjects.map((p) => {
-          p.created_time  = toLocaleTime(p.created);
+          p.created_time = toLocaleTime(p.created);
           return p;
         });
 
@@ -65,10 +83,6 @@ function Projects() {
       }
     };
     loadData();
-  }, []);
-
-  const getProjectType = useCallback((btnValues) => {
-    return btnValues.filter(btn => btn.isActive)[0].value;
   }, []);
 
   const generateCommunityFilterQuery = useCallback((list) => {
@@ -92,45 +106,37 @@ function Projects() {
     const effectivePage = overrides.currentPage !== undefined ? overrides.currentPage : currentPage;
     const effectiveFilterOption = overrides.filterOption !== undefined ? overrides.filterOption : filterOption;
     const effectiveSearchQuery = overrides.searchQuery !== undefined ? overrides.searchQuery : searchQuery;
-    const effectiveBtnValues = overrides.radioBtnValues !== undefined ? overrides.radioBtnValues : radioBtnValues;
+    const effectiveProjectType = overrides.projectType !== undefined ? overrides.projectType : projectType;
     const effectiveSelectedList = overrides.selectedList;
 
     const offset = (effectivePage - 1) * pageSize;
-    let loadedProjects = [];
-    let count = 0;
     if (effectiveFilterOption === "description") {
       try {
-        const { data } = await getProjects(getProjectType(effectiveBtnValues), offset, pageSize, effectiveSearchQuery, "description");
-        loadedProjects = data.results;
-        count = data.total;
-        setProjects(loadedProjects);
-        setProjectsCount(count);
+        const { data } = await getProjects(effectiveProjectType, offset, pageSize, effectiveSearchQuery, "description");
+        setProjects(data.results);
+        setProjectsCount(data.total);
       } catch (err) {
         toast.error("Failed to load projects. Please re-try.");
       }
     } else if (effectiveFilterOption === "community") {
       try {
         const communityQuery = effectiveSelectedList && generateCommunityFilterQuery(effectiveSelectedList);
-        const { data } =  await getProjects(getProjectType(effectiveBtnValues), offset, pageSize, communityQuery, "communities");
-        loadedProjects = data.results;
-        count = data.total;
-        setProjects(loadedProjects);
-        setProjectsCount(count);
+        const { data } = await getProjects(effectiveProjectType, offset, pageSize, communityQuery, "communities");
+        setProjects(data.results);
+        setProjectsCount(data.total);
       } catch (err) {
         toast.error("Failed to load projects. Please re-try.");
       }
     } else {
       try {
-        const { data } = await getProjects(getProjectType(effectiveBtnValues), offset, pageSize);
-        loadedProjects = data.results;
-        count = data.total;
-        setProjects(loadedProjects);
-        setProjectsCount(count);
+        const { data } = await getProjects(effectiveProjectType, offset, pageSize);
+        setProjects(data.results);
+        setProjectsCount(data.total);
       } catch (err) {
         toast.error("Failed to load projects. Please re-try.");
       }
     }
-  }, [currentPage, filterOption, searchQuery, radioBtnValues, pageSize, getProjectType, generateCommunityFilterQuery]);
+  }, [currentPage, filterOption, searchQuery, projectType, pageSize, generateCommunityFilterQuery]);
 
   const handleInputChange = (e) => {
     if (searchQuery !== "" && e.target.value === "") {
@@ -142,17 +148,17 @@ function Projects() {
     }
   };
 
-  const onSelect = (list, selectedItem) => {
+  const onSelect = (list) => {
     reloadProjectsData({ selectedList: list });
   };
 
-  const onRemove = (list, removedItem) => {
+  const onRemove = (list) => {
     reloadProjectsData({ selectedList: list });
   };
 
   const handlePaginationClick = (page, pagesCount) => {
     let newPage;
-    if(page === -1 && currentPage > 1) {
+    if (page === -1 && currentPage > 1) {
       newPage = currentPage - 1;
     } else if (page === -2 && currentPage < pagesCount) {
       newPage = currentPage + 1;
@@ -164,14 +170,9 @@ function Projects() {
   };
 
   const handleProjectTypeChange = (value) => {
-    const newBtnValues = radioBtnValues.map((el) =>
-      el.value === value
-        ? { ...el, isActive: true }
-        : { ...el, isActive: false }
-    );
-    setRadioBtnValues(newBtnValues);
+    setProjectType(value);
     setCurrentPage(1);
-    reloadProjectsData({ currentPage: 1, radioBtnValues: newBtnValues, selectedList: [] });
+    reloadProjectsData({ currentPage: 1, projectType: value, selectedList: [] });
   };
 
   const handleProjectsSearch = () => {
@@ -180,9 +181,8 @@ function Projects() {
   };
 
   const raiseInputKeyDown = (e) => {
-    const val = e.target.value;
-    if ((e.key === "Enter") && val) {
-     handleProjectsSearch();
+    if (e.key === "Enter" && e.target.value) {
+      handleProjectsSearch();
     }
   };
 
@@ -192,97 +192,136 @@ function Projects() {
     reloadProjectsData({ filterOption: option, searchQuery: "" });
   };
 
+  const isMyProjects = projectType === "myProjects";
+  const isAllProjects = projectType === "allProjects";
+
   return (
     <div>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-2">
-        <div className="d-flex flex-row align-items-center">
-          <h1 className="mb-0">Projects</h1>
+      {/* Header row */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <h1 style={{ margin: 0, fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>Projects</h1>
           <a
             href={portalData.learnArticles.guideToProjectPermissions}
             target="_blank"
             rel="noreferrer"
-            className="ms-2"
+            style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "#1A73B5", textDecoration: "none" }}
           >
-            <HelpCircle className="mx-1" size={16} />
+            <HelpCircle size={14} />
             User Guide
           </a>
         </div>
-        <div className="d-flex flex-wrap gap-2">
+        <div style={{ display: "flex", gap: 8 }}>
           <a
             href={portalData.jiraLinks.projectLeadRequest}
-            className="btn btn-primary btn-sm"
             target="_blank"
             rel="noreferrer"
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 6,
+              border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+              fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+              textDecoration: "none", whiteSpace: "nowrap",
+            }}
           >
-            <LogIn className="me-1" size={16} />
+            <LogIn size={14} />
             Request a New Project
           </a>
-          {
-            (globalRoles.isFacilityOperator || globalRoles.isProjectAdmin) &&
-            <Link href="/projects/new" className="btn btn-primary btn-sm create-project-btn">
+          {(globalRoles.isFacilityOperator || globalRoles.isProjectAdmin) && (
+            <Link
+              href="/projects/new"
+              style={{
+                display: "inline-flex", alignItems: "center",
+                border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+                fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+                textDecoration: "none", whiteSpace: "nowrap",
+              }}
+            >
               Create Project
             </Link>
-          }
+          )}
         </div>
       </div>
-      {
-        radioBtnValues[0].isActive &&
-        <div className="w-100 input-group my-3">
-          <input
-            type="text"
-            name="query"
-            className="form-control"
-            placeholder={"Search by Project Name (at least 3 letters) or Project UUID..."}
-            value={searchQuery}
-            onChange={handleInputChange}
-            onKeyDown={raiseInputKeyDown}
-          />
+
+      {/* Search bar */}
+      {isMyProjects && (
+        <div style={{ display: "flex", marginBottom: 12 }}>
+          <div style={{
+            display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
+            height: 32, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+          }}>
+            <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
+            <input
+              type="text"
+              placeholder="Search by Project Name (at least 3 letters) or Project UUID..."
+              value={searchQuery}
+              onChange={handleInputChange}
+              onKeyDown={raiseInputKeyDown}
+              style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+            />
+          </div>
           <button
-            className="btn btn-outline-primary"
             type="button"
             onClick={handleProjectsSearch}
+            style={{
+              background: "#fff", border: "1px solid #1A73B5", color: "#1A73B5",
+              fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer",
+            }}
           >
             Search
           </button>
         </div>
-      }
-      {
-        radioBtnValues[1].isActive &&
-        <div className="w-100 mt-3 d-flex flex-row">
-          <Dropdown>
-            <Dropdown.Toggle variant="outline-primary" id="dropdown-basic">
-              <Search size={20}/>
-            </Dropdown.Toggle>
-            <Dropdown.Menu>
-              <Dropdown.Item onClick={() => handleChangeFilter("description")}>Description</Dropdown.Item>
-              <Dropdown.Item onClick={() => handleChangeFilter("community")}>Community</Dropdown.Item>
-            </Dropdown.Menu>
-          </Dropdown>
-          <div className="input-group mb-3 project-search-toolbar">
-            {
-              filterOption === "description" &&
+      )}
+
+      {isAllProjects && (
+        <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          {/* Filter type selector */}
+          <div style={{ position: "relative" }}>
+            <select
+              value={filterOption}
+              onChange={(e) => handleChangeFilter(e.target.value)}
+              style={{
+                height: 32, border: "1px solid #E2E6EA", background: "#F7F9FB",
+                fontSize: 12, color: "#2D3540", padding: "0 28px 0 10px", cursor: "pointer",
+                appearance: "none", WebkitAppearance: "none",
+              }}
+            >
+              <option value="description">Description</option>
+              <option value="community">Community</option>
+            </select>
+            <span style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", fontSize: 10, color: "#9BA3AE" }}>&#9660;</span>
+          </div>
+
+          {filterOption === "description" && (
+            <div style={{ display: "flex", flex: "1 1 0", minWidth: 0 }}>
+              <div style={{
+                display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
+                height: 32, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+              }}>
+                <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
                 <input
                   type="text"
-                  name="query"
-                  className="form-control"
-                  placeholder={"Search by project name and description..."}
+                  placeholder="Search by project name and description..."
                   value={searchQuery}
                   onChange={handleInputChange}
                   onKeyDown={raiseInputKeyDown}
+                  style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
                 />
-            }
-            {
-              filterOption === "description" &&
-                <button
-                  className="btn btn-outline-primary"
-                  type="button"
-                  onClick={handleProjectsSearch}
-                >
-                  Search
-                </button>
-            }
-            {
-              filterOption === "community" &&
+              </div>
+              <button
+                type="button"
+                onClick={handleProjectsSearch}
+                style={{
+                  background: "#fff", border: "1px solid #1A73B5", color: "#1A73B5",
+                  fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer",
+                }}
+              >
+                Search
+              </button>
+            </div>
+          )}
+
+          {filterOption === "community" && (
+            <div style={{ flex: "1 1 0", minWidth: 0 }} className="compact-multiselect">
               <Multiselect
                 options={options}
                 selectedValues={selectedList}
@@ -293,72 +332,130 @@ function Projects() {
                 placeholder={"Filter by community"}
                 avoidHighlightFirstOption={true}
                 hideSelectedList={true}
+                style={{
+                  searchBox: { minHeight: 30, height: 32, border: "1px solid #E2E6EA", borderRadius: 0, padding: "0 10px", fontSize: 12 },
+                  inputField: { margin: 0, padding: 0, fontSize: 12 },
+                  chips: { fontSize: 11 },
+                  optionContainer: { fontSize: 12, borderRadius: 0 },
+                }}
               />
-            }
-          </div>
+            </div>
+          )}
         </div>
-      }
-      {
-        showSpinner && <SpinnerWithText text={"Loading projects..."} />
-      }
-      {
-        !showSpinner && projectsCount === 0 && radioBtnValues[0].isActive &&
-        <div>
-          <div className="d-flex flex-row justify-content-between">
-            <RadioBtnGroup
-              values={radioBtnValues}
-              onChange={handleProjectTypeChange}
-            />
-            <span>{projectsCount} results.</span>
-          </div>
-          <div className="alert alert-warning mt-2" role="alert">
-            <p className="mt-2">We could not find your project:</p>
-            <ul>
-              <li>
-              If you meet the <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer">FABRIC Project Lead Policy</a>, please submit a request for a new project via the <Link href="/experiments/projects">Experiment page</Link>.
-              </li>
-              <li>
-                If you are a <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer">student or other contributor</a>,
-                please ask your project owner to add you to a project.
-              </li>
-            </ul>
-          </div>
-        </div>
-      }
+      )}
 
-      {
-        !showSpinner && (projectsCount > 0 || radioBtnValues[1].isActive)
-        &&
-        <div>
-          <div className="d-flex flex-row justify-content-between mb-3">
-            <RadioBtnGroup
-              values={radioBtnValues}
-              onChange={handleProjectTypeChange}
-            />
-            {
-              filterOption === "community" &&  <a
+      {/* Radio buttons + results count */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+        <div style={{ display: "flex", gap: 16 }}>
+          {[
+            { label: "My Projects", value: "myProjects" },
+            { label: "All Projects", value: "allProjects" },
+          ].map((opt) => (
+            <label
+              key={opt.value}
+              style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#2D3540", cursor: "pointer" }}
+              onClick={() => handleProjectTypeChange(opt.value)}
+            >
+              <input
+                type="radio"
+                name="projectType"
+                value={opt.value}
+                checked={projectType === opt.value}
+                onChange={() => null}
+                style={{ accentColor: "#1A73B5" }}
+              />
+              {opt.label}
+            </label>
+          ))}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {isAllProjects && filterOption === "community" && (
+            <a
               href={portalData.learnArticles.guideToCommunityList}
               target="_blank"
               rel="noreferrer"
-              >
-                <HelpCircle className="mx-2" size={16} />
-                Project Community List
-              </a>
-            }
-            {projectsCount} results.
-          </div>
-          <ProjectsTable
-            projects={projects}
-            isPublic={false}
-          />
-          <Pagination
-            itemsCount={projectsCount}
-            pageSize={pageSize}
-            currentPage={currentPage}
-            onPageChange={handlePaginationClick}
-          />
+              style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "#1A73B5", textDecoration: "none" }}
+            >
+              <HelpCircle size={14} />
+              Community List
+            </a>
+          )}
+          <span style={{ fontSize: 12, color: "#5A6370" }}>{projectsCount} results.</span>
         </div>
-      }
+      </div>
+
+      {showSpinner && <SpinnerWithText text={"Loading projects..."} />}
+
+      {/* Empty state for My Projects */}
+      {!showSpinner && projectsCount === 0 && isMyProjects && (
+        <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "14px 16px", fontSize: 12, color: "#8A6D00", lineHeight: 1.6 }}>
+          <p style={{ margin: "0 0 6px", fontWeight: 600 }}>We could not find your project:</p>
+          <ul style={{ margin: 0, paddingLeft: 20 }}>
+            <li>
+              If you meet the <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>FABRIC Project Lead Policy</a>, please submit a request for a new project via the <Link href="/experiments/projects" style={{ color: "#1A73B5" }}>Experiment page</Link>.
+            </li>
+            <li>
+              If you are a <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>student or other contributor</a>, please ask your project owner to add you to a project.
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {/* Projects table */}
+      {!showSpinner && (projectsCount > 0 || isAllProjects) && (
+        <>
+          {projectsCount === 0 ? (
+            <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+              No projects found. Please update your search query and re-try.
+            </div>
+          ) : (
+            <>
+            <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr>
+                    <th style={{ ...thStyle, minWidth: 160 }}>Name</th>
+                    <th style={{ ...thStyle, minWidth: 240 }}>Description</th>
+                    <th style={{ ...thStyle, minWidth: 140 }}>Community</th>
+                    <th style={{ ...thStyle, minWidth: 100 }}>Expiration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {projects.map((project, i) => (
+                    <tr key={project.uuid || i}>
+                      <td style={{ ...tdStyle, fontWeight: 500 }}>
+                        <Link href={`/projects/${project.uuid}`}>{project.name}</Link>
+                      </td>
+                      <td style={{ ...tdStyle, fontSize: 11.5, lineHeight: 1.5 }}>
+                        {shortenStr(getTextfromHTML(project.description), 200)}
+                      </td>
+                      <td style={tdStyle}>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                          {(project.communities || []).map((c, ci) => (
+                            <span key={ci} style={{ fontSize: 10.5, fontWeight: 600, color: "#fff", background: "#2196C9", padding: "2px 6px", whiteSpace: "nowrap" }}>
+                              {c}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                      <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, whiteSpace: "nowrap" }}>
+                        {project.expires_on ? project.expires_on.split(" ")[0] : ""}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+            <Pagination
+              itemsCount={projectsCount}
+              pageSize={pageSize}
+              currentPage={currentPage}
+              onPageChange={handlePaginationClick}
+            />
+            </>
+          )}
+        </>
+      )}
     </div>
   );
 }

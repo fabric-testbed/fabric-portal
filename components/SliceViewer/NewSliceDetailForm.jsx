@@ -1,8 +1,94 @@
 import React, { useState, useEffect } from 'react'
 import SingleComponent from './SingleComponent';
-import validator from  "@/lib/slices/sliceValidator";
+import validator from "@/lib/slices/sliceValidator";
 import Dropfile from "../common/Dropfile";
 import { Info, ChevronUp, ChevronDown } from "lucide-react";
+
+const labelStyle = {
+  fontSize: 12,
+  fontWeight: 500,
+  color: "#1B3A5C",
+  marginBottom: 2,
+  display: "block",
+};
+
+const inputStyle = {
+  width: "100%",
+  height: 32,
+  border: "1px solid #E2E6EA",
+  padding: "0 8px",
+  fontSize: 12,
+  color: "#2D3540",
+  outline: "none",
+  background: "#fff",
+};
+
+const disabledInputStyle = {
+  ...inputStyle,
+  background: "#F7F9FB",
+  color: "#5A6370",
+  cursor: "not-allowed",
+};
+
+const alertStyle = {
+  fontSize: 12,
+  color: "#8A6D00",
+  background: "#FDF6DC",
+  border: "1px solid #F0D67A",
+  padding: "6px 10px",
+  margin: "6px 0",
+};
+
+const btnUpdate = {
+  border: "1px solid #1E7A45",
+  color: "#fff",
+  background: "#1E7A45",
+  fontSize: 11,
+  fontWeight: 600,
+  padding: "0 10px",
+  height: 32,
+  cursor: "pointer",
+};
+
+const btnDelete = {
+  border: "1px solid #D9534F",
+  color: "#fff",
+  background: "#D9534F",
+  fontSize: 11,
+  fontWeight: 600,
+  padding: "0 10px",
+  height: 32,
+  cursor: "pointer",
+};
+
+const btnSelect = {
+  border: "1px solid #1E7A45",
+  color: "#fff",
+  background: "#1E7A45",
+  fontSize: 11,
+  fontWeight: 600,
+  padding: "0 10px",
+  height: 32,
+  cursor: "pointer",
+};
+
+const btnToggle = {
+  border: "1px solid #1A73B5",
+  color: "#1A73B5",
+  background: "#fff",
+  width: 32,
+  height: 32,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  cursor: "pointer",
+};
+
+function parseCapacities(caps) {
+  if (!caps) return { core: 0, ram: 0, disk: 0 };
+  if (typeof caps === "object") return caps;
+  try { return JSON.parse(caps); } catch { return { core: 0, ram: 0, disk: 0 }; }
+}
 
 export default function NewSliceDetailForm({ data, nodes, links, selectedCPs, onVMUpdate, onNodeDelete, onConnectionPointSelect, onSingleComponentAdd, onJsonUpload }) {
   const [nodeName, setNodeName] = useState("");
@@ -16,10 +102,7 @@ export default function NewSliceDetailForm({ data, nodes, links, selectedCPs, on
   const [BootScript, setBootScript] = useState("");
   const [isBootScriptChanged, setIsBootScriptChanged] = useState(false);
   const [showVMComponent, setShowVMComponent] = useState(false);
-  const [validationResult, setValidationResult] = useState({
-    isValid: true,
-    message: ""
-  });
+  const [validationResult, setValidationResult] = useState({ isValid: true, message: "" });
 
   useEffect(() => {
     setNodeName("");
@@ -31,10 +114,7 @@ export default function NewSliceDetailForm({ data, nodes, links, selectedCPs, on
     setDisk(0);
     setIsDiskChanged(false);
     setShowVMComponent(false);
-    setValidationResult({
-      isValid: true,
-      message: ""
-    });
+    setValidationResult({ isValid: true, message: "" });
   }, [data?.properties?.id]);
 
   const handleNameChange = (e) => {
@@ -70,335 +150,247 @@ export default function NewSliceDetailForm({ data, nodes, links, selectedCPs, on
   }
 
   const handleBootScriptChange = (e) => {
-    const val = e.target.value;
-    setBootScript(val);
+    setBootScript(e.target.value);
     setIsBootScriptChanged(true);
-  }
-
-  const handleShowVMComponent = () => {
-    setShowVMComponent(!showVMComponent);
   }
 
   const handleVMUpdate = (e) => {
     e.preventDefault();
     const newName = isNameChanged ? nodeName : data.properties.name;
-    const newCore = isCoreChanged ? core : JSON.parse(data.capacities).core;
-    const newRam = isRamChanged ? ram : JSON.parse(data.capacities).ram;
-    const newDisk = isDiskChanged ? disk : JSON.parse(data.capacities).disk;
+    const newCore = isCoreChanged ? core : parseCapacities(data.capacities).core;
+    const newRam = isRamChanged ? ram : parseCapacities(data.capacities).ram;
+    const newDisk = isDiskChanged ? disk : parseCapacities(data.capacities).disk;
     const newBootScript = isBootScriptChanged ? BootScript : data.BootScript;
-    const capacities = JSON.stringify({"core": newCore, "ram": newRam, "disk": newDisk});
+    const capacities = JSON.stringify({ core: newCore, ram: newRam, disk: newDisk });
     onVMUpdate({ vm_id: data.id, new_name: newName, new_capacities: capacities, new_boot_script: newBootScript });
   }
 
   const isCPAvailable = () => {
     const cp_id = parseInt(data.id);
     for (const link of links) {
-      if (link.source === cp_id) {
-        return false;
-      }
+      if (link.source === cp_id) return false;
     }
-
-    if (selectedCPs.length === 0) {
-      return true;
-    }
-
+    if (selectedCPs.length === 0) return true;
     for (const cp of selectedCPs) {
-      if (cp_id === parseInt(cp.id)) {
-        return false;
-      }
+      if (cp_id === parseInt(cp.id)) return false;
     }
-
     return true;
   }
 
-  const handleSelect = () => {
-    onConnectionPointSelect(data);
-  }
-
-  const handleNodeDelete = () => {
-    onNodeDelete(data);
-  }
-
-  const handleSingleComponentAdd = (componentData) => {
-    onSingleComponentAdd(componentData);
-  }
-
-  const handleFileDrop = (textStr) => {
-    onJsonUpload(textStr);
-  }
+  const handleSelect = () => onConnectionPointSelect(data);
+  const handleNodeDelete = () => onNodeDelete(data);
+  const handleSingleComponentAdd = (componentData) => onSingleComponentAdd(componentData);
+  const handleFileDrop = (textStr) => onJsonUpload(textStr);
 
   const getVMComponents = () => {
     const vm_component_ids = [];
-
     for (const link of links) {
       if (link.Class === "has" && link.source === parseInt(data.id)) {
         vm_component_ids.push(link.target);
       }
     }
-
     const vm_components = [];
-
     if (vm_component_ids && vm_component_ids.length > 0) {
       for (const compo_id of vm_component_ids) {
         const node = nodes.filter(node => node.id === compo_id)[0];
-        const vm_component = {
-          "type": node.Type,
-          "name": node.Name,
-          "model": node.Model
-        };
-        vm_components.push(vm_component);
+        vm_components.push({ type: node.Type, name: node.Name, model: node.Model });
       }
     }
-
     return vm_components;
   }
 
   let componentKey = "";
   if (data && data.properties) {
-    componentKey = `${data.properties.id}-${data.properties.name}`
+    componentKey = `${data.properties.id}-${data.properties.name}`;
   }
 
   return (
     <div className="new-slice-detail-form" key={componentKey}>
       <form>
-          {
-            (!data || !data.properties) && (
-              <div className="my-3">
-                {
-                  nodes.length > 0 &&
-                  <span>
-                    <Info className="mx-2" size={16} />
-                    Click an element on the topology to view details or make changes.
-                  </span>
-                }
-                {
-                  nodes.length === 0 &&
-                  <Dropfile
-                    onFileDrop={handleFileDrop}
-                    accept={{'application/json': []}}
-                    acceptFormat={"json"}
-                    textStr={"Click to select or drag & drop your slice topology JSON file here."}
+        {/* Empty state */}
+        {(!data || !data.properties) && nodes.length > 0 && (
+          <div style={{ padding: "8px 12px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#5A6370" }}>
+              <Info size={15} color="#9BA3AE" />
+              Click an element on the topology to view details or make changes.
+            </div>
+          </div>
+        )}
+        {(!data || !data.properties) && nodes.length === 0 && (
+          <div style={{ padding: "8px 12px" }}>
+            <Dropfile
+              onFileDrop={handleFileDrop}
+              accept={{ 'application/json': [] }}
+              acceptFormat={"json"}
+              textStr={"Click to select or drag & drop your slice topology JSON file here."}
+            />
+          </div>
+        )}
+
+        {/* CompositeNode (Site) */}
+        {data && data.properties && data.properties.class === "CompositeNode" && (
+          <div style={{ padding: 10 }}>
+            <label style={labelStyle}>Site Name</label>
+            <input type="text" style={disabledInputStyle} defaultValue={data.properties.name} disabled />
+          </div>
+        )}
+
+        {/* Facility Port */}
+        {data && data.properties && data.properties.type === "Facility" && (
+          <div style={{ padding: 10 }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "end" }}>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>Facility Name</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.name} disabled />
+              </div>
+              <button type="button" onClick={handleNodeDelete} style={btnDelete}>Delete</button>
+            </div>
+            {!validationResult.isValid && validationResult.message !== "" && (
+              <div style={alertStyle}>{validationResult.message}</div>
+            )}
+          </div>
+        )}
+
+        {/* VM */}
+        {data && data.properties && data.properties.type === "VM" && (
+          <div style={{ padding: 10 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr auto auto auto", gap: 8, alignItems: "end" }}>
+              <div>
+                <label style={labelStyle}>VM Name</label>
+                <input type="text" style={inputStyle} defaultValue={data.properties.name} onChange={handleNameChange} />
+              </div>
+              <div>
+                <label style={labelStyle}>Cores</label>
+                <input type="number" style={inputStyle} defaultValue={parseCapacities(data.capacities).core} onChange={handleCoreChange} />
+              </div>
+              <div>
+                <label style={labelStyle}>RAM (GB)</label>
+                <input type="number" style={inputStyle} defaultValue={parseCapacities(data.capacities).ram} onChange={handleRamChange} />
+              </div>
+              <div>
+                <label style={labelStyle}>Disk (GB)</label>
+                <input type="number" style={inputStyle} defaultValue={parseCapacities(data.capacities).disk} onChange={handleDiskChange} />
+              </div>
+              <button
+                type="button"
+                disabled={!validationResult.isValid}
+                onClick={handleVMUpdate}
+                style={{ ...btnUpdate, opacity: validationResult.isValid ? 1 : 0.5, cursor: validationResult.isValid ? "pointer" : "not-allowed" }}
+              >
+                Update
+              </button>
+              <button type="button" onClick={handleNodeDelete} style={btnDelete}>Delete</button>
+              <button type="button" onClick={() => setShowVMComponent(!showVMComponent)} style={btnToggle}>
+                {showVMComponent ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              </button>
+            </div>
+            {!validationResult.isValid && validationResult.message !== "" && (
+              <div style={alertStyle}>{validationResult.message}</div>
+            )}
+            {showVMComponent && (
+              <div style={{ marginTop: 8 }}>
+                <div>
+                  <label style={labelStyle}>Boot Script (optional)</label>
+                  <textarea
+                    style={{ ...inputStyle, height: "auto", padding: "6px 8px", resize: "vertical" }}
+                    rows="1"
+                    defaultValue={data.BootScript}
+                    onChange={handleBootScriptChange}
                   />
-                }
+                </div>
+                <div style={{ marginTop: 8 }}>
+                  <SingleComponent
+                    addedComponents={getVMComponents()}
+                    onSliceComponentAdd={handleSingleComponentAdd}
+                  />
+                </div>
               </div>
-            )
-          }
+            )}
+          </div>
+        )}
 
-          {
-            data && data.properties && data.properties.class === "CompositeNode" &&
-            <div className="form-row px-3">
-              <div className="col mb-2">
-                <label className="slice-builder-label">Site Name</label>
-                <input type="text" className="form-control form-control-sm" defaultValue={data.properties.name} disabled/>
+        {/* Component */}
+        {data && data.properties && data.properties.class === "Component" && (
+          <div style={{ padding: 10 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 2fr auto", gap: 8, alignItems: "end" }}>
+              <div>
+                <label style={labelStyle}>Component Name</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.name} disabled />
               </div>
+              <div>
+                <label style={labelStyle}>Type</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.type} disabled />
+              </div>
+              <div>
+                <label style={labelStyle}>Model</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.model} disabled />
+              </div>
+              <div>
+                <label style={labelStyle}>Detail</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.detail} disabled />
+              </div>
+              <button type="button" onClick={handleNodeDelete} style={btnDelete}>Delete</button>
             </div>
-          }
-          {
-            data && data.properties && data.properties.type === "Facility" &&
-            <div className="form-row px-3">
-              <div className="col-11 mb-2">
-                <label className="slice-builder-label">Facility Name</label>
-                <input type="text" className="form-control form-control-sm" defaultValue={data.properties.name} disabled/>
-              </div>
-              <div className="col-1 pt-4 pb-2 d-flex flex-row">
-                <button
-                  className="btn btn-sm btn-danger w-100"
-                  type="button"
-                  onClick={handleNodeDelete}
-                >
-                  Delete
-                </button>
-              </div>
-              {
-                !validationResult.isValid && validationResult.message !== "" &&
-                <div className="mb-1 sm-alert mx-3">
-                  {validationResult.message}
-                </div>
-              }
-            </div>
-          }
-          {
-            data && data.properties && data.properties.type === "VM" &&
-            <div>
-              <div className="form-row px-3">
-                <div className="col-3 mb-2">
-                  <label className="slice-builder-label">VM Name</label>
-                  <input type="text" className="form-control form-control-sm" defaultValue={data.properties.name} onChange={handleNameChange}/>
-                </div>
-                <div className="col-2 mb-2">
-                  <label className="slice-builder-label">Cores</label>
-                  <input type="number" className="form-control form-control-sm" defaultValue={JSON.parse(data.capacities).core} onChange={handleCoreChange}/>
-                </div>
-                <div className="col-2 mb-2">
-                  <label className="slice-builder-label">RAM(GB)</label>
-                  <input type="number" className="form-control form-control-sm" defaultValue={JSON.parse(data.capacities).ram} onChange={handleRamChange}/>
-                </div>
-                <div className="col-2 mb-2">
-                  <label className="slice-builder-label">Disk(GB)</label>
-                  <input type="number" className="form-control form-control-sm" defaultValue={JSON.parse(data.capacities).disk} onChange={handleDiskChange}/>
-                </div>
-                <div className="col-1 pt-4 pb-2 d-flex flex-row">
-                  <button
-                    className="btn btn-sm btn-success w-100"
-                    type="button"
-                    disabled={!validationResult.isValid}
-                    onClick={handleVMUpdate}
-                    >
-                      Update
-                  </button>
-                </div>
-                <div className="col-1 pt-4 pb-2 d-flex flex-row">
-                  <button
-                    className="btn btn-sm btn-danger w-100"
-                    type="button"
-                    onClick={handleNodeDelete}
-                  >
-                    Delete
-                  </button>
-                </div>
-                <div className="col-1 pt-4 pb-2 d-flex flex-row">
-                  <button
-                    className="btn btn-sm btn-primary w-100"
-                    type="button"
-                    onClick={handleShowVMComponent}
-                    >
-                      {showVMComponent ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </button>
-                </div>
-              </div>
-              {!validationResult.isValid && validationResult.message !== "" &&
-                <div className="mb-1 sm-alert mx-3">
-                  {validationResult.message}
-                </div>
-              }
-              {
-                showVMComponent &&
-                <div className="form-row px-3">
-                   <div className="col-12">
-                    <label for="BootScript" className="slice-builder-label">Boot Script (optional)</label>
-                    <textarea
-                      className="form-control"
-                      id="BootScript"
-                      rows="1"
-                      defaultValue={data.BootScript}
-                      onChange={handleBootScriptChange}
-                    />
-                   </div>
-                   <div className="col-12">
-                    <SingleComponent
-                      addedComponents={getVMComponents()}
-                      onSliceComponentAdd={handleSingleComponentAdd}
-                    />
-                   </div>
-                </div>
-              }
-            </div>
-          }
+          </div>
+        )}
 
-          {
-            data && data.properties && data.properties.class === "Component" &&
-              <div className="form-row px-3">
-                <div className="col-2 mb-2">
-                  <label className="slice-builder-label">Component Name</label>
-                  <input type="text" className="form-control form-control-sm" defaultValue={data.properties.name} disabled/>
-                </div>
-                <div className="col-2 mb-2">
-                  <label className="slice-builder-label">Type</label>
-                  <input type="text" className="form-control form-control-sm" defaultValue={data.properties.type} disabled/>
-                </div>
-                <div className="col-2 mb-2">
-                  <label className="slice-builder-label">Model</label>
-                  <input type="text" className="form-control form-control-sm" defaultValue={data.properties.model} disabled/>
-                </div>
-                <div className="col-5 mb-2">
-                  <label className="slice-builder-label">Detail</label>
-                  <input type="text" className="form-control form-control-sm" defaultValue={data.properties.detail} disabled/>
-                </div>
-                <div className="col-1 pt-4 pb-2 d-flex flex-row">
-                  <button
-                    className="btn btn-sm btn-danger ms-auto"
-                    type="button"
-                    onClick={handleNodeDelete}
-                  >
-                    Delete
-                  </button>
-                </div>
+        {/* ConnectionPoint */}
+        {data && data.properties && data.properties.class === "ConnectionPoint" && (
+          <div style={{ padding: 10 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, alignItems: "end" }}>
+              <div>
+                <label style={labelStyle}>Connection Point Name</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.name} disabled />
               </div>
-          }
+              <div>
+                <label style={labelStyle}>Type</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.type} disabled />
+              </div>
+              <div>
+                {data.properties.type !== "ServicePort" && isCPAvailable() && (
+                  <button type="button" onClick={handleSelect} style={btnSelect}>Select</button>
+                )}
+                {data.properties.type === "ServicePort" && (
+                  <button type="button" onClick={handleNodeDelete} style={btnDelete}>Delete</button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
-          {
-            data && data.properties && data.properties.class === "ConnectionPoint" &&
-            <div className="form-row px-3">
-              <div className="col-5 mb-2">
-                <label className="slice-builder-label">Connection Point Name</label>
-                <input type="text" className="form-control form-control-sm" defaultValue={ data.properties.name} disabled/>
+        {/* NetworkService */}
+        {data && data.properties && data.properties.class === "NetworkService" && data.properties.type !== "VLAN" && (
+          <div style={{ padding: 10 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, alignItems: "end" }}>
+              <div>
+                <label style={labelStyle}>Network Service Name</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.name} disabled />
               </div>
-              <div className="col-5 mb-2">
-                <label className="slice-builder-label">Type</label>
-                <input type="text" className="form-control form-control-sm" defaultValue={data.properties.type} disabled/>
+              <div>
+                <label style={labelStyle}>Type</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.type} disabled />
               </div>
-              <div className="col-2 pt-4 pb-2 d-flex flex-row">
-                {
-                  data.properties.type !== "ServicePort" && isCPAvailable() &&
-                  <button
-                    className="btn btn-sm btn-success ms-auto"
-                    type="button"
-                    onClick={handleSelect}
-                  >
-                    Select
-                  </button>
-                }
-                 {
-                  data.properties.type === "ServicePort" &&
-                  <button
-                    className="btn btn-sm btn-danger ms-auto"
-                    type="button"
-                    onClick={handleNodeDelete}
-                  >
-                    Delete
-                  </button>
-                }
+              <button type="button" onClick={handleNodeDelete} style={btnDelete}>Delete</button>
+            </div>
+          </div>
+        )}
+
+        {/* VLAN */}
+        {data && data.properties && data.properties.type === "VLAN" && (
+          <div style={{ padding: 10 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <div>
+                <label style={labelStyle}>VLAN Name</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.name} disabled />
+              </div>
+              <div>
+                <label style={labelStyle}>Type</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.type} disabled />
               </div>
             </div>
-          }
-          {
-            data && data.properties &&
-            data.properties.class === "NetworkService" &&
-            data.properties.type !== "VLAN" &&
-            <div className="form-row px-3">
-              <div className="col-5 mb-2">
-                <label className="slice-builder-label">Network Service Name</label>
-                <input type="text" className="form-control form-control-sm" defaultValue={data.properties.name} disabled/>
-              </div>
-              <div className="col-5 mb-2">
-                <label className="slice-builder-label">Type</label>
-                <input type="text" className="form-control form-control-sm" defaultValue={data.properties.type} disabled/>
-              </div>
-              <div className="col-2 pt-4 pb-2 d-flex flex-row">
-                <button
-                  className="btn btn-sm btn-danger ms-auto"
-                  type="button"
-                  onClick={handleNodeDelete}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          }
-          {
-            data && data.properties && data.properties.type === "VLAN" &&
-            <div className="form-row px-3">
-              <div className="col-6 mb-2">
-                <label className="slice-builder-label">VLAN Name</label>
-                <input type="text" className="form-control form-control-sm" defaultValue={data.properties.name} disabled/>
-              </div>
-              <div className="col-6 mb-2">
-                <label className="slice-builder-label">Type</label>
-                <input type="text" className="form-control form-control-sm" defaultValue={data.properties.type} disabled/>
-              </div>
-            </div>
-          }
+          </div>
+        )}
       </form>
     </div>
-    );
+  );
 }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   ComposableMap,
   Geographies,
@@ -25,9 +25,58 @@ const zoomBtnStyle = {
   cursor: "pointer",
 };
 
+const tooltipStyle = {
+  position: "fixed",
+  pointerEvents: "none",
+  background: "rgba(255,255,255,0.95)",
+  border: "1px solid rgba(33,150,201,0.3)",
+  borderRadius: "0.375rem",
+  padding: "6px 10px",
+  fontSize: 12,
+  color: "#374955",
+  boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
+  zIndex: 9999,
+  whiteSpace: "nowrap",
+};
+
+function formatBps(bits) {
+  if (bits >= 1e12) return (bits / 1e12).toFixed(1) + " Tbps";
+  if (bits >= 1e9) return (bits / 1e9).toFixed(1) + " Gbps";
+  if (bits >= 1e6) return (bits / 1e6).toFixed(1) + " Mbps";
+  if (bits >= 1e3) return (bits / 1e3).toFixed(0) + " Kbps";
+  return bits.toFixed(0) + " bps";
+}
+
+// Build the list of links that need metrics (convert display names to acronyms)
+function buildMetricsLinks() {
+  const allLinks = [...topomap.lines, ...topomap.usa_lines_super, ...topomap.international_lines];
+  const seen = new Set();
+  const result = [];
+  for (const { from, to } of allLinks) {
+    const a = sitesNameMapping.shortNameToAcronym[from];
+    const b = sitesNameMapping.shortNameToAcronym[to];
+    if (!a || !b) continue;
+    const key = [a, b].sort().join("-");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({ site_a: a, site_b: b, displayFrom: from, displayTo: to });
+  }
+  return result;
+}
+
+function getMetricsKey(from, to) {
+  const a = sitesNameMapping.shortNameToAcronym[from];
+  const b = sitesNameMapping.shortNameToAcronym[to];
+  if (!a || !b) return null;
+  return `${a}-${b}`;
+}
+
 const Topomap = props => {
   const [position, setPosition] = useState({ coordinates: [-95, 36], zoom: 2.5 });
   const [selectedNode, setSelectedNode] = useState("StarLight");
+  const [hoveredLink, setHoveredLink] = useState(null); // { from, to, x, y }
+
+  const linkMetrics = props.linkMetrics || {};
 
   function handleZoomIn() {
     if (position.zoom >= 8) return;
@@ -48,15 +97,67 @@ const Topomap = props => {
     props.onNodeChange(name);
   }
 
+  const handleLinkHover = useCallback((from, to, e) => {
+    setHoveredLink({ from, to, x: e.clientX, y: e.clientY });
+  }, []);
+
+  const handleLinkLeave = useCallback(() => {
+    setHoveredLink(null);
+  }, []);
+
   function getNodeColor(name, type) {
     const statusColor = props.siteColorMapping[sitesNameMapping.shortNameToAcronym[name]];
-    // Use status color for maintenance/warning/down states
-    if (!statusColor) return "#838385";  // unknown/down
+    if (!statusColor) return "#838385";
     if (statusColor === "#838385" || statusColor === "#e94948" || statusColor === "#ff8542") return statusColor;
-    // Type-based coloring for active sites
-    if (type === "us_core") return "#2196C9";  // core = teal
-    return "#5BC4E5";  // edge = sky (includes international)
+    if (type === "us_core") return "#2196C9";
+    return "#5BC4E5";
   }
+
+  function renderLink(from, to, defaultStroke, defaultWidth, defaultOpacity, keyPrefix) {
+    return (
+      <g key={`${keyPrefix}-${from}-to-${to}`}>
+        <Line
+          from={topomap.coordinates[from]}
+          to={topomap.coordinates[to]}
+          stroke={defaultStroke}
+          strokeWidth={defaultWidth}
+          strokeLinecap="round"
+          strokeOpacity={defaultOpacity}
+        />
+        {/* Invisible wider hit area for hover */}
+        <Line
+          from={topomap.coordinates[from]}
+          to={topomap.coordinates[to]}
+          stroke="transparent"
+          strokeWidth={Math.max(defaultWidth * 4, 4)}
+          strokeLinecap="round"
+          style={{ cursor: "pointer" }}
+          onMouseEnter={(e) => handleLinkHover(from, to, e.nativeEvent || e)}
+          onMouseMove={(e) => handleLinkHover(from, to, e.nativeEvent || e)}
+          onMouseLeave={handleLinkLeave}
+        />
+      </g>
+    );
+  }
+
+  // Tooltip content for hovered link
+  const tooltipContent = hoveredLink ? (() => {
+    const metricsKey = getMetricsKey(hoveredLink.from, hoveredLink.to);
+    const m = metricsKey ? linkMetrics[metricsKey] : null;
+    return (
+      <div style={{ ...tooltipStyle, left: hoveredLink.x + 12, top: hoveredLink.y - 40 }}>
+        <strong>{hoveredLink.from} — {hoveredLink.to}</strong>
+        {m ? (
+          <>
+            <br />In: {formatBps(m.inBps)}
+            <br />Out: {formatBps(m.outBps)}
+          </>
+        ) : (
+          <><br />No traffic data</>
+        )}
+      </div>
+    );
+  })() : null;
 
   return (
     <div style={{ position: "relative", borderRadius: "0.75rem", border: "1px solid rgba(33,150,201,0.3)", overflow: "hidden", background: "#EAF4FB" }}>
@@ -80,40 +181,17 @@ const Topomap = props => {
             }
           </Geographies>
 
-          {topomap.lines.map(({ from, to }) => (
-            <Line
-              key={`line-${from}-to-${to}`}
-              from={topomap.coordinates[from]}
-              to={topomap.coordinates[to]}
-              stroke="#8ac9ef"
-              strokeWidth={0.8}
-              strokeLinecap="round"
-              strokeOpacity={0.7}
-            />
-          ))}
+          {topomap.lines.map(({ from, to }) =>
+            renderLink(from, to, "#8ac9ef", 0.8, 0.7, "line")
+          )}
 
-          {topomap.usa_lines_super.map(({ from, to }) => (
-            <Line
-              key={`super-line-${from}-to-${to}`}
-              from={topomap.coordinates[from]}
-              to={topomap.coordinates[to]}
-              stroke="#F5C518"
-              strokeWidth={2}
-              strokeLinecap="round"
-            />
-          ))}
+          {topomap.usa_lines_super.map(({ from, to }) =>
+            renderLink(from, to, "#F5C518", 2, 1, "super")
+          )}
 
-          {topomap.international_lines.map(({ from, to }) => (
-            <Line
-              key={`line-intl-${from}-to-${to}`}
-              from={topomap.coordinates[from]}
-              to={topomap.coordinates[to]}
-              stroke="#8ac9ef"
-              strokeWidth={0.8}
-              strokeLinecap="round"
-              strokeOpacity={0.7}
-            />
-          ))}
+          {topomap.international_lines.map(({ from, to }) =>
+            renderLink(from, to, "#8ac9ef", 0.8, 0.7, "intl")
+          )}
 
           {topomap.nodes.map(({ name, markerOffset, type }) => {
             const isSelected = name === selectedNode;
@@ -152,6 +230,9 @@ const Topomap = props => {
           })}
         </ZoomableGroup>
       </ComposableMap>
+
+      {/* Link tooltip (positioned fixed relative to viewport) */}
+      {tooltipContent}
 
       {/* Zoom controls */}
       <div style={{ position: "absolute", bottom: "1rem", right: "1rem", display: "flex", flexDirection: "column", gap: "0.25rem" }}>

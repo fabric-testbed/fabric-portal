@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import moment from "moment";
 import Link from "next/link";
 import { toast } from "react-toastify";
-import { LogIn, HelpCircle, ArrowLeftRight } from "lucide-react";
+import { LogIn, HelpCircle } from "lucide-react";
 import { saveAs } from "file-saver";
 
 // components
@@ -17,6 +17,7 @@ import SliceViewerErrorBoundary from "@/components/SliceViewer/SliceViewerErrorB
 import TerminalFormModal from "@/components/SliceViewer/TerminalFormModal";
 import DetailForm from "@/components/SliceViewer/DetailForm";
 import ErrorMessageAccordion from "@/components/SliceViewer/ErrorMessageAccordion";
+import SliceTableView from "@/components/SliceViewer/SliceTableView";
 
 // utils
 import { autoCreateTokens } from "@/utils/manageTokens";
@@ -35,6 +36,55 @@ import { generateKeyPairs } from "@/services/sshKeyService";
 // data
 import portalData from "@/services/portalData.json";
 
+/* ── Tinted state badges (LoomAI-inspired rgba pattern) ── */
+const stateColors = {
+  "Nascent":        { bg: "rgba(27,58,92,0.12)",   color: "#1B3A5C" },
+  "StableOK":       { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+  "StableError":    { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
+  "AllocatedOK":    { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+  "AllocatedError":  { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
+  "Closing":        { bg: "rgba(155,163,174,0.12)", color: "#5A6370" },
+  "Dead":           { bg: "rgba(155,163,174,0.12)", color: "#5A6370" },
+  "Configuring":    { bg: "rgba(26,115,181,0.12)",  color: "#1A73B5" },
+  "Modifying":      { bg: "rgba(26,115,181,0.12)",  color: "#1A73B5" },
+  "ModifyError":    { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
+  "ModifyOK":       { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+};
+
+const btnBack = {
+  border: "1px solid #1A73B5",
+  color: "#1A73B5",
+  background: "#fff",
+  fontSize: 12,
+  fontWeight: 600,
+  padding: "0 12px",
+  height: 32,
+  cursor: "pointer",
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 5,
+  whiteSpace: "nowrap",
+};
+
+/* ── Sub-view tab styling ── */
+const SUB_VIEWS = [
+  { key: "topology", label: "Topology" },
+  { key: "table", label: "Table" },
+];
+
+const subTabStyle = (active) => ({
+  padding: "6px 16px",
+  fontSize: 11,
+  fontWeight: 600,
+  textTransform: "uppercase",
+  letterSpacing: ".04em",
+  border: "none",
+  borderBottom: active ? "2px solid #1A73B5" : "2px solid transparent",
+  background: "none",
+  color: active ? "#1A73B5" : "#9BA3AE",
+  cursor: "pointer",
+  marginBottom: -1,
+});
 
 function SliceViewer() {
   const params = useParams();
@@ -57,14 +107,13 @@ function SliceViewer() {
   const [spinnerText, setSpinnerText] = useState("");
   const [ephemeralKey, setEphemeralKey] = useState({});
   const [showModal, setShowModal] = useState(false);
+  const [subView, setSubView] = useState("topology");
 
   useEffect(() => {
     const fetchSlice = async () => {
       setShowSpinner(true);
       setSpinnerText("Loading slice...");
       try {
-        // Create project-scoped token (with tags) before fetching — mirrors legacy behavior
-        // where project_id was in the URL and token was created first.
         await autoCreateTokens(params.project_id);
         const { data: res } = await getSliceById(params.slice_id);
         const sliceData = res.data[0];
@@ -95,11 +144,9 @@ function SliceViewer() {
   const generateEphemeralKey = async () => {
     const sliverId = selectedData && selectedData.properties && selectedData.properties.sliverId;
     try {
-      // step 1: generate ephemeral key
       const { data: res } = await generateKeyPairs("sliver", `ephemeral-key-${sliverId}`,
       `ephemeral key to web ssh, sliver ${sliverId}`, false);
       setEphemeralKey(res.results[0]);
-      // step 2: install ephemeral key to the sliver
       await installEphemeralKey(sliverId, res.results[0].public_openssh);
     } catch (err) {
       toast.error("Failed to generate and install ephemeral key. Please try again or input your key.")
@@ -113,7 +160,6 @@ function SliceViewer() {
       await autoCreateTokens(params.project_id);
       await deleteSlice(id);
       toast.success("Slice deleted successfully.");
-      // Optimistically reflect the backend transition — no reload needed.
       setSlice(prev => ({ ...prev, state: "Closing" }));
       setShowSpinner(false);
       setSpinnerText("");
@@ -139,8 +185,6 @@ function SliceViewer() {
 
   const handleLeaseEndChange = (value) => {
     const inputTime = moment(value).format();
-    // input format e.g. 2022-05-25T10:49:03-04:00
-    // output format should be 2022-05-25 10:49:03 -0400
     const date = inputTime.substring(0, 10);
     const time = inputTime.substring(11, 19);
     const offset = inputTime.substring(19).replace(":", "");
@@ -155,8 +199,6 @@ function SliceViewer() {
       await autoCreateTokens(params.project_id);
       await extendSlice(slice.slice_id, leaseEndTime);
       toast.success("Slice has been successfully renewed.");
-      // Optimistically set state to Modifying — triggers CountdownTimer which
-      // auto-reloads after 30s once the orchestrator has processed the renewal.
       setSlice(prev => ({ ...prev, state: "Modifying" }));
       setShowSpinner(false);
       setSpinnerText("");
@@ -172,20 +214,7 @@ function SliceViewer() {
     }
   };
 
-  const stateColors = {
-    "Nascent": "primary-dark",
-    "StableOK": "success",
-    "StableError": "warning",
-    "AllocatedOK": "success",
-    "AllocatedError": "warning",
-    "Closing": "secondary",
-    "Dead": "secondary",
-    "Configuring": "primary",
-    "Modifying": "primary",
-    "ModifyError": "warning",
-    "ModifyOK": "success"
-  };
-
+  const sc = stateColors[slice.state] || { bg: "rgba(155,163,174,0.12)", color: "#5A6370" };
   let showSlice = !showSpinner && hasProject;
 
   return(
@@ -204,101 +233,142 @@ function SliceViewer() {
           show={showModal}
           onHide={() => setShowModal(false)}
         />
-        {
-          showSpinner &&
-          <div className="container d-flex align-items-center justify-content-center" style={{ minHeight: "50vh" }}>
+        {showSpinner && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "50vh" }}>
             <SpinnerWithText text={spinnerText} />
           </div>
-        }
-        {
-          showSlice &&
-          <div className="mb-4 slice-viewer-container">
-            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mt-2 mb-3">
-              <div className="d-flex flex-row align-items-center flex-wrap">
-                <h2 className="me-3 mb-0">
-                  <b>{slice.name}</b>
-                  <span className={`badge bg-${stateColors[slice.state]} ms-2`}>
-                    {slice.state}
-                  </span>
-                  <a
-                    href={portalData.learnArticles.guideToSliceBuilderSections["states"]}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ms-1"
-                  >
-                    <HelpCircle size={16} className="ms-1" />
-                  </a>
-                </h2>
+        )}
+        {showSlice && (
+          <div className="slice-viewer-container" style={{ marginBottom: 24 }}>
+            {/* Header */}
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, margin: "8px 0 12px" }}>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                <h1 style={{ fontSize: 22, fontWeight: 700, color: "#1B3A5C", margin: 0 }}>
+                  {slice.name}
+                </h1>
+                <span style={{
+                  background: sc.bg,
+                  color: sc.color,
+                  fontSize: 11,
+                  fontWeight: 600,
+                  padding: "3px 10px",
+                  letterSpacing: ".03em",
+                }}>
+                  {slice.state}
+                </span>
+                <a
+                  href={portalData.learnArticles.guideToSliceBuilderSections["states"]}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Learn about slice states"
+                >
+                  <HelpCircle size={15} color="#9BA3AE" />
+                </a>
               </div>
-              <div className="d-flex flex-wrap gap-2 align-items-center">
-                {
-                  ["StableOK", "ModifyOK", "StableError", "ModifyError", "AllocatedOK", " AllocatedError"].includes(slice.state) &&
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                {["StableOK", "ModifyOK", "StableError", "ModifyError", "AllocatedOK", " AllocatedError"].includes(slice.state) && (
                   <DeleteModal
                     name={"Delete Slice"}
                     text={'Are you sure you want to delete this slice? This process cannot be undone but you can find deleted slices by checking the "Include Dead Slices" radio button on Experiments -> Slices page.'}
                     id={"delete-a-slice"}
                     onDelete={() => handleDeleteSlice(slice.slice_id)}
+                    btnStyle={{
+                      border: "1px solid #D9534F",
+                      color: "#D9534F",
+                      background: "#fff",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      padding: "0 12px",
+                      height: 32,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                    }}
                   />
-                }
+                )}
                 <Link href="/experiments/slices">
-                  <button
-                    className="btn btn-sm btn-outline-primary"
-                  >
-                    <LogIn size={14} className="me-1" />
+                  <button type="button" style={btnBack}>
+                    <LogIn size={14} />
                     Back to Slice List
                   </button>
                 </Link>
               </div>
             </div>
-            {
-              ["Configuring", "Modifying"].includes(slice.state)  &&
+
+            {/* Sub-view tabs */}
+            <div style={{ display: "flex", gap: 0, borderBottom: "2px solid #E2E6EA", marginBottom: 12 }}>
+              {SUB_VIEWS.map(sv => (
+                <button key={sv.key} style={subTabStyle(subView === sv.key)} onClick={() => setSubView(sv.key)}>
+                  {sv.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Countdown / Errors */}
+            {["Configuring", "Modifying"].includes(slice.state) && (
               <CountdownTimer
                 text={"This slice is provisioning now."}
                 interval={30}
               />
-            }
-            {
-              (["Closing", "Dead", "StableError", "ModifyError"].includes(slice.state)
-              && errors.length > 0) &&
+            )}
+            {(["Closing", "Dead", "StableError", "ModifyError"].includes(slice.state)
+              && errors.length > 0) && (
               <ErrorMessageAccordion
                 state={slice.state}
                 errors={errors}
               />
-            }
-            <div className="d-flex flex-column flex-lg-row align-items-stretch" style={{ minHeight: "calc(100vh - 200px)" }}>
-              {
-                elements.length > 0 &&
+            )}
+
+            {/* Topology sub-view — kept mounted so Cytoscape doesn't crash on remount */}
+            <div style={{ display: subView === "topology" ? "flex" : "none", alignItems: "stretch", height: "calc(100vh - 200px)", gap: 16 }} className="slice-viewer-layout">
+              {elements.length > 0 && (
                 <Graph
                   className="flex-grow-1"
                   isNewSlice={false}
+                  sliceState={slice.state}
                   elements={elements}
                   sliceName={slice.name}
                   defaultSize={{"width": 0.76, "height": 0.85, "zoom": 1}}
                   onNodeSelect={handleNodeSelect}
                   onSaveJSON={handleSaveJSON}
                 />
-              }
-              {
-                elements.length > 0 &&
-                <div className="slice-detail-panel" style={{ width: "380px", flexShrink: 0, marginLeft: "1rem" }}>
-                <DetailForm
-                  slice={slice}
-                  leaseStartTime={leaseStartTime}
-                  leaseEndTime={leaseEndTime}
-                  data={selectedData}
-                  key={selectedData && selectedData.properties &&
-                    `${selectedData.properties.class}-${selectedData.properties.name}`}
-                  clearSelectedData={() => clearSelectedData()}
-                  onLeaseEndChange={handleLeaseEndChange}
-                  onSliceExtend={handleSliceExtend}
-                  onOpenModal={() => setShowModal(true)}
-                />
+              )}
+              {elements.length > 0 && (
+                <div className="slice-detail-panel" style={{ width: 380, flexShrink: 0, alignSelf: "stretch", overflowY: "auto" }}>
+                  <DetailForm
+                    slice={slice}
+                    leaseStartTime={leaseStartTime}
+                    leaseEndTime={leaseEndTime}
+                    data={selectedData}
+                    key={selectedData && selectedData.properties &&
+                      `${selectedData.properties.class}-${selectedData.properties.name}`}
+                    clearSelectedData={() => clearSelectedData()}
+                    onLeaseEndChange={handleLeaseEndChange}
+                    onSliceExtend={handleSliceExtend}
+                    onOpenModal={() => setShowModal(true)}
+                  />
                 </div>
-              }
+              )}
             </div>
+
+            {/* Table sub-view */}
+            {subView === "table" && (
+              <div style={{ minHeight: "calc(100vh - 240px)" }}>
+                <SliceTableView
+                  sliceModel={slice.model}
+                  sliceState={slice.state}
+                  onNodeSelect={handleNodeSelect}
+                  onOpenModal={(vm) => {
+                    setSelectedData({ properties: { name: vm.name, type: vm.type, site: vm.site, MgmtIp: vm.mgmtIp, ImageRef: vm.imageRef, sliverId: vm.id, class: vm.type } });
+                    setShowModal(true);
+                  }}
+                />
+              </div>
+            )}
           </div>
-        }
-        </div>
+        )}
+      </div>
     </SliceViewerErrorBoundary>
   )
 }

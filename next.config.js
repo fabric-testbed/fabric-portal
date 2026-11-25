@@ -3,11 +3,7 @@
 const nextConfig = {
     reactStrictMode: true,
     output: 'standalone',
-    eslint: {
-      // ESLint is run separately in CI; suppress circular-ref errors from
-      // eslint-config-next during `next build` to avoid blocking deploys.
-      ignoreDuringBuilds: true,
-    },
+    images: { unoptimized: true },
 
     async redirects() {
       return [
@@ -63,9 +59,7 @@ const nextConfig = {
       styledComponents: true,
     },
 
-    turbopack: {
-      root: process.cwd(),
-    },
+    turbopack: {},
   };
   
   module.exports = nextConfig;

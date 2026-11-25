@@ -1,7 +1,7 @@
-// Import custom variables as a namespacce
+// Import custom variables as a namespace
 @use "./custom" as c;
 
-// Load Boostrap with overrides
+// Load Bootstrap with FABRIC overrides
 @use "bootstrap/scss/bootstrap" with (
  // Core theme colors
  $theme-colors: c.$theme-colors,
@@ -21,10 +21,9 @@
  $black: c.$black,
 
  // Background helpers
- $body-bg: c.$white,
+ $body-bg: c.$page-bg,
 
  // Keep form inputs white even though body bg is gray.
- // Disabled inputs stay gray via Bootstrap's $input-disabled-bg (not overridden here).
  $input-bg: c.$white
 );
 
@@ -33,3 +32,49 @@
 
 // CILogon styles
 @use "./FABRIC_CILogon.css";
+
+// ── Portal 2.0 base styles ──────────────────────────────────────────
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: c.$page-bg;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 13px;
+  color: c.$ink-body;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: c.$blue;
+  text-decoration: none;
+}
+
+a:hover {
+  color: c.$ink;
+  text-decoration: underline;
+}
+
+::selection {
+  background: rgba(33,150,201,.22);
+  color: c.$ink;
+}
+
+:focus-visible {
+  outline: 2px solid c.$blue-bright;
+  outline-offset: 2px;
+}
+
+p {
+  line-height: 1.6;
+  text-align: left;
+  color: c.$ink-body;
+}

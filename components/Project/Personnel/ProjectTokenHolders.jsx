@@ -3,31 +3,39 @@ import ProjectUserTable from "./ProjectUserTable";
 import { default as portalData } from "../../../services/portalData.json";
 import { LogIn } from "lucide-react";
 
+const sectionHeader = {
+  fontSize: 11.5,
+  fontWeight: 600,
+  letterSpacing: ".07em",
+  textTransform: "uppercase",
+  color: "#1B3A5C",
+};
+
 const ProjectTokenHolders = ({ token_holders, urlSuffix, isTokenHolder,
   isFO, personnelType, project_members, projectExpired, onUpdateTokenHolders }) => {
 
   return (
-    <div className="px-3 pb-4">
-      <div className="alert alert-primary mb-2" role="alert">
-        {"Users running long-lived experiments supported by unattended automated tools can now request non-renewable long-lived API Tokens (lifetime up to 9 weeks)."}
-        {"For more information, please read this guide article: "}
-        <a
-          href={portalData.learnArticles.guideToLongLivedTokens}
-          target="_blank"
-          rel="noreferrer"
-        >
+    <div>
+      {/* Info banner */}
+      <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "10px 14px", fontSize: 12, color: "#1B3A5C", marginBottom: 16 }}>
+        Users running long-lived experiments supported by unattended automated tools can now request non-renewable long-lived API Tokens (lifetime up to 9 weeks).
+        {" "}For more information, please read this guide article:{" "}
+        <a href={portalData.learnArticles.guideToLongLivedTokens} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>
           Using long-lived API Tokens
         </a>.
       </div>
-      {
-        isFO && !projectExpired &&
-        <div className="card mt-3">
-          <div className="card-header" id="headingTwo">
-            <h6 className="mb-0">
-              Add Token Holders
-            </h6>
+
+      {/* Add Token Holders (FO only) */}
+      {isFO && !projectExpired && (
+        <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 16 }}>
+          <div style={{
+            padding: "10px 14px",
+            borderBottom: "1px solid #E2E6EA",
+            background: "#F7F9FB",
+          }}>
+            <span style={sectionHeader}>Add Token Holders</span>
           </div>
-          <div className="card-body">
+          <div style={{ padding: "14px" }}>
             <ProjectUserTable
               users={project_members.filter(user => !token_holders.find(holder => holder.uuid === user.uuid))}
               personnelType={personnelType}
@@ -37,17 +45,22 @@ const ProjectTokenHolders = ({ token_holders, urlSuffix, isTokenHolder,
               operation="add"
             />
           </div>
+        </section>
+      )}
+
+      {/* Manage / View Token Holders */}
+      <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+        <div style={{
+          padding: "10px 14px",
+          borderBottom: "1px solid #E2E6EA",
+          background: "#F7F9FB",
+        }}>
+          <span style={sectionHeader}>
+            {isFO ? "Manage Token Holders" : "View Token Holders"}
+          </span>
         </div>
-      }
-        <div className="card mt-3">
-          <div className="card-header" id="headingTwo">
-            <h6 className="mb-0">
-              {isFO ? `Manage Token Holders` : `View Token Holders`}
-            </h6>
-          </div>
-          <div className="card-body">
-          {
-            token_holders && token_holders.length > 0 ?
+        <div style={{ padding: "14px" }}>
+          {token_holders && token_holders.length > 0 ? (
             <ProjectUserTable
               users={token_holders}
               personnelType={personnelType}
@@ -55,25 +68,30 @@ const ProjectTokenHolders = ({ token_holders, urlSuffix, isTokenHolder,
               onUpdateUsers={onUpdateTokenHolders}
               inputText={`Filter ${personnelType}...`}
               operation="remove"
-            /> :
-            <div className="alert alert-primary" role="alert">
+            />
+          ) : (
+            <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
               {`This project has no long-lived ${personnelType}.`}
             </div>
-          }
-          </div>
+          )}
         </div>
-      {
-        !isTokenHolder && !isFO && !projectExpired && <button
-          className="btn btn-sm btn-outline-success me-2 my-3"
-          onClick={() => window.open(
-            `${portalData.jiraLinks.longlivedTokenRequest}?${urlSuffix}`,
-            "_blank")
-          }
+      </section>
+
+      {/* Request button for non-token-holders */}
+      {!isTokenHolder && !isFO && !projectExpired && (
+        <button
+          onClick={() => window.open(`${portalData.jiraLinks.longlivedTokenRequest}?${urlSuffix}`, "_blank")}
+          style={{
+            display: "inline-flex", alignItems: "center", gap: 6,
+            border: "1px solid #1E7A45", color: "#1E7A45", background: "#fff",
+            fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+            cursor: "pointer", marginTop: 14,
+          }}
         >
-          <LogIn className="me-2" size={16} />
+          <LogIn size={14} />
           Request Long-lived Token Access
         </button>
-      }
+      )}
     </div>
   );
 };

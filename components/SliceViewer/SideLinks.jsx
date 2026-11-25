@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import ServiceTypeTable from './ServiceTypeTable';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import validator from  "@/lib/slices/sliceValidator";
+import validator from "@/lib/slices/sliceValidator";
 import { default as portalData } from "../../services/portalData.json";
 import { HelpCircle, X } from "lucide-react";
 
 const intro = {
-  "L2Bridge":{
+  "L2Bridge": {
     "numberOfInterfaces": "Any",
     "numberOfSites": 1,
     "description": "Broadcast service in a single site.",
@@ -29,21 +28,45 @@ const intro = {
   "FABNetv6": {
     "numberOfInterfaces": "Any",
     "numberOfSites": "Any",
-    "description": "All interfaces in a given site are part of the same broadcast domain and a single /64 per site using the same gateway. Traffic across sites is routed by FABRIC dataplane.This service also provides the ability to peer with public IPv6 networks.",
+    "description": "All interfaces in a given site are part of the same broadcast domain and a single /64 per site using the same gateway. Traffic across sites is routed by FABRIC dataplane. This service also provides the ability to peer with public IPv6 networks.",
   }
+};
+
+const labelStyle = {
+  fontSize: 12,
+  fontWeight: 500,
+  color: "#1B3A5C",
+  marginBottom: 2,
+  display: "flex",
+  alignItems: "center",
+  gap: 4,
+};
+
+const inputStyle = {
+  width: "100%",
+  height: 32,
+  border: "1px solid #E2E6EA",
+  padding: "0 8px",
+  fontSize: 12,
+  color: "#2D3540",
+  outline: "none",
+  background: "#fff",
+};
+
+const selectStyle = { ...inputStyle, cursor: "pointer" };
+
+const alertStyle = {
+  fontSize: 12,
+  color: "#8A6D00",
+  background: "#FDF6DC",
+  border: "1px solid #F0D67A",
+  padding: "6px 10px",
+  marginBottom: 6,
 };
 
 export default function SideLinks({ onLinkAdd, onCPRemove, selectedCPs, nodes }) {
   const [linkType, setLinkType] = useState("");
   const [linkName, setLinkName] = useState("");
-
-  const handleServiceTypeChange = (e) => {
-    setLinkType(e.target.value);
-  }
-
-  const handleLinkNameChange = (e) => {
-    setLinkName(e.target.value);
-  }
 
   const handleAddLink = () => {
     onLinkAdd(linkType, linkName);
@@ -51,103 +74,109 @@ export default function SideLinks({ onLinkAdd, onCPRemove, selectedCPs, nodes })
     setLinkName("");
   }
 
-  const raiseRemoveCP = (cp_id) => {
-    onCPRemove(cp_id);
-  }
-
   const validationResult = validator.validateNetworkService(linkType, selectedCPs, linkName, nodes);
-  const renderTooltip = (id, content) => (
-    <Tooltip id={id}>
-      {content}
-    </Tooltip>
-  );
 
-  return(
+  return (
     <div>
-      {
-        linkType !== "" &&
-        <div>
-          <div className="mb-1">
-            Guide for <span className="fw-bold">{linkType}</span> type Network Service
+      {/* Service type guide table */}
+      {linkType !== "" && (
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ fontSize: 12, color: "#5A6370", marginBottom: 6 }}>
+            Guide for <strong style={{ color: "#1B3A5C" }}>{linkType}</strong> type Network Service
           </div>
           <ServiceTypeTable service={intro[linkType]} />
         </div>
-      }
-      <form>
-        <div className="form-row mx-1">
-          <div className="form-group slice-builder-form-group col-md-6">
-            <label htmlFor="inputComponent" className="slice-builder-label">
-              Service Type
-              <OverlayTrigger
-                placement="right"
-                delay={{ show: 100, hide: 300 }}
-                overlay={renderTooltip("network-service-tooltip", portalData.helperText.networkServiceDescription)}
-              >
-                <HelpCircle className="mx-2 text-secondary" size={16} />
-              </OverlayTrigger>
-            </label>
-            <select
-              className="form-control form-control-sm"
-              id="componentSelect"
-              value={linkType}
-              onChange={handleServiceTypeChange}
-            >
-              <option value="">Choose...</option>
-              <option value="L2Bridge">L2Bridge</option>
-              <option value="L2PTP">L2PTP</option>
-              <option value="L2STS">L2STS</option>
-              <option value="FABNetv4">FABNetv4</option>
-              <option value="FABNetv6">FABNetv6</option>
-            </select>
-          </div>
-          <div className="form-group slice-builder-form-group col-md-6">
-              <label htmlFor="inputNodeName" className="slice-builder-label">Service Name</label>
-              <input
-                type="text"
-                className="form-control form-control-sm"
-                id="inputServiceName"
-                value={linkName}
-                onChange={handleLinkNameChange}
-                placeholder={"at least 2 characters..."}
-              />
-            </div>
-          </div>
-          {
-            selectedCPs.length === 0 &&
-            <div className="my-2 sm-alert">
-              Click connection points (shown as grey squares) on the topology canvas, then click <b>Select</b> button from the canvas top to add service ports.
-            </div>
-          }
-          <div className="form-row mx-1">
-          <div className="form-group slice-builder-form-group mt-2 col-md-12">
-            <ul className="input-tag__tags">
-              {
-                selectedCPs.length > 0 ?
-                selectedCPs.map(cp => <li key={`selectedCP${cp.id}`}>
-                  {cp.properties.name}
-                <X size={14} className="ms-2 cursor-pointer" onClick={() => raiseRemoveCP(cp.id)} />
-              </li>) : ""
-              }
-            </ul>
-          </div>
-          </div>
-      </form>
-      {!validationResult.isValid && selectedCPs.length !== 0 &&
-        <div className="my-2 sm-alert">
-          {validationResult.message}
+      )}
+
+      {/* Service Type + Name */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
+        <div>
+          <label style={labelStyle}>
+            Service Type
+            <span title={portalData.helperText.networkServiceDescription}>
+              <HelpCircle size={13} color="#9BA3AE" />
+            </span>
+          </label>
+          <select style={selectStyle} value={linkType} onChange={(e) => setLinkType(e.target.value)}>
+            <option value="">Choose...</option>
+            <option value="L2Bridge">L2Bridge</option>
+            <option value="L2PTP">L2PTP</option>
+            <option value="L2STS">L2STS</option>
+            <option value="FABNetv4">FABNetv4</option>
+            <option value="FABNetv6">FABNetv6</option>
+          </select>
         </div>
-      }
-      <div className="my-2 d-flex flex-row">
-        <div className="d-flex flex-column text-center me-2">
-          <button
-            className="btn btn-sm btn-success mb-2"
-            disabled={!validationResult.isValid}
-            onClick={()=> handleAddLink()}
-          >
-            Add Service
-          </button>
+        <div>
+          <label style={labelStyle}>Service Name</label>
+          <input
+            type="text"
+            style={inputStyle}
+            value={linkName}
+            onChange={(e) => setLinkName(e.target.value)}
+            placeholder="at least 2 characters..."
+          />
         </div>
       </div>
+
+      {/* Connection points hint */}
+      {selectedCPs.length === 0 && (
+        <div style={alertStyle}>
+          Click connection points (shown as grey squares) on the topology canvas, then click <strong>Select</strong> button from the canvas top to add service ports.
+        </div>
+      )}
+
+      {/* Selected connection points */}
+      {selectedCPs.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+          {selectedCPs.map(cp => (
+            <span
+              key={`selectedCP${cp.id}`}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                background: "#EAF4FB",
+                border: "1px solid #CFE4F5",
+                padding: "4px 8px",
+                fontSize: 11.5,
+                color: "#1B3A5C",
+              }}
+            >
+              {cp.properties.name}
+              <X
+                size={12}
+                style={{ cursor: "pointer", color: "#9BA3AE" }}
+                onClick={() => onCPRemove(cp.id)}
+              />
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Validation error */}
+      {!validationResult.isValid && selectedCPs.length !== 0 && (
+        <div style={alertStyle}>{validationResult.message}</div>
+      )}
+
+      {/* Add Service button */}
+      <button
+        type="button"
+        disabled={!validationResult.isValid}
+        onClick={() => handleAddLink()}
+        style={{
+          border: "1px solid #1E7A45",
+          color: "#fff",
+          background: "#1E7A45",
+          fontSize: 12,
+          fontWeight: 600,
+          padding: "0 14px",
+          height: 32,
+          cursor: validationResult.isValid ? "pointer" : "not-allowed",
+          opacity: validationResult.isValid ? 1 : 0.5,
+        }}
+      >
+        Add Service
+      </button>
     </div>
   )
 }

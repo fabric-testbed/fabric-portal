@@ -1,162 +1,102 @@
-import React from 'react';
-import ProgressBar from '../common/ProgressBar';
+import React from "react";
 
-const generateProgressBar = (free, total, color, labelColor) => {
-  return (
-    <ProgressBar
-      now={total > 0 ? Math.round(free * 100/ total) : 0}
-      label={`${free}/${total}`}
-      color={color}
-      labelColor={labelColor}
-    />
-  )
+const COMPONENT_TYPES = ["GPU", "NVME", "SmartNIC", "SharedNIC", "FPGA", "Switch"];
+
+function barColor(used, total) {
+  if (total === 0) return "#F0F2F5";
+  const pct = Math.round((used / total) * 100);
+  if (pct > 90) return "#D9534F";
+  if (pct > 70) return "#F5C518";
+  if (pct > 30) return "#2196C9";
+  return "#2E9E5B"; // green: plenty available
 }
 
-const SiteDetailTable = props => {
-  const { data, status } = props;
-  const state = status.state ? status.state : "Active";
+function OverlayBar({ free, total }) {
+  const used = total - free;
+  const pct = total > 0 ? Math.round((used / total) * 100) : 0;
+  const barWidth = pct === 0 ? 100 : pct;
+  const fillColor = pct === 0 ? "#E7F4EC" : barColor(used, total);
+  return (
+    <span className="sd-overlay-bar">
+      <span className="sd-overlay-bar-fill" style={{ width: `${barWidth}%`, background: fillColor }} />
+      <span className="sd-overlay-bar-label font-mono">{used}/{total}</span>
+    </span>
+  );
+}
 
-  const statusMapping = {
-    "Maint": {
-      state: "Maintenance",
-      colorName: "danger",
-      colorHex: "#b00020",
-      labelColorHex: "#fff"
-    },
-    "PreMaint": {
-      state: "Pre-Maintenance",
-      colorName: "warning",
-      colorHex: "#ffb670",
-      labelColorHex: "#212529"
-    },
-    "PartMaint": {
-      state: "Partial Maintenance",
-      colorName: "warning",
-      colorHex: "#ffb670",
-      labelColorHex: "#212529"
-    },
-    "Active": {
-      state: "Active",
-      colorName: "primary",
-      colorHex: "#68b3d1",
-      labelColorHex: "#212529"
-    }
-  }
-
-  const componentTypes = ["GPU", "NVME", "SmartNIC", "SharedNIC", "FPGA", "Switch"];
+const SiteDetailTable = ({ data, status }) => {
+  const hasComponents = COMPONENT_TYPES.some(t => data[t] && data[t].length > 0);
 
   return (
-    <div className="mb-3">
-      <table className="table table-hover table-bordered site-detail-table">
-       <thead>
-          <tr>
-            <th scope="col">Resources</th>
-            <th scope="col">Core</th>
-            <th scope="col">Disk (GB)</th>
-            <th scope="col">RAM (GB)</th>
-          </tr>
-          <tr>
-            <td><b>Available/ Total</b></td>
-            <td>{ generateProgressBar(data[`freeCore`],data[`totalCore`], statusMapping[state].colorHex,
-                          statusMapping[state].labelColorHex)}</td>
-            <td>{ generateProgressBar(data[`freeDisk`],data[`totalDisk`], statusMapping[state].colorHex,
-                          statusMapping[state].labelColorHex)}</td>
-            <td>{ generateProgressBar(data[`freeRAM`],data[`totalRAM`], statusMapping[state].colorHex,
-                          statusMapping[state].labelColorHex)}</td>
-          </tr>
-        </thead>
-      </table>
-      <table className="table table-hover table-bordered site-detail-table">
-        <thead>
-          <tr>
-            <th scope="col" rowSpan={2}>Component</th>
-            <th colSpan="3" className="border-bottom">Availability</th>
-            <th scope="col" rowSpan={2}>Available / Total</th>
-          </tr>
-          <tr>
-            <td><b>Model</b></td>
-            <td><b>Total Units</b></td>
-            <td><b>Allocated Units</b></td>
-          </tr>
-        </thead>
-        <tbody>
-         {
-          data && 
-            (
-              componentTypes.map((type, index) =>  (
-              data[type] && data[type].length > 1 ?
-                <React.Fragment key={`site-resource-${index}`}>
-                  <tr>
-                    <th scope="col" rowSpan={data[type] && data[type].length}>{type}</th>
-                    <td>
-                      {data[type][0].model}
-                    </td>
-                    <td>
-                      {data[type][0].unit}
-                    </td>
-                    <td>
-                      {data[type][0].allocatedUnit}
-                    </td>
-                    <td rowSpan={data[type] && data[type].length}>
-                      {
-                        generateProgressBar(
-                          data[`free${type}`],
-                          data[`total${type}`],
-                          statusMapping[state].colorHex,
-                          statusMapping[state].labelColorHex
-                        )
-                      }
-                    </td>
-                  </tr>
-                  {
-                    data[type].slice(1).map((row, index) =>
-                    <tr key={`site-resource-${index}`}>
-                      <td>
-                        {row.model}
-                      </td>
-                      <td>
-                        {row.unit}
-                      </td>
-                      <td>
-                        {row.allocatedUnit}
-                      </td>
-                    </tr>)
-                  }
-                </React.Fragment>
-                :
-                (
-                  data[type].length === 1 && 
-                  <tr key={`site-resource-${index}`}>
-                    <th scope="col">{type}</th>
-                    <td>
-                      {data[type][0].model}
-                    </td>
-                    <td>
-                      {data[type][0].unit}
-                    </td>
-                    <td>
-                      {data[type][0].allocatedUnit}
-                    </td>
-                    <td rowSpan={data[type] && data[type].length}>
-                      {
-                        generateProgressBar(
-                          data[`free${type}`],
-                          data[`total${type}`],
-                          statusMapping[state].colorHex,
-                          statusMapping[state].labelColorHex
-                        )
-                      }
-                    </td>
-                  </tr>
-                )
-                )
-              )
-            )
-          }
-        </tbody>
-       </table>
+    <div className="sd-resource-section">
+      {/* Core / Disk / RAM table */}
+      <div className="sd-top-table">
+        <div className="sd-top-header">
+          <span>Resources</span>
+          <span>Core</span>
+          <span>Disk (GB)</span>
+          <span>RAM (GB)</span>
+        </div>
+        <div className="sd-top-row">
+          <span className="sd-top-row-label">Used / Total</span>
+          <span><OverlayBar free={data.freeCore || 0} total={data.totalCore || 0} /></span>
+          <span><OverlayBar free={data.freeDisk || 0} total={data.totalDisk || 0} /></span>
+          <span><OverlayBar free={data.freeRAM || 0} total={data.totalRAM || 0} /></span>
+        </div>
+      </div>
+
+      {/* Component table */}
+      {hasComponents && (
+        <div className="sd-comp-table">
+          {/* Two-row header */}
+          <div className="sd-comp-header-top">
+            <span>Component</span>
+            <span className="sd-comp-avail-span">Availability</span>
+            <span>Used / Total</span>
+          </div>
+          <div className="sd-comp-header-sub">
+            <span />
+            <span>Model</span>
+            <span>Total Units</span>
+            <span>Allocated Units</span>
+            <span />
+          </div>
+
+          {/* Component rows */}
+          {COMPONENT_TYPES.map(type => {
+            const models = data[type] || [];
+            if (models.length === 0) return null;
+            const free = data[`free${type}`] || 0;
+            const total = data[`total${type}`] || 0;
+
+            return (
+              <div key={type} className="sd-comp-row">
+                <span className="sd-comp-type">{type}</span>
+                <span className="sd-comp-models">
+                  {models.map((m, i) => (
+                    <span key={i} className={`sd-comp-model-cell font-mono${i < models.length - 1 ? " sd-comp-model-border" : ""}`}>{m.model}</span>
+                  ))}
+                </span>
+                <span className="sd-comp-models">
+                  {models.map((m, i) => (
+                    <span key={i} className={`sd-comp-model-cell font-mono${i < models.length - 1 ? " sd-comp-model-border" : ""}`}>{m.unit}</span>
+                  ))}
+                </span>
+                <span className="sd-comp-models">
+                  {models.map((m, i) => (
+                    <span key={i} className={`sd-comp-model-cell font-mono${i < models.length - 1 ? " sd-comp-model-border" : ""}`}>{m.allocatedUnit}</span>
+                  ))}
+                </span>
+                <span className="sd-comp-bar-cell">
+                  <OverlayBar free={free} total={total} />
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
-  )
-}
+  );
+};
 
 export default SiteDetailTable;

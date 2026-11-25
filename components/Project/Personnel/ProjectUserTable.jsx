@@ -1,11 +1,30 @@
 import React, { useState, useMemo, useCallback } from "react";
-import Table from "../../common/Table";
 import Pagination from "../../common/Pagination";
 import _ from "lodash";
 import paginate from "../../../utils/paginate";
 import Link from "next/link";
+import { Search, ArrowUp, ArrowDown } from "lucide-react";
 
-const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operation, onUpdateUsers, onCheckUser }) => {
+const thStyle = {
+  padding: "9px 14px",
+  background: "#F7F9FB",
+  borderBottom: "1px solid #E2E6EA",
+  fontSize: 10,
+  fontWeight: 600,
+  letterSpacing: ".08em",
+  textTransform: "uppercase",
+  color: "#9BA3AE",
+  whiteSpace: "nowrap",
+};
+
+const tdStyle = {
+  padding: "10px 14px",
+  borderBottom: "1px solid #F0F2F5",
+  fontSize: 12,
+  color: "#2D3540",
+};
+
+const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operation, onUpdateUsers }) => {
   const [pageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortColumn, setSortColumn] = useState({ path: "name", order: "asc" });
@@ -22,52 +41,11 @@ const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operatio
     });
   }, []);
 
-  const columns = useMemo(() => {
-    if (canUpdate) {
-      return [
-        {
-          path: "",
-          label: "",
-          content: (user) => (
-            <div className="form-check">
-              <input
-                className="form-check-input"
-                type="checkbox"
-                value=""
-                id={`tableCheck${user.uuid}`}
-                checked={user.isChecked}
-                onClick={() => handleCheckUser(user.uuid)}
-              />
-            </div>
-          )
-        },
-        {
-          path: "name",
-          label: "Name",
-          content: (user) => (
-            <Link href={`/user/public-profile/${user.uuid}`}>{user.name}</Link>
-          )
-        },
-        { path: "email", label: "Email" },
-        { path: "uuid", label: "ID" },
-      ];
-    } else {
-      return [
-        {
-          path: "name",
-          label: "Name",
-          content: (user) => (
-            <Link href={`/user/public-profile/${user.uuid}`}>{user.name}</Link>
-          )
-        },
-        { path: "email", label: "Email" },
-        { path: "uuid", label: "ID" },
-      ];
-    }
-  }, [canUpdate, handleCheckUser]);
-
-  const handleSort = (newSortColumn) => {
-    setSortColumn(newSortColumn);
+  const handleSort = (path) => {
+    setSortColumn(prev => ({
+      path,
+      order: prev.path === path && prev.order === "asc" ? "desc" : "asc",
+    }));
   };
 
   const handlePageChange = (page, pagesCount) => {
@@ -89,9 +67,7 @@ const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operatio
     );
 
     const sorted = _.orderBy(filtered, [sortColumn.path], [sortColumn.order]);
-
     const checked = sorted.map(user => ({ ...user, isChecked: checkedUserIDs.includes(user.uuid) }));
-
     const data = paginate(checked, currentPage, pageSize);
 
     return { totalCount: filtered.length, data: data };
@@ -106,62 +82,116 @@ const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operatio
     }
   };
 
-  const handleSearch = () => {
-    setCurrentPage(1);
-  };
-
   const raiseInputKeyDown = (e) => {
-    const query = e.target.value;
-    if ((e.key === "Enter") && query) {
-     handleSearch();
+    if (e.key === "Enter" && e.target.value) {
+      setCurrentPage(1);
     }
   };
 
   const { totalCount, data } = reloadPageData();
 
+  const SortIcon = ({ field }) => {
+    if (sortColumn.path !== field) return null;
+    return sortColumn.order === "asc"
+      ? <ArrowUp size={11} style={{ marginLeft: 3 }} />
+      : <ArrowDown size={11} style={{ marginLeft: 3 }} />;
+  };
+
   return (
     <div>
-      <div className="w-100 input-group my-1">
-        <input
-          type="text"
-          name="query"
-          className="form-control"
-          placeholder={inputText}
-          value={searchQuery}
-          onChange={handleInputChange}
-          onKeyDown={raiseInputKeyDown}
-        />
+      {/* Search input */}
+      <div style={{ display: "flex", marginBottom: 8 }}>
+        <div style={{
+          display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
+          height: 32, border: "1px solid #E2E6EA", background: "#fff", padding: "0 10px",
+        }}>
+          <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
+          <input
+            type="text"
+            placeholder={inputText}
+            value={searchQuery}
+            onChange={handleInputChange}
+            onKeyDown={raiseInputKeyDown}
+            style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+          />
+        </div>
       </div>
-      <div className="d-flex justify-content-between">
-        {checkedUserIDs.length > 0 &&
-          <div>{`${checkedUserIDs.length} row(s) selected.`}</div>
-        }
-        <div>{`${totalCount} result(s)`}.</div>
+
+      {/* Count + selected */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+        {checkedUserIDs.length > 0 && (
+          <span style={{ fontSize: 12, color: "#1A73B5", fontWeight: 500 }}>{checkedUserIDs.length} row(s) selected.</span>
+        )}
+        <span style={{ fontSize: 12, color: "#5A6370", marginLeft: "auto" }}>{totalCount} result(s).</span>
       </div>
-      <Table
-        columns={columns}
-        data={data}
-        sortColumn={sortColumn}
-        onSort={handleSort}
-        style={canUpdate ? "table-sm" : "table-md"}
-        onCheck={onCheckUser}
-      />
+
+      {/* Table */}
+      <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              {canUpdate && <th style={{ ...thStyle, width: 36, textAlign: "center" }}></th>}
+              <th style={{ ...thStyle, minWidth: 140, cursor: "pointer" }} onClick={() => handleSort("name")}>
+                Name <SortIcon field="name" />
+              </th>
+              <th style={{ ...thStyle, minWidth: 180, cursor: "pointer" }} onClick={() => handleSort("email")}>
+                Email <SortIcon field="email" />
+              </th>
+              <th style={{ ...thStyle, minWidth: 260, cursor: "pointer" }} onClick={() => handleSort("uuid")}>
+                ID <SortIcon field="uuid" />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((user, i) => (
+              <tr key={user.uuid || i}>
+                {canUpdate && (
+                  <td style={{ ...tdStyle, width: 36, textAlign: "center" }}>
+                    <input
+                      type="checkbox"
+                      checked={user.isChecked || false}
+                      onChange={() => handleCheckUser(user.uuid)}
+                      style={{ accentColor: "#1A73B5", cursor: "pointer" }}
+                    />
+                  </td>
+                )}
+                <td style={{ ...tdStyle, fontWeight: 500 }}>
+                  <Link href={`/user/public-profile/${user.uuid}`}>{user.name}</Link>
+                </td>
+                <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{user.email}</td>
+                <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, color: "#5A6370", wordBreak: "break-all" }}>{user.uuid}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
       <Pagination
         itemsCount={totalCount}
         pageSize={pageSize}
         currentPage={currentPage}
         onPageChange={handlePageChange}
       />
-      {
-        canUpdate && <button
+
+      {/* Action button */}
+      {canUpdate && (
+        <button
           onClick={() => onUpdateUsers(personnelType, checkedUserIDs, operation)}
-          className={operation === "add" ? "btn btn-sm btn-outline-primary mt-2" : "btn btn-sm btn-outline-danger mt-2"}
           disabled={checkedUserIDs.length === 0}
+          style={{
+            display: "inline-flex", alignItems: "center",
+            border: `1px solid ${operation === "remove" ? "#D9534F" : "#1A73B5"}`,
+            color: operation === "remove" ? "#D9534F" : "#1A73B5",
+            background: "#fff",
+            fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+            cursor: checkedUserIDs.length === 0 ? "not-allowed" : "pointer",
+            opacity: checkedUserIDs.length === 0 ? 0.5 : 1,
+            marginTop: 10,
+          }}
         >
           {operation === "add" && `Add to ${personnelType}`}
           {operation === "remove" && `Remove from ${personnelType}`}
         </button>
-      }
+      )}
     </div>
   );
 };

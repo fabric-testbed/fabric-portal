@@ -6,7 +6,6 @@ import Pagination from "../common/Pagination";
 import SpinnerWithText from "../common/SpinnerWithText";
 import { default as portalData } from "../../services/portalData.json";
 import shortenStr from "../../utils/shortenStr.js";
-import { Check, Ban } from "lucide-react";
 
 function ProjectRoles() {
   const [projects, setProjects] = useState([]);
@@ -23,31 +22,12 @@ function ProjectRoles() {
     .documentElement.textContent;
   };
 
-  const renderRoleTableFields = (param) => {
-    switch (typeof param) {
-      case "boolean":
-        return param === true ? (
-          <Check className="me-2 text-success" size={16} />
-        ) : (
-          <Ban className="text-danger" size={16} />
-        );
-      case "string":
-        return shortenStr(getTextfromHTML(param), 200);
-      default:
-        return param;
-    }
-  };
-
   const reloadProjectsData = useCallback(async (currentPageVal, searchQueryVal) => {
     const offset = (currentPageVal - 1) * pageSize;
-    let newProjects = [];
-    let newProjectsCount = 0;
     try {
       const { data } = await getProjects("myProjects", offset, pageSize, searchQueryVal);
-      newProjects = data.results;
-      newProjectsCount = data.total;
-      setProjects(newProjects);
-      setProjectsCount(newProjectsCount);
+      setProjects(data.results);
+      setProjectsCount(data.total);
     } catch (err) {
       toast.error("Failed to load projects. Please re-try.");
     }
@@ -56,21 +36,17 @@ function ProjectRoles() {
   useEffect(() => {
     const loadInitialData = async () => {
       setShowSpinner(true);
-
       try {
         const { data: res } = await getProjects("myProjects", 0, pageSize);
-        const newProjects = res.results;
-        const newProjectsCount = res.total;
-        setProjects(newProjects);
-        setProjectsCount(newProjectsCount);
-        if (newProjectsCount > 0) setHasAnyProjects(true);
+        setProjects(res.results);
+        setProjectsCount(res.total);
+        if (res.total > 0) setHasAnyProjects(true);
         setShowSpinner(false);
       } catch (err) {
         setShowSpinner(false);
         toast.error("Failed to load user's projects'. Please re-login.");
       }
     };
-
     loadInitialData();
   }, []);
 
@@ -103,100 +79,168 @@ function ProjectRoles() {
   };
 
   const raiseInputKeyDown = (e) => {
-    const val = e.target.value;
-    if ((e.key === "Enter") && val) {
-     handleProjectsSearch();
+    if (e.key === "Enter" && e.target.value) {
+      handleProjectsSearch();
     }
   };
 
+  const renderFlag = (granted) => {
+    const fg = granted ? "#1E7A45" : "#A0322C";
+    const iconPath = granted ? "m5 13 4.5 4.5L19 7" : "M18 6 6 18M6 6l12 12";
+    const text = granted ? "Yes" : "No";
+    return (
+      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2.2">
+          <path d={iconPath} />
+        </svg>
+        <span style={{ fontSize: 11, color: fg }}>{text}</span>
+      </span>
+    );
+  };
+
+  const thStyle = {
+    fontSize: 10,
+    fontWeight: 600,
+    letterSpacing: ".08em",
+    textTransform: "uppercase",
+    color: "#9BA3AE",
+    padding: "9px 14px",
+    background: "#F7F9FB",
+    borderBottom: "1px solid #E2E6EA",
+    whiteSpace: "nowrap",
+  };
+
+  if (showSpinner) {
+    return (
+      <div>
+        <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C", marginBottom: 8 }}>
+          Project roles
+        </div>
+        <SpinnerWithText text={"Loading project roles..."} />
+      </div>
+    );
+  }
+
+  if (!hasAnyProjects) {
+    return (
+      <div>
+        <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C", marginBottom: 8 }}>
+          Project roles
+        </div>
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C", lineHeight: 1.6 }}>
+          We could not find your project. If you meet the{" "}
+          <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer">
+            FABRIC Project Lead Policy
+          </a>, please submit a request via the{" "}
+          <Link href="/experiments/projects">Experiment page</Link>. If you are a{" "}
+          <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer">
+            student or other contributor
+          </a>, please ask your project lead to add you.
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
-      <h4 className="mt-4">Project Roles</h4>
-      {
-        showSpinner && <SpinnerWithText text={"Loading project roles..."} />
-      }
-      {
-        !showSpinner && !hasAnyProjects &&
-        <div className="alert alert-warning mt-2" role="alert">
-          <p className="mt-2">We could not find your project:</p>
-          <p>
-            <ul>
-              <li>
-              If you meet the <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer">FABRIC Project Lead Policy</a>, please submit a request for a new project via the <Link href="/experiments/projects">Experiment page</Link>.
-              </li>
-              <li>
-                If you are a <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer">student or other contributor</a>,
-                please ask your project lead to add you to a project.
-              </li>
-            </ul>
-          </p>
-        </div>
-      }
-      {
-        !showSpinner && hasAnyProjects &&
-        <div>
-          <div className="w-100 input-group mt-3 mb-1">
-            <input
-              type="text"
-              name="query"
-              className="form-control"
-              placeholder={"Search by Project Name (at least 3 letters) or Project UUID..."}
-              value={searchQuery}
-              onChange={handleInputChange}
-              onKeyDown={raiseInputKeyDown}
-            />
-            <button
-              className="btn btn-outline-primary"
-              type="button"
-              onClick={handleProjectsSearch}
-            >
-              Search
-            </button>
-          </div>
-          <div className="d-flex flex-row-reverse">
-            {projectsCount} results.
-          </div>
-          {projectsCount === 0 && (
-            <div className="alert alert-info mt-2" role="alert">
-              No projects found matching your search.
-            </div>
-          )}
-          <table className="table table-striped table-bordered mt-1 mb-4 text-center">
-            <tbody>
-              <tr>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Facility</th>
-                <th>Project Member</th>
-                <th>Project Owner</th>
-                <th>Long-lived Token</th>
-              </tr>
-              {
-                projects.map((project, index) => {
-                  return (
-                    <tr>
-                      <td>
-                        <Link href={`/projects/${project.uuid}`}>{project.name}</Link>
-                      </td>
-                      <td>{renderRoleTableFields(project.description)}</td>
-                      <td>{project.facility}</td>
-                      <td>{renderRoleTableFields(project.memberships.is_member)}</td>
-                      <td>{renderRoleTableFields(project.memberships.is_owner)}</td>
-                      <td>{renderRoleTableFields(project.memberships.is_token_holder)}</td>
-                    </tr>
-                  );
-                })
-              }
-            </tbody>
-          </table>
-          <Pagination
-            itemsCount={projectsCount}
-            pageSize={pageSize}
-            currentPage={currentPage}
-            onPageChange={handlePaginationClick}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginBottom: 8 }}>
+        <span style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C" }}>
+          Project roles
+        </span>
+        <div style={{ display: "flex", flex: "1 1 320px", minWidth: 0 }}>
+          <input
+            type="text"
+            placeholder="Search by Project Name (at least 3 letters) or Project UUID…"
+            value={searchQuery}
+            onChange={handleInputChange}
+            onKeyDown={raiseInputKeyDown}
+            style={{
+              flex: "1 1 0",
+              minWidth: 0,
+              height: 30,
+              border: "1px solid #E2E6EA",
+              borderRight: 0,
+              background: "#fff",
+              fontSize: 12,
+              color: "#2D3540",
+              padding: "0 10px",
+              outline: "none",
+            }}
           />
+          <button
+            type="button"
+            onClick={handleProjectsSearch}
+            style={{
+              background: "#fff",
+              border: "1px solid #1A73B5",
+              color: "#1A73B5",
+              fontSize: 11.5,
+              fontWeight: 600,
+              padding: "0 14px",
+              height: 30,
+              cursor: "pointer",
+            }}
+          >
+            Search
+          </button>
         </div>
-      }
+        <span style={{ fontSize: 11.5, color: "#5A6370" }}>{projectsCount} results.</span>
+      </div>
+
+      <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              <th style={{ ...thStyle, minWidth: 160 }}>Name</th>
+              <th style={{ ...thStyle, minWidth: 240 }}>Description</th>
+              <th style={{ ...thStyle, minWidth: 82 }}>Facility</th>
+              <th style={{ ...thStyle, minWidth: 108 }}>Project Member</th>
+              <th style={{ ...thStyle, minWidth: 104 }}>Project Owner</th>
+              <th style={{ ...thStyle, minWidth: 116 }}>Long-lived Token</th>
+            </tr>
+          </thead>
+          <tbody>
+            {projects.map((project, index) => {
+              const desc = typeof project.description === "string"
+                ? shortenStr(getTextfromHTML(project.description), 200)
+                : project.description;
+              return (
+                <tr key={`project-role-${index}`}>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5", fontSize: 12, fontWeight: 500, lineHeight: 1.4 }}>
+                    <Link href={`/projects/${project.uuid}`}>{project.name}</Link>
+                  </td>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5", fontSize: 11.5, color: "#2D3540", lineHeight: 1.5 }}>
+                    {desc}
+                  </td>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5", fontSize: 11.5, color: "#5A6370" }}>
+                    {project.facility}
+                  </td>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5" }}>
+                    {renderFlag(project.memberships.is_member)}
+                  </td>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5" }}>
+                    {renderFlag(project.memberships.is_owner)}
+                  </td>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5" }}>
+                    {renderFlag(project.memberships.is_token_holder)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {projectsCount === 0 && (
+          <div style={{ padding: "14px", textAlign: "center", fontSize: 12, color: "#9BA3AE" }}>
+            No projects found matching your search.
+          </div>
+        )}
+      </section>
+      <Pagination
+        itemsCount={projectsCount}
+        pageSize={pageSize}
+        currentPage={currentPage}
+        onPageChange={handlePaginationClick}
+      />
     </div>
   );
 }

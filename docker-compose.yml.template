@@ -25,6 +25,15 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
+      # Optional backend URL overrides (win over config.json / .env; no rebuild needed):
+      # - FABRIC_CORE_API_URL=https://<core-api-host>
+      # - ORCHESTRATOR_API_URL=https://<orchestrator-host>
+      # - CREDENTIAL_MANAGER_API_URL=https://<credmgr-host>/credmgr/tokens
+      # - CREDENTIAL_MANAGER_APP_URL=https://<credmgr-host>
+      # - ARTIFACT_MANAGER_API_URL=https://<artifact-host>/api/artifacts
+      # - ARTIFACT_MANAGER_APP_URL=https://<artifact-host>
+      # - PUBLICATIONS_TRACKER_API_URL=https://<publications-host>/api/publications
+      # - PUBLIC_METRICS_URL=https://<public-metrics-host>/grafana/api/datasources/proxy/1/api/v1
     expose:
       - "3000"
     restart: unless-stopped

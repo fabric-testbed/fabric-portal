@@ -2,14 +2,38 @@
 
 import React, { useState, useCallback, useRef, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import SpinnerWithText from "../../components/common/SpinnerWithText";
 import Pagination from "../../components/common/Pagination";
-import ProjectsTable from "../../components/Project/ProjectsTable";
-import UsersTable from "../../components/Project/UsersTable";
 import { getProjects } from "../../services/projectService.js";
 import { getFullPeopleByName } from "../../services/peopleService";
 import toLocaleTime from "../../utils/toLocaleTime";
+import shortenStr from "../../utils/shortenStr";
 import { toast } from "react-toastify";
+import { Search } from "lucide-react";
+
+const thStyle = {
+  padding: "9px 14px",
+  background: "#F7F9FB",
+  borderBottom: "1px solid #E2E6EA",
+  fontSize: 10,
+  fontWeight: 600,
+  letterSpacing: ".08em",
+  textTransform: "uppercase",
+  color: "#9BA3AE",
+  whiteSpace: "nowrap",
+};
+
+const tdStyle = {
+  padding: "10px 14px",
+  borderBottom: "1px solid #F0F2F5",
+  fontSize: 12,
+  color: "#2D3540",
+};
+
+const getTextfromHTML = (htmlStr) => {
+  return new DOMParser().parseFromString(htmlStr, "text/html").documentElement.textContent;
+};
 
 function SearchResults() {
   const searchParams = useSearchParams();
@@ -23,38 +47,20 @@ function SearchResults() {
   const [projectCount, setProjectCount] = useState(0);
   const [peopleCount, setPeopleCount] = useState(0);
 
-  // Use refs to access latest state in async callbacks without stale closures
   const queryRef = useRef(query);
   queryRef.current = query;
   const pageSizeRef = useRef(pageSize);
   pageSizeRef.current = pageSize;
 
-  /* -------------------- query handling -------------------- */
-
-  const onQueryChange = useCallback((e) => {
-    setQuery(e.target.value);
-  }, []);
-
-  /* -------------------- data loading -------------------- */
-
   const reloadProjectsData = useCallback(async (page) => {
     const limit = pageSizeRef.current;
     const offset = (page - 1) * limit;
-
     try {
-      const { data } = await getProjects(
-        "allProjects",
-        offset,
-        limit,
-        queryRef.current,
-        "description"
-      );
-
+      const { data } = await getProjects("allProjects", offset, limit, queryRef.current, "description");
       const projectsList = data.results.map((p) => ({
         ...p,
-        created_time: toLocaleTime(p.created)
+        created_time: toLocaleTime(p.created),
       }));
-
       setProjects(projectsList);
       setProjectCount(data.total);
     } catch (err) {
@@ -65,7 +71,6 @@ function SearchResults() {
   const reloadPeopleData = useCallback(async (page) => {
     const limit = pageSizeRef.current;
     const offset = (page - 1) * limit;
-
     try {
       const { data } = await getFullPeopleByName(offset, limit, queryRef.current);
       setPeople(data.results);
@@ -74,8 +79,6 @@ function SearchResults() {
       toast.error("Failed to load people search results. Please re-try.");
     }
   }, []);
-
-  /* -------------------- auto-search from URL param -------------------- */
 
   useEffect(() => {
     const initial = searchParams.get("query");
@@ -91,41 +94,26 @@ function SearchResults() {
 
   const handleSearch = useCallback(async () => {
     if (!queryRef.current || queryRef.current.length < 3) return;
-
     setCurrentPeoplePage(1);
     setCurrentProjectPage(1);
     setShowSpinner(true);
-
     try {
-      await Promise.all([
-        reloadProjectsData(1),
-        reloadPeopleData(1)
-      ]);
+      await Promise.all([reloadProjectsData(1), reloadPeopleData(1)]);
     } finally {
       setShowSpinner(false);
     }
   }, [reloadProjectsData, reloadPeopleData]);
 
   const raiseInputKeyDown = useCallback((e) => {
-    const val = e.target.value;
-    if (e.key === "Enter" && val.length >= 3) {
+    if (e.key === "Enter" && e.target.value.length >= 3) {
       handleSearch();
     }
   }, [handleSearch]);
 
-  /* -------------------- pagination -------------------- */
-
   const handleProjectPaginationClick = useCallback((page, pagesCount) => {
     setCurrentProjectPage((prev) => {
-      const nextPage =
-        page === -1
-          ? prev - 1
-          : page === -2
-          ? prev + 1
-          : page;
-
+      const nextPage = page === -1 ? prev - 1 : page === -2 ? prev + 1 : page;
       if (nextPage < 1 || nextPage > pagesCount) return prev;
-
       reloadProjectsData(nextPage);
       return nextPage;
     });
@@ -133,92 +121,157 @@ function SearchResults() {
 
   const handlePeoplePaginationClick = useCallback((page, pagesCount) => {
     setCurrentPeoplePage((prev) => {
-      const nextPage =
-        page === -1
-          ? prev - 1
-          : page === -2
-          ? prev + 1
-          : page;
-
+      const nextPage = page === -1 ? prev - 1 : page === -2 ? prev + 1 : page;
       if (nextPage < 1 || nextPage > pagesCount) return prev;
-
       reloadPeopleData(nextPage);
       return nextPage;
     });
   }, [reloadPeopleData]);
 
-  /* -------------------- render -------------------- */
-
   return (
-    <div className="container">
-      <h1>Search Results</h1>
+    <div style={{ padding: "14px 18px 26px" }}>
+      <h1 style={{ margin: "0 0 12px", fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>Search Results</h1>
 
-      <div className="w-100 input-group my-3">
-        <input
-          type="text"
-          className="form-control"
-          placeholder="Search Project by Name/ID or Search People by Name (at least 3 characters)..."
-          value={query}
-          onChange={onQueryChange}
-          onKeyDown={raiseInputKeyDown}
-        />
+      {/* Search box */}
+      <div style={{ display: "flex", marginBottom: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0, height: 32, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px" }}>
+          <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
+          <input
+            type="text"
+            placeholder="Search Project by Name/ID or Search People by Name (at least 3 characters)…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={raiseInputKeyDown}
+            style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+          />
+        </div>
         <button
-          className="btn btn-outline-primary"
           type="button"
           onClick={handleSearch}
           disabled={!query || query.length < 3}
+          style={{
+            background: "#fff",
+            border: "1px solid #1A73B5",
+            color: "#1A73B5",
+            fontSize: 12,
+            fontWeight: 600,
+            padding: "0 14px",
+            height: 32,
+            cursor: (!query || query.length < 3) ? "not-allowed" : "pointer",
+            opacity: (!query || query.length < 3) ? 0.5 : 1,
+          }}
         >
           Search
         </button>
       </div>
 
-      {showSpinner && (
-        <SpinnerWithText text="Loading search results..." />
-      )}
+      {showSpinner && <SpinnerWithText text="Loading search results..." />}
 
       {!showSpinner && (
-        <div>
-          <h2>People</h2>
-          <div className="mb-3">{peopleCount} results.</div>
-
-          {peopleCount === 0 && (
-            <div className="alert alert-primary">
-              No users found. Please update your search query and re-try.
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          {/* People section */}
+          <div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 9, marginBottom: 8 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C" }}>People</span>
+              <span style={{ fontSize: 11.5, color: "#5A6370" }}>{peopleCount} results.</span>
             </div>
-          )}
 
-          {peopleCount > 0 && (
-            <>
-              <UsersTable users={people} canUpdate={false} />
+            {peopleCount === 0 ? (
+              <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+                No users found. Please update your search query and re-try.
+              </div>
+            ) : (
+              <>
+              <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr>
+                      <th style={{ ...thStyle, minWidth: 150 }}>Name</th>
+                      <th style={{ ...thStyle, minWidth: 190 }}>Email</th>
+                      <th style={{ ...thStyle, minWidth: 260 }}>ID</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {people.map((user, i) => (
+                      <tr key={`people-${i}`}>
+                        <td style={{ ...tdStyle, fontWeight: 500 }}>
+                          <Link href={`/user/public-profile/${user.uuid}`}>{user.name}</Link>
+                        </td>
+                        <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{user.email}</td>
+                        <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, color: "#5A6370", wordBreak: "break-all" }}>{user.uuid}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
               <Pagination
                 itemsCount={peopleCount}
                 pageSize={pageSize}
                 currentPage={currentPeoplePage}
                 onPageChange={handlePeoplePaginationClick}
               />
-            </>
-          )}
+              </>
+            )}
+          </div>
 
-          <h2>Projects</h2>
-          <div className="mb-3">{projectCount} results.</div>
-
-          {projectCount === 0 && (
-            <div className="alert alert-primary">
-              No projects found. Please update your search query and re-try.
+          {/* Projects section */}
+          <div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 9, marginBottom: 8 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C" }}>Projects</span>
+              <span style={{ fontSize: 11.5, color: "#5A6370" }}>{projectCount} results.</span>
             </div>
-          )}
 
-          {projectCount > 0 && (
-            <>
-              <ProjectsTable projects={projects} isPublic={false} />
+            {projectCount === 0 ? (
+              <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+                No projects found. Please update your search query and re-try.
+              </div>
+            ) : (
+              <>
+              <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr>
+                      <th style={{ ...thStyle, minWidth: 160 }}>Name</th>
+                      <th style={{ ...thStyle, minWidth: 240 }}>Description</th>
+                      <th style={{ ...thStyle, minWidth: 140 }}>Community</th>
+                      <th style={{ ...thStyle, minWidth: 100 }}>Expiration</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {projects.map((project, i) => (
+                      <tr key={`project-${i}`}>
+                        <td style={{ ...tdStyle, fontWeight: 500 }}>
+                          <Link href={`/projects/${project.uuid}`}>{project.name}</Link>
+                        </td>
+                        <td style={{ ...tdStyle, fontSize: 11.5, lineHeight: 1.5 }}>
+                          {shortenStr(getTextfromHTML(project.description), 200)}
+                        </td>
+                        <td style={tdStyle}>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                            {(project.communities || []).map((c, ci) => (
+                              <span key={ci} style={{ fontSize: 10.5, fontWeight: 600, color: "#fff", background: "#2196C9", padding: "2px 6px", whiteSpace: "nowrap" }}>
+                                {c}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                        <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, whiteSpace: "nowrap" }}>
+                          {project.expires_on ? project.expires_on.split(" ")[0] : ""}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
               <Pagination
                 itemsCount={projectCount}
                 pageSize={pageSize}
                 currentPage={currentProjectPage}
                 onPageChange={handleProjectPaginationClick}
               />
-            </>
-          )}
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>

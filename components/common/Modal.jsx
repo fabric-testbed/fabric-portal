@@ -1,5 +1,5 @@
 import React from "react";
-import Parser from 'html-react-parser';
+import safeParse from "@/utils/safeHtml";
 
 function Modal({ id, title, link, content }) {
   const handleSignup = () => {
@@ -24,7 +24,7 @@ function Modal({ id, title, link, content }) {
               </h5>
             </div>
             <div className="modal-body">
-              {Parser(content)}
+              {safeParse(content)}
             </div>
             <div className="modal-footer">
               <button

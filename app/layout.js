@@ -1,9 +1,9 @@
-import { Inter } from "next/font/google";
-import Footer from "../components/Footer";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import ClientOnlyLoader from "../components/ClientOnlyLoader";
 import "@/styles/globals.scss";
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"] });
+const inter = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--font-inter" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata = {
   title: {
@@ -18,14 +18,11 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className={inter.className}>
-        <div className="main-content">
-          <ClientOnlyLoader>
-            {children}
-          </ClientOnlyLoader>
-        </div>
-        <Footer />
+        <ClientOnlyLoader>
+          {children}
+        </ClientOnlyLoader>
       </body>
     </html>
   );

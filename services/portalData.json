@@ -1,5 +1,5 @@
 {
-  "version": "1.10.4",
+  "version": "2.0.0",
   "defaultFacility": "FABRIC",
   "facilityOptions": ["FABRIC"],
   "projectTypeOptions": [
@@ -82,6 +82,7 @@
     "gettingStarted": "https://learn.fabric-testbed.net/knowledge-base/quick-start-guide/",
     "thingsToKnowForFirstTime": "https://learn.fabric-testbed.net/knowledge-base/things-to-know-when-using-fabric-for-the-first-time/",
     "portalReleaseNotes": "https://learn.fabric-testbed.net/knowledge-base/fabric-portal-release-notes/",
+    "fabricReleaseNotes": "https://learn.fabric-testbed.net/article-categories/release-notes/",
     "faq": "https://learn.fabric-testbed.net/knowledge-base/frequently-asked-starter-questions/",
     "guideToUseTokens": "https://learn.fabric-testbed.net/knowledge-base/obtaining-and-using-fabric-api-tokens/",
     "guideToLongLivedTokens": "https://learn.fabric-testbed.net/knowledge-base/obtaining-and-using-fabric-api-tokens/#using-long-lived-api-tokens",

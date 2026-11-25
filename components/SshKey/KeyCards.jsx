@@ -3,17 +3,19 @@ import KeyCard from "./KeyCard";
 
 const KeyCards = ({ keys, disableKeyDelete }) => {
   return (
-    <div className="row text-sm-size g-3">
-      {
-        keys.map((key, index) => (
-          <div className="col-12 col-md-6" key={`sshkey-card-${index}`}>
-            <KeyCard
-              data={key}
-              disableKeyDelete={disableKeyDelete}
-            />
-          </div>
-        ))
-      }
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fill, minmax(360px, 1fr))",
+      gap: 12,
+      alignItems: "start",
+    }}>
+      {keys.map((key, index) => (
+        <KeyCard
+          key={`sshkey-card-${index}`}
+          data={key}
+          disableKeyDelete={disableKeyDelete}
+        />
+      ))}
     </div>
   );
 };

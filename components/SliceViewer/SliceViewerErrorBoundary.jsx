@@ -51,177 +51,179 @@ export default class SliceViewerErrorBoundary extends Component {
     const { hasError } = this.state;
     const { slice, leaseStartTime, leaseEndTime } = this.props;
  
-    const stateColors = {
-      "Nascent": "primary-dark",
-      "StableOK": "success",
-      "AllocatedOK": "success",
-      "AllocatedError": "warning",
-      "StableError": "warning",
-      "Closing": "secondary",
-      "Dead": "secondary",
-      "Configuring": "primary",
-      "Modifying": "primary",
-      "ModifyError": "warning",
-      "ModifyOK": "success"
-    }
-
     const renderTooltip = (id, content) => (
       <Tooltip id={id}>
         {content}
       </Tooltip>
     );
 
+    const btnOutline = {
+      display: "inline-flex", alignItems: "center", gap: 5,
+      border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+      fontSize: 12, fontWeight: 600, padding: "0 12px", height: 32,
+      cursor: "pointer", textDecoration: "none", whiteSpace: "nowrap",
+    };
+
+    const btnDanger = {
+      ...btnOutline,
+      border: "1px solid #D9534F", color: "#D9534F",
+    };
+
+    const fieldLabel = {
+      fontSize: 12, fontWeight: 500, color: "#5A6370", marginBottom: 2,
+    };
+
+    const fieldValue = {
+      fontSize: 13, color: "#2D3540", marginBottom: 10,
+    };
+
+    const scMap = {
+      "Nascent":        { bg: "rgba(27,58,92,0.12)",   color: "#1B3A5C" },
+      "StableOK":       { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+      "StableError":    { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
+      "AllocatedOK":    { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+      "AllocatedError": { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
+      "Closing":        { bg: "rgba(155,163,174,0.12)", color: "#5A6370" },
+      "Dead":           { bg: "rgba(155,163,174,0.12)", color: "#5A6370" },
+      "Configuring":    { bg: "rgba(26,115,181,0.12)",  color: "#1A73B5" },
+      "Modifying":      { bg: "rgba(26,115,181,0.12)",  color: "#1A73B5" },
+      "ModifyError":    { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
+      "ModifyOK":       { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+    };
+    const sc = scMap[slice.state] || { bg: "rgba(155,163,174,0.12)", color: "#5A6370" };
+
     if (hasError) {
-      // You can render any custom fallback UI
       return (
         <div className="slice-page-container">
-          <div className="mx-5 mb-4 slice-viewer-container">
-            <div className="d-flex flex-row justify-content-between align-items-center mt-2">
-              <div className="d-flex flex-row justify-content-between align-items-center">
-                <h2 className="me-3">
-                  <b>{slice.name}</b>
-                  <span className={`badge bg-${stateColors[slice.state]} ms-2`}>
-                    {slice.state}
-                  </span>
-                  <a
-                    href={portalData.learnArticles.guideToSliceBuilderSections["states"]}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ms-1"
-                  >
-                    <HelpCircle className="mx-2" size={16} />
-                  </a>
-                </h2>
+          <div style={{ marginBottom: 24 }} className="slice-viewer-container">
+            {/* Header */}
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, margin: "8px 0 12px" }}>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                <h1 style={{ fontSize: 22, fontWeight: 700, color: "#1B3A5C", margin: 0 }}>
+                  {slice.name}
+                </h1>
+                <span style={{
+                  background: sc.bg, color: sc.color,
+                  fontSize: 11, fontWeight: 600, padding: "3px 10px", letterSpacing: ".03em",
+                }}>
+                  {slice.state}
+                </span>
+                <a
+                  href={portalData.learnArticles.guideToSliceBuilderSections["states"]}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Learn about slice states"
+                >
+                  <HelpCircle size={15} color="#9BA3AE" />
+                </a>
               </div>
-              <div className="d-flex flex-row justify-content-between align-items-center">
-                {
-                  ["StableOK", "ModifyOK", "StableError", "ModifyError"].includes(slice.state) &&
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                {["StableOK", "ModifyOK", "StableError", "ModifyError"].includes(slice.state) && (
                   <DeleteModal
                     name={"Delete Slice"}
                     text={'Are you sure you want to delete this slice? This process cannot be undone but you can find deleted slices by checking the "Include Dead Slices" radio button on Experiments -> Slices page.'}
                     id={"delete-a-slice"}
                     onDelete={() => this.handleDeleteSlice(slice.slice_id)}
+                    btnStyle={btnDanger}
                   />
-                }
-                <Link href="/experiments/slices">
-                  <button
-                    className="btn btn-sm btn-outline-primary my-3 ms-3"
-                  >
-                    <LogIn className="me-2" size={16} />
-                    Back to Slice List
-                  </button>
+                )}
+                <Link href="/experiments/slices" style={btnOutline}>
+                  <LogIn size={14} />
+                  Back to Slice List
                 </Link>
               </div>
             </div>
-            <div className="d-flex flex-row justify-content-center">
-              <div className="d-flex align-items-center">
-                <div className="alert alert-danger" role="alert">
-                  <h2 className="fw-semibold lh-1">{`Ooops, something went wrong in displaying this slice topology :(`}</h2>
-                  <ul>
-                  <li className="my-3">
-                  Please note that the Portal does not support all the slice and experiment management capabilities available in 
-                  Jupyter Hub and FABlib. Some newer features may still be in development.
+
+            {/* Content */}
+            <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+              {/* Error message */}
+              <div style={{ flex: 1, border: "1px solid #F5C5C1", background: "#FDF0EF", padding: "18px 22px", fontSize: 13, color: "#5A2D2D", lineHeight: 1.7 }}>
+                <p style={{ margin: "0 0 10px", fontWeight: 600, fontSize: 15 }}>
+                  Ooops, something went wrong in displaying this slice topology :(
+                </p>
+                <ul style={{ margin: 0, paddingLeft: 20 }}>
+                  <li style={{ marginBottom: 8 }}>
+                    Please note that the Portal does not support all the slice and experiment management capabilities available in
+                    Jupyter Hub and FABlib. Some newer features may still be in development.
                   </li>
-                  <li className="my-3">
-                  To learn more about which slice and experiment management features the Portal supports in the current version, please visit <b>
-                    <a href="https://learn.fabric-testbed.net/knowledge-base/fabric-portal-release-notes/" target="_blank" rel="noreferrer">
-                      FABRIC Portal Release Notes</a></b> and <b><a href="https://learn.fabric-testbed.net/article-categories/portal/" target="_blank" rel="noreferrer">
-                    FABRIC Knowledge Base -&gt; Technical Guides -&gt; Portal</a></b>.
+                  <li style={{ marginBottom: 8 }}>
+                    To learn more about which slice and experiment management features the Portal supports in the current version, please visit{" "}
+                    <a href="https://learn.fabric-testbed.net/knowledge-base/fabric-portal-release-notes/" target="_blank" rel="noreferrer" style={{ color: "#1A73B5", fontWeight: 600 }}>
+                      FABRIC Portal Release Notes</a> and{" "}
+                    <a href="https://learn.fabric-testbed.net/article-categories/portal/" target="_blank" rel="noreferrer" style={{ color: "#1A73B5", fontWeight: 600 }}>
+                      FABRIC Knowledge Base → Technical Guides → Portal</a>.
                   </li>
-                  <li className="my-3">
-                  If you believe you encountered a bug in the way the Portal visualizes or manages your slice, please <b>report this issue</b> in the <b>
-                      <a href="https://learn.fabric-testbed.net/forums/forum/fabric-general-questions-and-discussion/" target="_blank" rel="noreferrer">
-                      <LogIn className="me-1" size={16} /> FABRIC forum</a></b> and the FABRIC 
-                    development team will debug it soon. (Remember to include the <b>Slice ID <i>{this.props.sliceID}</i></b> in the post.).
+                  <li style={{ marginBottom: 8 }}>
+                    If you believe you encountered a bug in the way the Portal visualizes or manages your slice, please <b>report this issue</b> in the{" "}
+                    <a href="https://learn.fabric-testbed.net/forums/forum/fabric-general-questions-and-discussion/" target="_blank" rel="noreferrer" style={{ color: "#1A73B5", fontWeight: 600 }}>
+                      <LogIn size={12} style={{ verticalAlign: "middle", marginRight: 3 }} />FABRIC forum</a> and the FABRIC
+                    development team will debug it soon. (Remember to include the <b>Slice ID</b> in the post.).
                   </li>
-                  </ul>
-                  <div className="my-2 d-flex justify-content-center align-items-center">
-                    <CopyButton
-                      id={this.props.sliceID}
-                      text={"Copy Slice ID"}
-                      btnStyle={"btn btn-sm btn-primary ms-2"}
-                      showCopiedValue={true}
-                    />
-                    <Link href="/experiments/slices">
-                      <button
-                        className="btn btn-sm btn-primary my-3 ms-3"
-                      >
-                        <LogIn className="me-2" size={16} />
-                        Back to Slice List
-                      </button>
-                    </Link>
-                  </div>
+                </ul>
+                <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 14 }}>
+                  <CopyButton
+                    id={this.props.sliceID}
+                    showCopiedValue={true}
+                  />
+                  <Link href="/experiments/slices" style={btnOutline}>
+                    <LogIn size={14} />
+                    Back to Slice List
+                  </Link>
                 </div>
               </div>
-              <div className="w-100 card ms-4">
-                <form>
-                  <div className="card-header">
-                    Details
+
+              {/* Details panel */}
+              <div style={{ width: 380, flexShrink: 0, border: "1px solid #E2E6EA" }}>
+                <div style={{
+                  fontSize: 11, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase",
+                  color: "#1B3A5C", padding: "9px 12px", borderBottom: "1px solid #E2E6EA", background: "#F7F9FB",
+                }}>
+                  Details
+                </div>
+                <div style={{ padding: "12px 14px" }}>
+                  <div style={fieldLabel}>Project</div>
+                  <div style={fieldValue}>
+                    <Link href={`/projects/${slice.project_id}`} style={{ color: "#1A73B5" }}>{slice.project_name}</Link>
                   </div>
-                  <div className="card-body">
-                    <div className="form-col px-3">
-                      <div>
-                        <div className="row mb-2">
-                          <label>Project</label>
-                          <div className="slice-form-element">
-                            <Link href={`/projects/${slice.project_id}`}>{slice.project_name}</Link>
-                          </div>
-                        </div>
-                        <div className="row d-flex flex-column mb-2">
-                          <label>
-                            Lease Start at
-                          </label>
-                            <div className="slice-form-element">
-                              {utcToLocalTimeParser(leaseStartTime)}
-                            </div>
-                        </div>
-                        <div className="row d-flex flex-column mb-2">
-                          <label>
-                            Lease End at
-                            {
-                              slice.state === "StableOK" &&
-                              <OverlayTrigger
-                                placement="right"
-                                delay={{ show: 100, hide: 300 }}
-                                overlay={renderTooltip("lease-end-tooltip", "You can extend up to 15 days as of now.")}
-                              >
-                                <HelpCircle className="mx-2 text-secondary" size={16} />
-                              </OverlayTrigger>
-                            }
-                          </label>
-                          {
-                            slice.state !=="StableOK" &&
-                            <div className="slice-form-element">
-                              {leaseEndTime ? leaseEndTime.substring(0, 19) : ""}
-                            </div>
-                          }
-                          {
-                            leaseEndTime && slice.state ==="StableOK" &&
-                            <div>
-                              <div className="slice-form-element mb-1">
-                                <CalendarDateTime
-                                  key={`sliceViewerCalendar-${leaseEndTime}`}
-                                  id="sliceViewerCalendar"
-                                  name="sliceViewerCalendar"
-                                  offset={-1}
-                                  onTimeChange={this.props.onLeaseEndChange}
-                                  time={new Date(leaseEndTime.substring(0, 19).replace(/-/g, "/"))}
-                                />
-                              </div>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-outline-primary mt-2 me-3"
-                                onClick={this.props.onSliceExtend}
-                              >
-                                Extend
-                              </button>
-                            </div>
-                          }
-                        </div>
+                  <div style={fieldLabel}>Lease Start at</div>
+                  <div style={fieldValue}>{utcToLocalTimeParser(leaseStartTime)}</div>
+                  <div style={{ ...fieldLabel, display: "flex", alignItems: "center", gap: 4 }}>
+                    Lease End at
+                    {slice.state === "StableOK" && (
+                      <OverlayTrigger
+                        placement="right"
+                        delay={{ show: 100, hide: 300 }}
+                        overlay={renderTooltip("lease-end-tooltip", "You can extend up to 15 days as of now.")}
+                      >
+                        <HelpCircle size={14} color="#9BA3AE" />
+                      </OverlayTrigger>
+                    )}
+                  </div>
+                  {slice.state !== "StableOK" && (
+                    <div style={fieldValue}>{leaseEndTime ? leaseEndTime.substring(0, 19) : ""}</div>
+                  )}
+                  {leaseEndTime && slice.state === "StableOK" && (
+                    <div>
+                      <div style={{ marginBottom: 8 }}>
+                        <CalendarDateTime
+                          key={`sliceViewerCalendar-${leaseEndTime}`}
+                          id="sliceViewerCalendar"
+                          name="sliceViewerCalendar"
+                          offset={-1}
+                          onTimeChange={this.props.onLeaseEndChange}
+                          time={new Date(leaseEndTime.substring(0, 19).replace(/-/g, "/"))}
+                        />
                       </div>
+                      <button
+                        type="button"
+                        style={btnOutline}
+                        onClick={this.props.onSliceExtend}
+                      >
+                        Extend
+                      </button>
                     </div>
-                  </div>
-                </form>
+                  )}
+                </div>
               </div>
             </div>
           </div>

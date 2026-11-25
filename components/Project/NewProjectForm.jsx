@@ -3,20 +3,66 @@ import { useState } from "react";
 import Joi from "joi";
 import { useRouter } from "next/navigation";
 import useForm from "@/lib/hooks/useForm";
-import Input from "../common/Form/Input";
-import Textarea from "../common/Form/Textarea";
-import Select from "../common/Form/Select";
 import { toast } from "react-toastify";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Loader2, HelpCircle } from "lucide-react";
 import { createProject } from "../../services/projectService";
 import { default as portalData } from "../../services/portalData.json";
 
+const labelStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: 6,
+  fontSize: 12,
+  fontWeight: 600,
+  color: "#1B3A5C",
+  marginBottom: 5,
+};
+
+const inputStyle = {
+  width: "100%",
+  height: 34,
+  border: "1px solid #E2E6EA",
+  background: "#fff",
+  padding: "0 10px",
+  fontSize: 12,
+  color: "#2D3540",
+  outline: "none",
+};
+
+const textareaStyle = {
+  ...inputStyle,
+  height: 90,
+  padding: "8px 10px",
+  resize: "vertical",
+};
+
+const selectStyle = {
+  ...inputStyle,
+  appearance: "none",
+  WebkitAppearance: "none",
+  cursor: "pointer",
+};
+
+const errorStyle = {
+  border: "1px solid #F0D67A",
+  background: "#FDF6DC",
+  padding: "6px 10px",
+  fontSize: 11.5,
+  color: "#8A6D00",
+  marginTop: 4,
+};
+
 const ToastMessageWithLink = ({ newProject }) => (
-  <div className="ms-2">
-    <p className="mb-1">Project created successfully.</p>
+  <div>
+    <p style={{ margin: "0 0 6px" }}>Project created successfully.</p>
     <Link href={`/experiments/projects/${newProject.uuid}`}>
-      <button className="btn btn-sm btn-primary mt-1">
+      <button
+        style={{
+          border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+          fontSize: 11, fontWeight: 600, padding: "4px 12px", cursor: "pointer",
+        }}
+      >
         View New Project
       </button>
     </Link>
@@ -38,6 +84,7 @@ const publicOptions = ["Yes", "No"];
 export default function NewProjectForm() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [tooltipVisible, setTooltipVisible] = useState(false);
 
   const { data, errors, handleChange, handleSubmit } = useForm(
     {
@@ -69,74 +116,153 @@ export default function NewProjectForm() {
   };
 
   return (
-    <div>
-      <h1>New Project</h1>
-      <div className="alert alert-warning mt-4" role="alert">
-        <p>New projects are <b>NOT</b> active when initially created. All new projects require review from FABRIC staff prior to activation.</p>
+    <div style={{ padding: "14px 18px 26px" }}>
+      <h1 style={{ margin: "0 0 14px", fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>New Project</h1>
+
+      <div style={{
+        border: "1px solid #F0D67A", background: "#FDF6DC", padding: "10px 14px",
+        fontSize: 12, color: "#8A6D00", marginBottom: 18,
+      }}>
+        New projects are <strong>NOT</strong> active when initially created. All new projects require review from FABRIC staff prior to activation.
       </div>
-      <form onSubmit={handleSubmit}>
-        <Input
-          type="text"
-          name="name"
-          value={data.name}
-          label="Name"
-          onChange={handleChange}
-          error={errors.name}
-        />
-        <Textarea
-          type="text"
-          name="description"
-          value={data.description}
-          label="Description"
-          onChange={handleChange}
-          error={errors.description}
-        />
-        <Select
-          name="facility"
-          value={data.facility}
-          label="Facility"
-          currentOption={portalData.defaultFacility}
-          options={portalData.facilityOptions}
-          onChange={handleChange}
-          error={errors.facility}
-        />
-        <Select
-          name="is_public"
-          value={data.is_public}
-          label="Public"
-          currentOption="Yes"
-          options={publicOptions}
-          onChange={handleChange}
-          error={errors.is_public}
-          tooltip={portalData.helperText.publicProjectDescription}
-        />
-        <Input
-          type="text"
-          name="project_lead"
-          value={data.project_lead}
-          label="Project Lead"
-          onChange={handleChange}
-          error={errors.project_lead}
-          placeholder="Paste the user UUID here"
-        />
-        <Input
-          type="text"
-          name="project_type"
-          value={data.project_type}
-          label="Project Type"
-          onChange={handleChange}
-          error={errors.project_type}
-          disabled={true}
-        />
-      </form>
-      <button
-        className="btn btn-primary mt-2"
-        onClick={handleCreateProject}
-        disabled={isLoading}
-      >
-        {isLoading && <Loader2 className="me-2 spin-icon" size={16} />}
-        {isLoading ? "Creating..." : "Create Project"}
-      </button>
+
+      <section style={{ border: "1px solid #E2E6EA", background: "#fff", padding: "18px 20px" }}>
+        <form onSubmit={handleSubmit}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {/* Name */}
+            <div>
+              <label htmlFor="name" style={labelStyle}>Name</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                value={data.name}
+                onChange={handleChange}
+                style={inputStyle}
+              />
+              {errors.name && <div style={errorStyle}>{errors.name}</div>}
+            </div>
+
+            {/* Description */}
+            <div>
+              <label htmlFor="description" style={labelStyle}>Description</label>
+              <textarea
+                id="description"
+                name="description"
+                value={data.description}
+                onChange={handleChange}
+                style={textareaStyle}
+              />
+              {errors.description && <div style={errorStyle}>{errors.description}</div>}
+            </div>
+
+            {/* Facility */}
+            <div>
+              <label htmlFor="facility" style={labelStyle}>Facility</label>
+              <div style={{ position: "relative" }}>
+                <select
+                  id="facility"
+                  name="facility"
+                  value={data.facility}
+                  onChange={handleChange}
+                  style={selectStyle}
+                >
+                  {portalData.facilityOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+                <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", fontSize: 10, color: "#9BA3AE" }}>&#9660;</span>
+              </div>
+              {errors.facility && <div style={errorStyle}>{errors.facility}</div>}
+            </div>
+
+            {/* Public */}
+            <div>
+              <label htmlFor="is_public" style={labelStyle}>
+                Public
+                <span
+                  style={{ position: "relative", display: "inline-flex" }}
+                  onMouseEnter={() => setTooltipVisible(true)}
+                  onMouseLeave={() => setTooltipVisible(false)}
+                >
+                  <HelpCircle size={14} color="#9BA3AE" style={{ cursor: "help" }} />
+                  {tooltipVisible && (
+                    <span style={{
+                      position: "absolute", left: 20, top: -4,
+                      background: "#2D3540", color: "#fff", fontSize: 11, padding: "5px 10px",
+                      whiteSpace: "nowrap", zIndex: 10,
+                    }}>
+                      {portalData.helperText.publicProjectDescription}
+                    </span>
+                  )}
+                </span>
+              </label>
+              <div style={{ position: "relative" }}>
+                <select
+                  id="is_public"
+                  name="is_public"
+                  value={data.is_public}
+                  onChange={handleChange}
+                  style={selectStyle}
+                >
+                  {publicOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+                <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", fontSize: 10, color: "#9BA3AE" }}>&#9660;</span>
+              </div>
+              {errors.is_public && <div style={errorStyle}>{errors.is_public}</div>}
+            </div>
+
+            {/* Project Lead */}
+            <div>
+              <label htmlFor="project_lead" style={labelStyle}>Project Lead</label>
+              <input
+                type="text"
+                id="project_lead"
+                name="project_lead"
+                value={data.project_lead}
+                onChange={handleChange}
+                placeholder="Paste the user UUID here"
+                style={{ ...inputStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5 }}
+              />
+              {errors.project_lead && <div style={errorStyle}>{errors.project_lead}</div>}
+            </div>
+
+            {/* Project Type */}
+            <div>
+              <label htmlFor="project_type" style={labelStyle}>Project Type</label>
+              <input
+                type="text"
+                id="project_type"
+                name="project_type"
+                value={data.project_type}
+                onChange={handleChange}
+                disabled={true}
+                style={{ ...inputStyle, background: "#F7F9FB", color: "#9BA3AE", cursor: "not-allowed" }}
+              />
+              {errors.project_type && <div style={errorStyle}>{errors.project_type}</div>}
+            </div>
+          </div>
+        </form>
+
+        <button
+          onClick={handleCreateProject}
+          disabled={isLoading}
+          style={{
+            display: "inline-flex", alignItems: "center", gap: 6,
+            border: "1px solid #1A73B5",
+            color: "#fff", background: "#1A73B5",
+            fontSize: 12, fontWeight: 600, padding: "0 16px", height: 34,
+            cursor: isLoading ? "not-allowed" : "pointer",
+            opacity: isLoading ? 0.7 : 1,
+            marginTop: 18,
+          }}
+        >
+          {isLoading && <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />}
+          {isLoading ? "Creating..." : "Create Project"}
+        </button>
+      </section>
     </div>
   );
 }

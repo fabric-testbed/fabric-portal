@@ -2,6 +2,10 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { getPeopleById } from "../../../services/peopleService";
 import { toast } from "react-toastify";
+import { HardDrive } from "lucide-react";
+
+const labelStyle = { fontSize: 11, fontWeight: 600, color: "#9BA3AE", textTransform: "uppercase", letterSpacing: ".04em" };
+const valueStyle = { fontSize: 13, color: "#2D3540", marginTop: 1 };
 
 function StorageCard({ data }) {
   const [userName, setUserName] = useState("");
@@ -20,35 +24,45 @@ function StorageCard({ data }) {
     loadUserName();
   }, []);
 
-  const parseSites = (sites) => {
-    let sitesStr = sites[0];
-    for (const site of sites.slice(1)) {
-      sitesStr += `, ${site}`;
-    }
-    return sitesStr;
-  };
+  const parseSites = (sites) => sites.join(", ");
 
   return (
-    <div className="persistent-storage-card py-3">
-      <div className="mb-2"><b>Name</b>: {data.volume_name ? data.volume_name : "Unknown"}</div>
-      <div className="mb-2"><b>Size</b>: {data.volume_size_gb ? data.volume_size_gb : 0} GB</div>
-      <div className="mb-2"><b>Sites</b>: {data.site_list ? parseSites(data.site_list) : "Unknown"}</div>
-      <div className="mb-2"><b>Create Date</b>: {data.created_on ? data.created_on : "Unknown"}</div>
-      <div className="mb-2"><b>Expiration Date</b>: {data.expires_on ? data.expires_on : "Unknown"}</div>
-      <div className="mb-2">
-        <b>
-          <span className="me-2">Requested By:</span>
-          {
-            data.requested_by_uuid && userName ?
-            <Link href={`/user/public-profile/${data.requested_by_uuid}`}>
-              {userName}
-            </Link>
-            :
-            "Unknown"
-          }
-        </b>
+    <div style={{ border: "1px solid #E2E6EA", background: "#fff", overflow: "hidden" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", background: "#F7F9FB", borderBottom: "1px solid #E2E6EA" }}>
+        <HardDrive size={15} color="#1A73B5" />
+        <span style={{ fontSize: 14, fontWeight: 700, color: "#1B3A5C" }}>{data.volume_name || "Unknown"}</span>
+        <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 600, background: "rgba(26,115,181,0.1)", color: "#1A73B5", padding: "2px 8px" }}>
+          {data.volume_size_gb || 0} GB
+        </span>
       </div>
-      <div className="mb-2"><b>UUID</b>: {data.uuid ? data.uuid : "Unknown"}</div>
+      <div style={{ padding: "12px 14px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px 16px" }}>
+        <div>
+          <div style={labelStyle}>Site</div>
+          <div style={valueStyle}>{data.site_list ? parseSites(data.site_list) : "Unknown"}</div>
+        </div>
+        <div>
+          <div style={labelStyle}>Requested By</div>
+          <div style={valueStyle}>
+            {data.requested_by_uuid && userName ? (
+              <Link href={`/user/public-profile/${data.requested_by_uuid}`} style={{ color: "#1A73B5", textDecoration: "none" }}>
+                {userName}
+              </Link>
+            ) : "Unknown"}
+          </div>
+        </div>
+        <div>
+          <div style={labelStyle}>Created</div>
+          <div style={valueStyle}>{data.created_on || "Unknown"}</div>
+        </div>
+        <div>
+          <div style={labelStyle}>Expires</div>
+          <div style={valueStyle}>{data.expires_on || "Unknown"}</div>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <div style={labelStyle}>UUID</div>
+          <div style={{ ...valueStyle, fontSize: 11, color: "#5A6370", wordBreak: "break-all" }}>{data.uuid || "Unknown"}</div>
+        </div>
+      </div>
     </div>
   );
 }

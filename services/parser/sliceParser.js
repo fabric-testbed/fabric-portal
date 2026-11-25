@@ -389,7 +389,9 @@ export default function parseSlice(slice, sliceType) {
     if (el.properties) {
       if (el.properties.class === "NetworkService") {
         cyElements.push({ data: el, classes: `graphNetworkService` })
-      } else  {
+      } else if (el.properties.class === "ConnectionPoint") {
+        cyElements.push({ data: el, classes: `graphInterfaces` })
+      } else {
         cyElements.push({ data: el, classes: `graph${el.properties.type}` })
       }
     } else {

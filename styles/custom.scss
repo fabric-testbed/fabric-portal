@@ -1,36 +1,111 @@
+// ── FABRIC Portal 2.0 Design Tokens ──────────────────────────────────
+
+// Core brand
+$fabric-navy: #1B3A5C;
+$fabric-blue: #1A73B5;
+$fabric-teal: #2196C9;
+$fabric-sky: #5BC4E5;
+$fabric-yellow: #F5C518;
+$fabric-yellow-dark: #D4A800;
+
+// Ink / text hierarchy
+$ink: #1B3A5C;
+$ink-body: #2D3540;
+$muted: #5A6370;
+$faint: #9BA3AE;
+
+// Action / link
+$blue: #1A73B5;
+$blue-bright: #2196C9;
+$blue-pale: #5BC4E5;
+
+// Data
+$bar-fill: #7FBCDB;
+
+// Semantic
+$green: #2E9E5B;
+$red: #D9534F;
+
+// Surfaces
+$page-bg: #F5F7FA;
+$surface: #FFFFFF;
+$surface-alt: #F7F9FB;
+$surface-tint: #F7FAFD;
+
+// Borders
+$border: #E2E6EA;
+$border-soft: #F0F2F5;
+$border-strong: #D5DCE4;
+
+// Status pairs (fg / bg)
+$status-success-fg: #1E7A45;
+$status-success-bg: #E7F4EC;
+$status-info-fg: #155C8A;
+$status-info-bg: #EAF4FB;
+$status-warning-fg: #8A6D00;
+$status-warning-bg: #FDF6DC;
+$status-error-fg: #A0322C;
+$status-error-bg: #FBEDEC;
+$status-neutral-fg: #3F4A57;
+$status-neutral-bg: #F0F2F5;
+
+// Accent tints
+$blue-tint-fill: #EAF4FB;
+$blue-tint-border: #CFE4F5;
+$gold-tint-fill: #FDF6DC;
+$gold-tint-border: #F0D67A;
+$danger-tint-fill: #FBEDEC;
+$danger-tint-border: #E8B4B1;
+
+// Shadows
+$shadow-sm: 0 3px 12px rgba(27,58,92,.18);
+$shadow-lg: 0 8px 26px rgba(27,58,92,.18);
+
+// Layout
+$topbar-height: 52px;
+$rail-width: 74px;
+
+// ── Bootstrap overrides ──────────────────────────────────────────────
+
 $theme-colors: (
-  "primary": #2196C9,
-  "primary-dark": #1B3A5C,
-  "primary-light": #5BC4E5,
-  "secondary": #5A6370,
-  "success": #008e7a,
-  "danger": #b00020,
-  "warning": #F5C518,
-  "info": #2196C9,
-  "dark": #1B3A5C,
+  "primary": $fabric-teal,
+  "primary-dark": $fabric-navy,
+  "primary-light": $fabric-sky,
+  "secondary": $muted,
+  "success": $green,
+  "danger": $red,
+  "warning": $fabric-yellow,
+  "info": $fabric-teal,
+  "dark": $fabric-navy,
 );
 
-$primary: #2196C9;
-$primary-dark: #1B3A5C;
-$primary-light: #5BC4E5;
-$secondary: #5A6370;
-$success: #008e7a;
-$danger: #b00020;
-$warning: #F5C518;
-$info: #2196C9;
-$dark: #1B3A5C;
-$primary-color: #2196C9;
-$primary-color-dark: #1B3A5C;
-$primary-color-light: #5BC4E5;
+$primary: $fabric-teal;
+$primary-dark: $fabric-navy;
+$primary-light: $fabric-sky;
+$secondary: $muted;
+$success: $green;
+$danger: $red;
+$warning: $fabric-yellow;
+$info: $fabric-teal;
+$dark: $fabric-navy;
+$light: $page-bg;
 $white: #fff;
 $black: #000;
-$warning: #F5C518;
+
+// Legacy aliases (used in App.scss)
+$primary-color: $fabric-teal;
+$primary-color-dark: $fabric-navy;
+$primary-color-light: $fabric-sky;
+$bg-light: $page-bg;
+$fabric-off-white: $page-bg;
+$fabric-light: $blue-tint-fill;
+$fabric-gray-100: $border-soft;
+$fabric-gray-200: $border;
+$fabric-gray-400: $faint;
+$fabric-gray-600: $muted;
+$fabric-gray-800: $ink-body;
+$fabric-dark: #1A1F2B;
 $warning-light: #F7D34A;
-$success: #008e7a;
-$danger: #b00020;
-$dark: #1B3A5C;
-$light: #F5F7FA;
-$bg-light: #F5F7FA;
 
 // Override default blue palette with FABRIC brand blue.
 $blue-lighten-6: #E8F4FB !default;
@@ -48,30 +123,14 @@ $blue-accent-2: #2196C9 !default;
 $blue-accent-3: #1A73B5 !default;
 $blue-accent-4: #1B3A5C !default;
 
-// FABRIC brand palette
-$fabric-navy: #1B3A5C;
-$fabric-blue: #1A73B5;
-$fabric-teal: #2196C9;
-$fabric-sky: #5BC4E5;
-$fabric-yellow: #F5C518;
-$fabric-yellow-dark: #D4A800;
-$fabric-off-white: #F5F7FA;
-$fabric-light: #EAF4FB;
-$fabric-gray-100: #F0F2F5;
-$fabric-gray-200: #E2E6EA;
-$fabric-gray-400: #9BA3AE;
-$fabric-gray-600: #5A6370;
-$fabric-gray-800: #2D3540;
-$fabric-dark: #1A1F2B;
-
 // Disable Bootstrap input focus highlights
 $input-focus-border-color: null;
 $input-focus-box-shadow: none;
 $input-btn-focus-box-shadow: none;
 
-// Card shadows
-$card-shadow: 0 2px 12px rgba(27,58,92,0.08), 0 1px 3px rgba(27,58,92,0.06);
-$card-shadow-hover: 0 8px 32px rgba(27,58,92,0.14), 0 2px 8px rgba(27,58,92,0.08);
+// Card shadows (flat with hairline border in 2.0)
+$card-shadow: none;
+$card-shadow-hover: none;
 
 // grey palette.
 $grey-lighten-5: #fafafa !default;
@@ -84,4 +143,3 @@ $grey-darken-1: #757575 !default;
 $grey-darken-2: #616161 !default;
 $grey-darken-3: #424242 !default;
 $grey-darken-4: #212121 !default;
-

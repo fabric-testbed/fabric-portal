@@ -23,10 +23,11 @@ axios.interceptors.response.use(null, (error) => {
       const errors = error.response.data?.errors;
       const details = errors?.[0]?.details || "";
 
-      if (details.includes("Login required")) {
+      if (details.includes("Login required") || details.includes("Login or Valid Token required") || error.response.data?.message === "Unauthorized") {
         // Session expired — clear cached state then redirect to login-required
         clearSession();
         window.location.href = "/login-required";
+        return Promise.reject(error);
       }
 
       // All other 401s (enrollment required, credential manager, etc.) are

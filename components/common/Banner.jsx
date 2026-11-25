@@ -1,11 +1,11 @@
 import React from "react";
-import Parser from 'html-react-parser';
+import safeParse from "@/utils/safeHtml";
 
 const Banner = (props) => {
   return (
     <div className="alert alert-warning alert-dismissible fade show notice-banner" role="alert">
       <div>
-        <span className="me-2">{Parser(props.notice.content)} </span>
+        <span className="me-2">{safeParse(props.notice.content)} </span>
         { 
           props.notice.link && 
           <a href={props.notice.link} target="_blank" rel="noreferrer">

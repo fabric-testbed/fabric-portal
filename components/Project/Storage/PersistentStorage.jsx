@@ -33,36 +33,20 @@ function PersistentStorage({ projectId }) {
 
   return (
     <div id="persistentStorage">
-      <h4 className="mb-3">Persistent Storage</h4>
       {
         volumes && volumes.length === 0 &&
-        <div className="alert alert-primary" role="alert">
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
           No persistent storage volumes allocated for this project. Project Owners can request storage
           by clicking the <b>Request Storage</b> button next to the project name.
         </div>
       }
-      <div className="row text-sm-size">
-      {
-        volumes && volumes.length > 0 && volumes.map((volume, index) => {
-          return (
-              index % 2 === 0 ? (
-                <div className="col-6" key={`storage-card-${index}`}>
-                  <StorageCard
-                    data={volume}
-                  />
-                </div>
-              ): (
-                <div className="col-6" key={`storage-card-${index}`}>
-                  <StorageCard
-                    data={volume}
-                  />
-                  <div className="w-100"></div>
-                </div>
-              )
-          )
-        })
-      }
-      </div>
+      {volumes && volumes.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(360px, 1fr))", gap: 16 }}>
+          {volumes.map((volume, index) => (
+            <StorageCard key={`storage-card-${index}`} data={volume} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

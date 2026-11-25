@@ -135,14 +135,17 @@ const Funding = ({ fundings, canUpdate, onFundingUpdate }) => {
               />
             </Form.Group>
           </Col>
-          <Col xs={6} md={1} className="d-flex align-items-end">
-            <Button
-              variant="outline-success"
-              type="button"
-              onClick={handleFundingAdd}
-            >
-              Add
-            </Button>
+          <Col xs={6} md={1}>
+            <Form.Label className="invisible">Add</Form.Label>
+            <div>
+              <Button
+                variant="outline-success"
+                type="button"
+                onClick={handleFundingAdd}
+              >
+                Add
+              </Button>
+            </div>
           </Col>
         </Row>
       }

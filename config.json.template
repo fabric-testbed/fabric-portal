@@ -1,5 +1,3 @@
-# API url file
-# copy and paste this file as config.json
 {
   "fabricCoreApiUrl": "https://<core-api-host>",
   "credentialManagerApiUrl": "https://<credmgr-host>/credmgr/tokens",
@@ -7,7 +5,8 @@
   "credentialManagerAppUrl": "https://<credmgr-host>",
   "artifactManagerAppUrl": "https://<artifact-host>",
   "artifactManagerApiUrl": "https://<artifact-host>/api/artifacts",
-  "publicationsTrackerApiUrl": "https://publications.fabric-testbed.net/api/publications",
+  "publicationsTrackerApiUrl": "https://<publications-host>/api/publications",
   "qaToolApiUrl": "https://<qa-tool-host>/api",
-  "qaToolApiKey": "<api-key>"
+  "qaToolApiKey": "<api-key>",
+  "publicMetricsUrl": "https://<public-metrics-host>/grafana/api/datasources/proxy/1/api/v1"
 }

@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import Checkbox from "../common/Checkbox";
 import Pagination from "../common/Pagination";
-import SlicesTable from "../Slice/SlicesTable";
 import SpinnerWithText from "../../components/common/SpinnerWithText";
 import { getProjects } from "../../services/projectService.js";
 import { autoCreateTokens } from "../../utils/manageTokens";
@@ -12,8 +10,29 @@ import checkPortalType from "@/lib/permissions/checkPortalType";
 import { default as portalData } from "../../services/portalData.json";
 import { AlertTriangle, LogIn, Search } from "lucide-react";
 import paginate from "../../utils/paginate";
+import CopyButton from "../common/CopyButton";
+import utcToLocalTimeParser from "../../utils/utcToLocalTimeParser.js";
 
 const DEAD_STATES = ["Dead", "Closing"];
+
+const thStyle = {
+  padding: "9px 14px",
+  background: "#F7F9FB",
+  borderBottom: "1px solid #E2E6EA",
+  fontSize: 10,
+  fontWeight: 600,
+  letterSpacing: ".08em",
+  textTransform: "uppercase",
+  color: "#9BA3AE",
+  whiteSpace: "nowrap",
+};
+
+const tdStyle = {
+  padding: "10px 14px",
+  borderBottom: "1px solid #F0F2F5",
+  fontSize: 12,
+  color: "#2D3540",
+};
 
 function Slices(props) {
   const jupyterLinkMap = {
@@ -35,7 +54,6 @@ function Slices(props) {
 
   const isProjectPage = () => window.location.href.includes("/projects");
 
-  // All filtering and pagination is done client-side.
   const filteredSlices = useMemo(() => {
     let result = allSlices;
     if (!includeDeadSlices) {
@@ -139,178 +157,269 @@ function Slices(props) {
     }
   };
 
+  const isFromProjects = props.parent === "Projects";
+  const showOwnerColumn = showAllSlices && isFromProjects;
+  const showProjectColumn = !isFromProjects;
+
   return (
     <div className={props.styleProp}>
-      <h1>Slices</h1>
-      {
-        props.parent === "Projects" &&
-        props.isProjectExpired &&
-        <div className="alert alert-warning mt-3" role="alert">
-          <AlertTriangle className="me-2" size={16} />
-          This project is expired and no operations are allowed. Please renew the project if you need create slice.
+      <h1 style={{ margin: "0 0 12px", fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>Slices</h1>
+
+      {isFromProjects && props.isProjectExpired && (
+        <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "10px 14px", fontSize: 12, color: "#8A6D00", display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+          <AlertTriangle size={14} />
+          This project is expired and no operations are allowed. Please renew the project if you need to create a slice.
         </div>
-      }
-      {
-        props.parent === "Experiments" &&
-        <div className="alert alert-primary alert-dismissible fade show" role="alert">
-          To create slice in portal, please select a project first from
-          <Link href="/experiments/projects" onClick={() => props.handleChange(0)}>
-            <LogIn className="mx-1" size={16} /> Projects &amp; Slices
+      )}
+
+      {props.parent === "Experiments" && (
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "10px 14px", fontSize: 12, color: "#1B3A5C", marginBottom: 12 }}>
+          To create a slice in the portal, please select a project first from{" "}
+          <Link href="/experiments/projects" onClick={() => props.handleChange(0)} style={{ color: "#1A73B5" }}>
+            <LogIn size={14} style={{ verticalAlign: "middle", marginRight: 2 }} /> Projects &amp; Slices
           </Link>.
         </div>
-      }
-      {
-         props.parent === "UserProfile" &&
-         <div className="alert alert-primary alert-dismissible fade show" role="alert">
-           To create slice in portal, please select a project first from
-           <Link href="/experiments/projects">
-            <LogIn className="mx-1" size={16} /> Projects &amp; Slices
-           </Link>.
-         </div>
-      }
-      {
-        showSpinner && <SpinnerWithText text={spinnerText} />
-      }
-      {
-        !showSpinner && !hasProject &&
-        <div className="alert alert-warning mt-4" role="alert">
-          <p className="mt-2">To generate the necessary tokens for accessing slices, you have to be in a project first:</p>
-          <p>
-            <ul>
-              <li>
-              If you meet the <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer">FABRIC Project Lead Policy</a>, please submit a request for a new project via the <Link href="/experiments/projects">Experiment page</Link>.
-              </li>
-              <li>
-                If you are a <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer">student or other contributor</a>,
-                please ask your project owner to add you to a project.
-              </li>
-            </ul>
-          </p>
+      )}
+
+      {props.parent === "UserProfile" && (
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "10px 14px", fontSize: 12, color: "#1B3A5C", marginBottom: 12 }}>
+          To create a slice in the portal, please select a project first from{" "}
+          <Link href="/experiments/projects" style={{ color: "#1A73B5" }}>
+            <LogIn size={14} style={{ verticalAlign: "middle", marginRight: 2 }} /> Projects &amp; Slices
+          </Link>.
         </div>
-      }
-      {
-        !showSpinner && hasProject && !hasAnySlices &&
-        props.parent === "Projects" &&
-        !props.isProjectExpired &&
-          <div>
-            <div className="d-flex flex-row flex-wrap gap-2">
-              <Link href={`/experiments/new-slice/${props.projectId}`} className="btn btn-primary">
-                Create Slice in Portal
-              </Link>
-              <a
-                href={jupyterLinkMap[checkPortalType(window.location.href)]}
-                className="btn btn-primary"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Create Slice in JupyterHub
-              </a>
-              <button
-                className="btn btn-outline-primary"
-                onClick={handleShowAllSlices}
-                disabled={checkedAllSlices}
-              >
-                View All Project Slices
-              </button>
-            </div>
-            {checkedAllSlices && (
-              <div className="alert alert-info mt-3" role="alert">
-                No slices found in this project from any project member.
-              </div>
-            )}
-            <div className="alert alert-warning mt-3" role="alert">
-              <p className="mt-2">
-                You have no slices in this project. Please create slices in Portal or&nbsp;
-                <a
-                href={jupyterLinkMap[checkPortalType(window.location.href)]}
-                target="_blank"
-                rel="noreferrer"
-                >JupyterHub</a> first. Here are some guide articles you may find helpful:
-              </p>
-              <p>
-                <ul>
-                  <li><a href={portalData.learnArticles.guideToSliceBuilder} target="_blank" rel="noreferrer">Portal Slice Builder User Guide</a></li>
-                  <li><a href={portalData.learnArticles.guideToStartExperiment} target="_blank" rel="noreferrer">Start Your First Experiment</a></li>
-                  <li><a href={portalData.learnArticles.guideToInstallPythonAPI} target="_blank" rel="noreferrer">Install the FABRIC Python API</a></li>
-                  <li><a href={portalData.learnArticles.guideToSliceManager} target="_blank" rel="noreferrer">Slice Manager</a></li>
-                  <li><a href={portalData.learnArticles.guideToSliceEditor} target="_blank" rel="noreferrer">Slice Editor</a></li>
-                </ul>
-              </p>
-            </div>
-          </div>
-      }
-      {
-        !showSpinner && hasProject && !hasAnySlices &&
-        props.parent !== "Projects" &&
-        <div className="alert alert-warning mt-3" role="alert">
-          <p className="mt-2">
-            We couldn't find any slices belonging to you. Please create slices in Portal or &nbsp;
+      )}
+
+      {showSpinner && <SpinnerWithText text={spinnerText} />}
+
+      {!showSpinner && !hasProject && (
+        <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "14px 16px", fontSize: 12, color: "#8A6D00", lineHeight: 1.6 }}>
+          <p style={{ margin: "0 0 6px", fontWeight: 600 }}>To generate the necessary tokens for accessing slices, you have to be in a project first:</p>
+          <ul style={{ margin: 0, paddingLeft: 20 }}>
+            <li>
+              If you meet the <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>FABRIC Project Lead Policy</a>, please submit a request for a new project via the <Link href="/experiments/projects" style={{ color: "#1A73B5" }}>Experiment page</Link>.
+            </li>
+            <li>
+              If you are a <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>student or other contributor</a>, please ask your project owner to add you to a project.
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {!showSpinner && hasProject && !hasAnySlices && isFromProjects && !props.isProjectExpired && (
+        <div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+            <Link
+              href={`/experiments/new-slice/${props.projectId}`}
+              style={{
+                display: "inline-flex", alignItems: "center",
+                border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+                fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+                textDecoration: "none", whiteSpace: "nowrap",
+              }}
+            >
+              Create Slice in Portal
+            </Link>
             <a
-            href={jupyterLinkMap[checkPortalType(window.location.href)]}
-            target="_blank"
-            rel="noreferrer"
-            >JupyterHub</a> first. Here are some guide articles you may find helpful:
-          </p>
-          <p>
-            <ul>
-              <li><a href={portalData.learnArticles.guideToSliceBuilder} target="_blank" rel="noreferrer">Portal Slice Builder User Guide</a></li>
-              <li><a href={portalData.learnArticles.guideToStartExperiment} target="_blank" rel="noreferrer">Start Your First Experiment</a></li>
-              <li><a href={portalData.learnArticles.guideToInstallPythonAPI} target="_blank" rel="noreferrer">Install the FABRIC Python API</a></li>
-              <li><a href={portalData.learnArticles.guideToSliceManager} target="_blank" rel="noreferrer">Slice Manager</a></li>
-              <li><a href={portalData.learnArticles.guideToSliceEditor} target="_blank" rel="noreferrer">Slice Editor</a></li>
+              href={jupyterLinkMap[checkPortalType(window.location.href)]}
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                display: "inline-flex", alignItems: "center",
+                border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+                fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+                textDecoration: "none", whiteSpace: "nowrap",
+              }}
+            >
+              Create Slice in JupyterHub
+            </a>
+            <a
+              href="https://loomai.fabric-testbed.net/hub/login"
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 5,
+                border: "1px solid #F5C518", color: "#fff", background: "#F5C518",
+                fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+                textDecoration: "none", whiteSpace: "nowrap",
+              }}
+            >
+              ✦ Create Slice in LoomAI
+            </a>
+            <button
+              onClick={handleShowAllSlices}
+              disabled={checkedAllSlices}
+              style={{
+                border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+                cursor: checkedAllSlices ? "not-allowed" : "pointer",
+                opacity: checkedAllSlices ? 0.5 : 1,
+              }}
+            >
+              View All Project Slices
+            </button>
+          </div>
+          {checkedAllSlices && (
+            <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "10px 14px", fontSize: 12, color: "#1B3A5C", marginBottom: 12 }}>
+              No slices found in this project from any project member.
+            </div>
+          )}
+          <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "14px 16px", fontSize: 12, color: "#8A6D00", lineHeight: 1.6 }}>
+            <p style={{ margin: "0 0 6px", fontWeight: 600 }}>
+              You have no slices in this project. Please create slices in Portal or{" "}
+              <a href={jupyterLinkMap[checkPortalType(window.location.href)]} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>JupyterHub</a> first.
+            </p>
+            <ul style={{ margin: 0, paddingLeft: 20 }}>
+              <li><a href={portalData.learnArticles.guideToSliceBuilder} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Portal Slice Builder User Guide</a></li>
+              <li><a href={portalData.learnArticles.guideToStartExperiment} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Start Your First Experiment</a></li>
+              <li><a href={portalData.learnArticles.guideToInstallPythonAPI} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Install the FABRIC Python API</a></li>
+              <li><a href={portalData.learnArticles.guideToSliceManager} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Slice Manager</a></li>
+              <li><a href={portalData.learnArticles.guideToSliceEditor} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Slice Editor</a></li>
             </ul>
-          </p>
+          </div>
         </div>
-      }
-      {
-        !showSpinner && hasProject && hasAnySlices && <div>
-          <div className="d-flex flex-wrap gap-2 align-items-center my-3">
-            <div className="input-group" style={{ flex: "1 1 0", minWidth: "200px" }}>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Search slices by name..."
-                value={searchQuery}
-                onChange={handleInputChange}
-                onKeyDown={handleKeyDown}
-              />
+      )}
+
+      {!showSpinner && hasProject && !hasAnySlices && !isFromProjects && (
+        <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "14px 16px", fontSize: 12, color: "#8A6D00", lineHeight: 1.6 }}>
+          <p style={{ margin: "0 0 6px", fontWeight: 600 }}>
+            We couldn&apos;t find any slices belonging to you. Please create slices in Portal or{" "}
+            <a href={jupyterLinkMap[checkPortalType(window.location.href)]} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>JupyterHub</a> first.
+          </p>
+          <ul style={{ margin: 0, paddingLeft: 20 }}>
+            <li><a href={portalData.learnArticles.guideToSliceBuilder} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Portal Slice Builder User Guide</a></li>
+            <li><a href={portalData.learnArticles.guideToStartExperiment} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Start Your First Experiment</a></li>
+            <li><a href={portalData.learnArticles.guideToInstallPythonAPI} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Install the FABRIC Python API</a></li>
+            <li><a href={portalData.learnArticles.guideToSliceManager} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Slice Manager</a></li>
+            <li><a href={portalData.learnArticles.guideToSliceEditor} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Slice Editor</a></li>
+          </ul>
+        </div>
+      )}
+
+      {!showSpinner && hasProject && hasAnySlices && (
+        <div>
+          {/* Search + actions */}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 10 }}>
+            <div style={{ display: "flex", flex: "1 1 0", minWidth: 200 }}>
+              <div style={{
+                display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
+                height: 32, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+              }}>
+                <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
+                <input
+                  type="text"
+                  placeholder="Search slices by name..."
+                  value={searchQuery}
+                  onChange={handleInputChange}
+                  onKeyDown={handleKeyDown}
+                  style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+                />
+              </div>
               <button
-                className="btn btn-outline-primary"
                 type="button"
                 onClick={handleSearch}
-                title="Search"
+                style={{
+                  background: "#fff", border: "1px solid #1A73B5", color: "#1A73B5",
+                  fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer",
+                }}
               >
-                <Search size={16} />
+                Search
               </button>
             </div>
-            {
-              props.parent === "Projects" && !props.isProjectExpired &&
-              <Link href={`/experiments/new-slice/${props.projectId}`} className="btn btn-primary" style={{ whiteSpace: "nowrap" }}>
-                Create Slice
-              </Link>
-            }
+            {isFromProjects && !props.isProjectExpired && (
+              <>
+                <Link
+                  href={`/experiments/new-slice/${props.projectId}`}
+                  style={{
+                    display: "inline-flex", alignItems: "center",
+                    border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+                    fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+                    textDecoration: "none", whiteSpace: "nowrap",
+                  }}
+                >
+                  Create Slice
+                </Link>
+                <a
+                  href="https://loomai.fabric-testbed.net/hub/login"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 5,
+                    border: "1px solid #F5C518", color: "#fff", background: "#F5C518",
+                    fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+                    textDecoration: "none", whiteSpace: "nowrap",
+                  }}
+                >
+                  ✦ Create Slice in LoomAI
+                </a>
+              </>
+            )}
           </div>
-          <div className="my-2 d-flex flex-wrap gap-2 justify-content-between align-items-center">
-            <span>Showing {slicesCount} slices.</span>
-            {
-              props.parent === "Projects" && <Checkbox
-                label={"Show All Project Slices"}
-                id={"checkbox-show-all-slices"}
-                isChecked={showAllSlices}
-                onCheck={handleShowAllSlices}
-              />
-            }
-            <Checkbox
-              label={"Include Dead/ Closing Slices"}
-              id={"checkbox-include-dead-slices"}
-              isChecked={includeDeadSlices}
-              onCheck={handleIncludeDeadSlices}
-            />
+
+          {/* Filters + count */}
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", marginBottom: 10, gap: 8 }}>
+            <span style={{ fontSize: 12, color: "#5A6370" }}>Showing {slicesCount} slices.</span>
+            <div style={{ display: "flex", gap: 14 }}>
+              {isFromProjects && (
+                <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#2D3540", cursor: "pointer" }}>
+                  <input type="checkbox" checked={showAllSlices} onChange={handleShowAllSlices} style={{ accentColor: "#1A73B5" }} />
+                  Show All Project Slices
+                </label>
+              )}
+              <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#2D3540", cursor: "pointer" }}>
+                <input type="checkbox" checked={includeDeadSlices} onChange={handleIncludeDeadSlices} style={{ accentColor: "#1A73B5" }} />
+                Include Dead / Closing Slices
+              </label>
+            </div>
           </div>
-          <SlicesTable
-            slices={slices}
-            parent={showAllSlices ? "allProjectSlices" : props.parent}
-          />
+
+          {/* Slices table */}
+          <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr>
+                  <th style={{ ...thStyle, minWidth: 160 }}>Slice Name</th>
+                  <th style={{ ...thStyle, minWidth: 100 }}>Slice State</th>
+                  <th style={{ ...thStyle, minWidth: 140 }}>Lease End</th>
+                  {showProjectColumn && <th style={{ ...thStyle, minWidth: 140 }}>Project</th>}
+                  {showOwnerColumn && <th style={{ ...thStyle, minWidth: 140 }}>Owner</th>}
+                  <th style={{ ...thStyle, minWidth: 100 }}>ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {slices.map((slice, i) => (
+                  <tr key={slice.slice_id || i}>
+                    <td style={{ ...tdStyle, fontWeight: 500 }}>
+                      {showOwnerColumn
+                        ? <span>{slice.name}</span>
+                        : <Link href={`/experiments/slices/${slice.slice_id}/${slice.project_id}`}>{slice.name}</Link>
+                      }
+                    </td>
+                    <td style={tdStyle}>{slice.state}</td>
+                    <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, whiteSpace: "nowrap" }}>
+                      {utcToLocalTimeParser(slice.lease_end_time)}
+                    </td>
+                    {showProjectColumn && (
+                      <td style={{ ...tdStyle, fontWeight: 500 }}>
+                        <Link href={`/projects/${slice.project_id}`}>{slice.project_name}</Link>
+                      </td>
+                    )}
+                    {showOwnerColumn && (
+                      <td style={{ ...tdStyle, fontWeight: 500 }}>
+                        <Link href={`/user/public-profile/${slice.owner_user_id}`}>{slice.owner_email}</Link>
+                      </td>
+                    )}
+                    <td style={tdStyle}>
+                      <CopyButton
+                        id={slice.slice_id}
+                        showCopiedValue={true}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
           <Pagination
             itemsCount={slicesCount}
             pageSize={pageSize}
@@ -318,7 +427,7 @@ function Slices(props) {
             onPageChange={handlePageChange}
           />
         </div>
-      }
+      )}
     </div>
   );
 }

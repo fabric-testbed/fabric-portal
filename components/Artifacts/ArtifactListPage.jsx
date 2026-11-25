@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import SpinnerWithText from "../common/SpinnerWithText.jsx";
 import Pagination from "../common/Pagination.jsx";
 import { toast } from "react-toastify";
-import { Eye, Download, Copy } from 'lucide-react';
+import { Eye, Download, Copy, Clock } from 'lucide-react';
 import { getArtifacts, getArtifactsByUserID, getArtifactsByProject } from "../../services/artifactService.js";
 import toLocaleTime from "../../utils/toLocaleTime.js";
 import { ARTIFACT_MANAGER_APP_URL } from "@/lib/api/config";
@@ -117,100 +117,153 @@ function ArtifactListPage({ parent, user, projectId }) {
     ? `${ARTIFACT_MANAGER_APP_URL}/artifacts`
     : null;
 
+  const showSearch = ["Experiments", "PublicExperiments"].includes(parent);
+
   return (
     <div>
       {
         ["UserProfile", "PublicExperiments"].includes(parent) && <h1>Artifacts</h1>
       }
-      {
-        showSpinner && <SpinnerWithText text={"Loading artifacts..."} />
-      }
-      {
-        !showSpinner && artifacts.length === 0 && (
-          <div className="alert alert-info" role="alert">
-            No artifacts found.
-          </div>
-        )
-      }
-      {
-        !showSpinner && artifacts.length > 0 && (
-          <div>
-            {
-              ["Experiments", "PublicExperiments"].includes(parent) &&
-              <div className="input-group mb-3 project-search-toolbar">
-                <input
-                  type="text"
-                  name="query"
-                  className="form-control"
-                  placeholder={"Search artifacts by title, tag, or project name..."}
-                  value={searchQuery}
-                  onChange={handleInputChange}
-                  onKeyDown={raiseInputKeyDown}
-                />
 
-                <button
-                  className="btn btn-outline-primary"
-                  type="button"
-                  onClick={handleArtifactsSearch}
-                >
-                  Search
-                </button>
-              </div>
-            }
-            <div className="d-flex flex-row-reverse">
-              <span>{artifactsCount} results.</span>
-            </div>
-            <div className="artifact-list">
-              {
-               artifacts.map((item, idx) => (
-                <div key={idx} className="artifact-card d-flex flex-column flex-md-row align-items-md-center border rounded bg-light mb-2 px-3 py-2">
-                  <div className="flex-grow-1">
-                    <div className="mb-1">
-                      <a
-                        href={artifactLinkPrefix ? `${artifactLinkPrefix}/${item.uuid}` : undefined}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-decoration-none text-primary"
-                        title={`View artifact ${item.title} details`}
-                      >
-                        {item.title}
-                      </a>
-                    </div>
-                    <div className="text-muted mb-2">{item.description_short}</div>
-                    <div className="d-flex flex-wrap align-items-center text-muted small gap-2">
-                      <span>
-                        <Eye size={14} className="me-1" />
-                        {item.artifact_views}
-                      </span>
-                      <span>
-                        <Download size={14} className="me-1" />
-                        {item.artifact_downloads_active} ({item.artifact_downloads_retired})
-                      </span>
-                      <span>
-                        <Copy size={14} className="me-1" />
-                        {item.comments}
-                      </span>
-                      <span>Modified at: {toLocaleTime(item.modified)}</span>
-                    </div>
-                  </div>
-                  <div className="d-flex flex-wrap gap-1 mt-2 mt-md-0 ms-md-3">
-                    {item.tags.map((tag, i) => (
-                      <span key={i} className="badge bg-primary text-capitalize">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <Pagination
-              itemsCount={artifactsCount}
-              pageSize={20}
-              currentPage={currentPage}
-              onPageChange={handlePaginationClick}
-            />
+      {/* Search bar */}
+      {showSearch && (
+        <div style={{ display: "flex", gap: 0, marginBottom: 8 }}>
+          <input
+            type="text"
+            placeholder="Search artifacts by title, tag, or project name…"
+            value={searchQuery}
+            onChange={handleInputChange}
+            onKeyDown={raiseInputKeyDown}
+            style={{
+              flex: "1 1 0",
+              minWidth: 0,
+              height: 32,
+              border: "1px solid #E2E6EA",
+              borderRight: 0,
+              background: "#fff",
+              fontSize: 12.5,
+              color: "#2D3540",
+              padding: "0 11px",
+              outline: "none",
+            }}
+          />
+          <button
+            type="button"
+            onClick={handleArtifactsSearch}
+            style={{
+              background: "#fff",
+              border: "1px solid #1A73B5",
+              color: "#1A73B5",
+              fontSize: 12,
+              fontWeight: 600,
+              padding: "0 16px",
+              height: 32,
+              cursor: "pointer",
+            }}
+          >
+            Search
+          </button>
+        </div>
+      )}
+
+      {showSpinner && <SpinnerWithText text={"Loading artifacts..."} />}
+
+      {!showSpinner && artifacts.length === 0 && (
+        <div style={{
+          border: "1px solid #CFE4F5",
+          background: "#EAF4FB",
+          padding: "11px 14px",
+          fontSize: 12,
+          color: "#1B3A5C",
+        }}>
+          No artifacts found.
+        </div>
+      )}
+
+      {!showSpinner && artifacts.length > 0 && (
+        <div>
+          {/* Results count */}
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8, fontSize: 11.5, color: "#5A6370" }}>
+            {artifactsCount} results.
           </div>
-        )}
+
+          {/* Artifact rows */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {artifacts.map((item, idx) => (
+              <article
+                key={idx}
+                style={{
+                  border: "1px solid #E2E6EA",
+                  background: "#fff",
+                  padding: "12px 14px",
+                }}
+              >
+                <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+                  {/* Left: title + description */}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <a
+                      href={artifactLinkPrefix ? `${artifactLinkPrefix}/${item.uuid}` : undefined}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ fontSize: 13.5, fontWeight: 600, color: "#1A73B5", textDecoration: "none" }}
+                      title={`View artifact ${item.title} details`}
+                    >
+                      {item.title}
+                    </a>
+                    <p style={{ margin: "5px 0 0", fontSize: 12, color: "#2D3540", lineHeight: 1.5 }}>
+                      {item.description_short}
+                    </p>
+                  </div>
+
+                  {/* Right: tags */}
+                  {item.tags && item.tags.length > 0 && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 5, justifyContent: "flex-end", flex: "0 1 260px" }}>
+                      {item.tags.map((tag, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            fontSize: 10.5,
+                            fontWeight: 600,
+                            color: "#fff",
+                            background: "#2196C9",
+                            padding: "3px 7px",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Stats row */}
+                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 9, fontSize: 11, color: "#5A6370" }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                    <Eye size={13} color="#9BA3AE" strokeWidth={1.5} />
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{item.artifact_views}</span>
+                  </span>
+                  <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                    <Download size={13} color="#9BA3AE" strokeWidth={1.5} />
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{item.artifact_downloads_active} ({item.artifact_downloads_retired})</span>
+                  </span>
+                  <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                    <Copy size={13} color="#9BA3AE" strokeWidth={1.5} />
+                  </span>
+                  <span>Modified at: {toLocaleTime(item.modified)}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <Pagination
+            itemsCount={artifactsCount}
+            pageSize={20}
+            currentPage={currentPage}
+            onPageChange={handlePaginationClick}
+          />
+        </div>
+      )}
     </div>
   );
 }

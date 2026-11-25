@@ -3,16 +3,11 @@ import { useState, useEffect } from "react";
 import Joi from "joi";
 import { default as portalData } from "../../services/portalData.json";
 import useForm from "@/lib/hooks/useForm";
-import Input from "../common/Form/Input";
-import Textarea from "../common/Form/Textarea";
-import Select from "../common/Form/Select";
-import InputCheckboxes from "../common/InputCheckboxes";
 import AccountInfo from "./AccountInfo";
 import OtherIdentity from "./OtherIdentity.jsx";
 import { getCurrentUser, updatePeopleProfile, updatePeoplePreference } from "../../services/peopleService.js";
 import { toast } from "react-toastify";
-import { OverlayTrigger, Tooltip } from "react-bootstrap";
-import { HelpCircle, Loader2 } from "lucide-react";
+import { Loader2, Pencil, X } from "lucide-react";
 
 const schema = {
   name: Joi.string().required().label("Name"),
@@ -42,10 +37,21 @@ const optionsDisplayMapping = {
   show_other_identities: "Other Identities",
 };
 
+const labelStyle = { display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5 };
+const inputStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 9px", outline: "none" };
+const textareaStyle = { width: "100%", border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "7px 9px", outline: "none", resize: "vertical" };
+const selectStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 7px" };
+const sectionHeaderStyle = { display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid #E2E6EA", fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C" };
+
+const viewRowStyle = { display: "grid", gridTemplateColumns: "120px minmax(0, 1fr)", gap: "8px 12px", padding: "7px 0", borderBottom: "1px solid #F0F2F5" };
+const viewLabelStyle = { fontSize: 12, color: "#9BA3AE", fontWeight: 500 };
+const viewValueStyle = { fontSize: 12, color: "#2D3540", wordBreak: "break-word" };
+
 export default function MyProfile() {
   const [user, setUser] = useState({ email: "", email_addresses: [] });
   const [otherIdentities, setOtherIdentities] = useState([]);
   const [showSpinner, setShowSpinner] = useState(false);
+  const [editMode, setEditMode] = useState(false);
 
   const { data, setData, errors, handleChange, handleSubmit, handleInputBoxCheck } = useForm(
     {
@@ -143,6 +149,7 @@ export default function MyProfile() {
       setData(profile);
       setUser(updatedUser);
       setShowSpinner(false);
+      setEditMode(false);
       toast.success("You've successfully updated profile.");
     } catch (err) {
       setShowSpinner(false);
@@ -150,108 +157,266 @@ export default function MyProfile() {
     }
   };
 
-  const renderTooltip = (id, content) => (
-    <Tooltip id={id}>{content}</Tooltip>
-  );
+  const profileFields = [
+    { name: "name", label: "Name", type: "input" },
+    { name: "email", label: "Preferred Email", type: "select", options: user.email_addresses },
+    { name: "pronouns", label: "Pronouns", type: "input" },
+    { name: "job", label: "Job Title", type: "input" },
+    { name: "website", label: "Website", type: "input" },
+  ];
+
+  const visiblePrefs = data.selectedOptions
+    .filter(o => allOptions.includes(o))
+    .map(o => optionsDisplayMapping[o]);
 
   return (
     <div>
-      <h1>My Profile</h1>
-      <form onSubmit={handleSubmit}>
-          <Input
-            type="text"
-            name="name"
-            value={data.name}
-            label="Name"
-            onChange={handleChange}
-            error={errors.name}
-          />
-          <Select
-            name="email"
-            value={data.email}
-            label="Preferred Email"
-            currentOption={user.email}
-            options={user.email_addresses}
-            onChange={handleChange}
-            error={errors.email}
-            tooltip={portalData.helperText.preferredEmailDescription}
-          />
-          <Textarea
-            type="text"
-            name="bio"
-            value={data.bio}
-            label="Bio"
-            onChange={handleChange}
-            error={errors.bio}
-          />
-          <Input
-            type="text"
-            name="pronouns"
-            value={data.pronouns}
-            label="Pronouns"
-            onChange={handleChange}
-            error={errors.pronouns}
-          />
-          <Input
-            type="text"
-            name="job"
-            value={data.job}
-            label="Job Title"
-            onChange={handleChange}
-            error={errors.job}
-          />
-          <Input
-            type="text"
-            name="website"
-            value={data.website}
-            label="Website"
-            onChange={handleChange}
-            error={errors.website}
-          />
-          <div className="form-group w-100">
-            <label htmlFor="preferences">
-              Privacy Preferences
-              <OverlayTrigger
-                placement="right"
-                delay={{ show: 100, hide: 300 }}
-                overlay={renderTooltip("select-tooltip", portalData.helperText.privacyPreferencesDescription)}
-              >
-                <HelpCircle className="mx-2 text-secondary" size={16} />
-              </OverlayTrigger>
-            </label>
-            <InputCheckboxes
-              allOptions={data.allOptions}
-              selectedOptions={data.selectedOptions}
-              optionsDisplayMapping={optionsDisplayMapping}
-              showSelectAll={false}
-              optionDirection={"row"}
-              onCheck={handleInputBoxCheck}
-              key={`input-check-boxes-${data.selectedOptions.length}`}
-            />
+      {/* Page-level Edit / Save bar */}
+      {!editMode && (
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
+          <button
+            type="button"
+            onClick={() => setEditMode(true)}
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 5,
+              background: "#1A73B5", color: "#fff", border: "none",
+              fontSize: 12, fontWeight: 600, padding: "6px 16px", cursor: "pointer",
+            }}
+          >
+            <Pencil size={12} /> Edit
+          </button>
+        </div>
+      )}
+      {editMode && (
+        <div style={{
+          position: "sticky", top: 0, zIndex: 20,
+          display: "flex", alignItems: "center", gap: 10,
+          background: "#FFF9E6", borderBottom: "2px solid #F5C518",
+          padding: "8px 14px", marginBottom: 10,
+        }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#5A4600" }}>
+            Editing — remember to save your changes
+          </span>
+          <div style={{ flex: 1 }} />
+          <button
+            type="button"
+            onClick={() => {
+              const u = user;
+              setData({
+                name: u.name,
+                email: u.email,
+                bio: u.profile.bio,
+                pronouns: u.profile.pronouns,
+                job: u.profile.job,
+                receive_promotional_email: u.receive_promotional_email ? "Yes" : "No",
+                website: u.profile.website,
+                allOptions,
+                selectedOptions: Object.keys(u.profile.preferences)
+                  .filter(key => u.profile.preferences[key] && allOptions.includes(key))
+                  .concat(
+                    Object.keys(u.preferences).filter(key => u.preferences[key] && allOptions.includes(key))
+                  ),
+              });
+              setOtherIdentities(u.profile.other_identities);
+              setEditMode(false);
+            }}
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 4,
+              background: "#fff", color: "#5A6370", border: "1px solid #E2E6EA",
+              fontSize: 12, fontWeight: 600, padding: "5px 14px", cursor: "pointer",
+            }}
+          >
+            <X size={12} /> Cancel
+          </button>
+          <button
+            onClick={handleUpdateUser}
+            disabled={showSpinner}
+            type="button"
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 5,
+              background: showSpinner ? "#E2E6EA" : "#1A73B5",
+              color: showSpinner ? "#9BA3AE" : "#fff", border: "none",
+              fontSize: 12, fontWeight: 600, padding: "5px 16px",
+              cursor: showSpinner ? "not-allowed" : "pointer",
+            }}
+          >
+            {showSpinner && <Loader2 size={13} className="spin-icon" />}
+            {showSpinner ? "Saving..." : "Save"}
+          </button>
+        </div>
+      )}
+
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 1fr)",
+        gap: 12,
+        alignItems: "start",
+      }}>
+        {/* Left column: Profile + Other Identities */}
+        <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+          <div style={sectionHeaderStyle}>
+            <span>Profile</span>
+            <div style={{ flex: 1 }} />
+            <a
+              href={portalData.learnArticles.guideToOtherIdentities}
+              target="_blank"
+              rel="noreferrer"
+              style={{ fontSize: 11, fontWeight: 500, color: "#1A73B5", textTransform: "none", letterSpacing: "normal" }}
+            >
+              User Guide
+            </a>
           </div>
-          <Select
-            name="receive_promotional_email"
-            value={data.receive_promotional_email}
-            label="Receive Promotional Email"
-            currentOption="Yes"
-            options={["Yes", "No"]}
-            onChange={handleChange}
-            error={errors.receive_promotional_email}
-          />
-        </form>
-      <OtherIdentity
-        other_identities={otherIdentities}
-        onIdentityUpdate={handleIdentityUpdate}
-      />
-      <button
-        className="btn btn-md btn-primary mt-3"
-        onClick={handleUpdateUser}
-        disabled={showSpinner}
-      >
-        {showSpinner && <Loader2 className="me-2 spin-icon" size={16} />}
-        {showSpinner ? "Saving..." : "Save"}
-      </button>
-      <AccountInfo user={user} />
+
+          {/* ── View mode ── */}
+          {!editMode && (
+            <div style={{ padding: "6px 14px 14px" }}>
+              {profileFields.map((field) => (
+                <div key={field.name} style={viewRowStyle}>
+                  <span style={viewLabelStyle}>{field.label}</span>
+                  <span style={viewValueStyle}>{data[field.name] || "—"}</span>
+                </div>
+              ))}
+              <div style={viewRowStyle}>
+                <span style={viewLabelStyle}>Bio</span>
+                <span style={{ ...viewValueStyle, whiteSpace: "pre-wrap" }}>{data.bio || "—"}</span>
+              </div>
+              <div style={viewRowStyle}>
+                <span style={viewLabelStyle}>Promo Email</span>
+                <span style={viewValueStyle}>{data.receive_promotional_email}</span>
+              </div>
+              <div style={viewRowStyle}>
+                <span style={viewLabelStyle}>Visible to others</span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                  {visiblePrefs.length > 0 ? visiblePrefs.map((p) => (
+                    <span key={p} style={{ fontSize: 10.5, color: "#1A73B5", background: "#EAF4FB", padding: "2px 7px", whiteSpace: "nowrap" }}>{p}</span>
+                  )) : (
+                    <span style={{ fontSize: 12, color: "#9BA3AE" }}>None</span>
+                  )}
+                </div>
+              </div>
+              {/* Other Identities (read-only) */}
+              <div style={{ marginTop: 6, paddingTop: 10, borderTop: "1px solid #E2E6EA" }}>
+                <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE", marginBottom: 8 }}>
+                  Other Identities
+                </div>
+                <OtherIdentity
+                  other_identities={otherIdentities}
+                  onIdentityUpdate={handleIdentityUpdate}
+                  editMode={false}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* ── Edit mode ── */}
+          {editMode && (
+            <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
+              {profileFields.map((field) => (
+                <label key={field.name} style={{ display: "block" }}>
+                  <span style={labelStyle}>{field.label}</span>
+                  {field.type === "select" ? (
+                    <select
+                      name={field.name}
+                      value={data[field.name]}
+                      onChange={handleChange}
+                      style={selectStyle}
+                    >
+                      {(field.options || []).map((opt) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      name={field.name}
+                      value={data[field.name]}
+                      onChange={handleChange}
+                      style={inputStyle}
+                    />
+                  )}
+                  {errors[field.name] && (
+                    <div style={{ fontSize: 11, color: "#D9534F", marginTop: 3 }}>{errors[field.name]}</div>
+                  )}
+                </label>
+              ))}
+              <label style={{ display: "block" }}>
+                <span style={labelStyle}>Bio</span>
+                <textarea
+                  name="bio"
+                  value={data.bio}
+                  onChange={handleChange}
+                  rows={2}
+                  style={textareaStyle}
+                />
+              </label>
+              <label style={{ display: "block" }}>
+                <span style={labelStyle}>Receive Promotional Email</span>
+                <select
+                  name="receive_promotional_email"
+                  value={data.receive_promotional_email}
+                  onChange={handleChange}
+                  style={selectStyle}
+                >
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </label>
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 6 }}>
+                  <span>Privacy Preferences</span>
+                  <span style={{ fontSize: 10.5, color: "#9BA3AE" }}>— what other users can see</span>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {allOptions.map((option) => {
+                    const checked = data.selectedOptions.includes(option);
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => handleInputBoxCheck(option)}
+                        style={{
+                          display: "flex", alignItems: "center", gap: 6,
+                          background: "transparent",
+                          border: "1px solid " + (checked ? "#1A73B5" : "#E2E6EA"),
+                          padding: "4px 8px", fontSize: 11,
+                          color: checked ? "#1A73B5" : "#5A6370", cursor: "pointer",
+                        }}
+                      >
+                        <span style={{
+                          width: 12, height: 12, display: "flex", alignItems: "center", justifyContent: "center",
+                          border: "1px solid " + (checked ? "#1A73B5" : "#E2E6EA"),
+                          background: checked ? "#1A73B5" : "transparent", flex: "0 0 12px",
+                        }}>
+                          {checked && (
+                            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.4">
+                              <path d="m5 13 4.5 4.5L19 7" />
+                            </svg>
+                          )}
+                        </span>
+                        <span>{optionsDisplayMapping[option]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              {/* Other Identities (editable) */}
+              <div style={{ marginTop: 4, paddingTop: 10, borderTop: "1px solid #E2E6EA" }}>
+                <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE", marginBottom: 8 }}>
+                  Other Identities
+                </div>
+                <OtherIdentity
+                  other_identities={otherIdentities}
+                  onIdentityUpdate={handleIdentityUpdate}
+                  editMode={true}
+                />
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Right column: Account Identifiers */}
+        <AccountInfo user={user} />
+      </div>
     </div>
   );
 }

@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import SiteResourceTable from './SiteResourceTable';
 import SingleComponent from './SingleComponent';
 import Select from 'react-select';
 import _ from "lodash";
-import validator from  "@/lib/slices/sliceValidator";
-import { sitesNameMapping }  from "../../assets/data/sites";
+import validator from "@/lib/slices/sliceValidator";
+import { sitesNameMapping } from "../../assets/data/sites";
 import Link from "next/link";
 import { default as portalData } from "../../services/portalData.json";
-import { HelpCircle } from "lucide-react";
+import { HelpCircle, ChevronDown, ChevronRight } from "lucide-react";
 
 const osImageToAbbr = {
   "CentOS Stream 8": "default_centos8_stream",
@@ -41,6 +40,79 @@ const osImageToAbbr = {
   "BMv2 Ubuntu 20": "attestable_bmv2_ubuntu_20"
 };
 
+const labelStyle = {
+  fontSize: 11,
+  fontWeight: 500,
+  color: "#1B3A5C",
+  marginBottom: 1,
+  display: "flex",
+  alignItems: "center",
+  gap: 3,
+};
+
+const inputStyle = {
+  width: "100%",
+  height: 28,
+  border: "1px solid #E2E6EA",
+  padding: "0 8px",
+  fontSize: 12,
+  color: "#2D3540",
+  outline: "none",
+  background: "#fff",
+};
+
+const selectStyle = { ...inputStyle, cursor: "pointer" };
+
+const disabledSelectStyle = {
+  ...inputStyle,
+  background: "#F7F9FB",
+  color: "#5A6370",
+  cursor: "not-allowed",
+};
+
+const alertStyle = {
+  fontSize: 11,
+  color: "#8A6D00",
+  background: "#FDF6DC",
+  border: "1px solid #F0D67A",
+  padding: "4px 8px",
+  marginBottom: 4,
+};
+
+const sectionLabelStyle = {
+  fontSize: 11,
+  fontWeight: 600,
+  letterSpacing: ".06em",
+  textTransform: "uppercase",
+  color: "#1B3A5C",
+  marginBottom: 4,
+};
+
+const reactSelectStyles = {
+  control: (base) => ({
+    ...base,
+    minHeight: 28,
+    height: 28,
+    fontSize: 12,
+    borderColor: "#E2E6EA",
+    borderRadius: 0,
+    boxShadow: "none",
+    "&:hover": { borderColor: "#1A73B5" },
+  }),
+  valueContainer: (base) => ({ ...base, padding: "0 8px" }),
+  input: (base) => ({ ...base, margin: 0, padding: 0 }),
+  indicatorsContainer: (base) => ({ ...base, height: 30 }),
+  option: (base, state) => ({
+    ...base,
+    fontSize: 12,
+    padding: "6px 10px",
+    backgroundColor: state.isSelected ? "#1A73B5" : state.isFocused ? "#EAF4FB" : "#fff",
+    color: state.isSelected ? "#fff" : "#2D3540",
+  }),
+  menu: (base) => ({ ...base, borderRadius: 0 }),
+  menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+};
+
 
 export default function SideNodes({ resources, nodes, projectTags, facilityPorts, onVMAdd, onFacilityAdd, onSwitchAdd }) {
   const [selectedSite, setSelectedSite] = useState({ status: "" });
@@ -56,6 +128,7 @@ export default function SideNodes({ resources, nodes, projectTags, facilityPorts
   const [BootScript, setBootScript] = useState("");
   const [bandwidth, setBandwidth] = useState(0);
   const [vlan, setVlan] = useState("");
+  const [showResources, setShowResources] = useState(false);
 
   const handleAddNode = () => {
     if (nodeType === "VM") {
@@ -110,10 +183,9 @@ export default function SideNodes({ resources, nodes, projectTags, facilityPorts
     const updated_nodeComponents = [];
     for (const c of nodeComponents) {
       if (c.name !== component.name) {
-           updated_nodeComponents.push(c);
-         }
+        updated_nodeComponents.push(c);
+      }
     }
-
     setNodeComponents(updated_nodeComponents);
   }
 
@@ -126,25 +198,13 @@ export default function SideNodes({ resources, nodes, projectTags, facilityPorts
   }
 
   const generateSiteOptions = (sites) => {
-    let options = [
-      {
-        value: "Random",
-        label: "*Random*"
-      }
-    ];
-
+    let options = [{ value: "Random", label: "*Random*" }];
     const sortedSiteOptions = [];
     for (const site of sites) {
-      sortedSiteOptions.push({
-        value: site.name,
-        label: site.name
-      })
+      sortedSiteOptions.push({ value: site.name, label: site.name });
     }
-
     sortedSiteOptions.sort((a, b) => a.value.localeCompare(b.value));
-
     options = options.concat(sortedSiteOptions);
-
     return options;
   }
 
@@ -154,16 +214,10 @@ export default function SideNodes({ resources, nodes, projectTags, facilityPorts
     } else if (e.value === "Random") {
       const sites = resources.parsedSites;
       const random_site = sites[Math.floor(Math.random() * sites.length)];
-      setSelectedSiteOption({
-        value: random_site.name,
-        label: random_site.name
-      });
+      setSelectedSiteOption({ value: random_site.name, label: random_site.name });
       setSelectedSite(getSiteResource(random_site.name));
     } else {
-      setSelectedSiteOption({
-        value: e.value,
-        label: e.value
-      });
+      setSelectedSiteOption({ value: e.value, label: e.value });
       setSelectedSite(getSiteResource(e.value));
     }
   }
@@ -173,380 +227,296 @@ export default function SideNodes({ resources, nodes, projectTags, facilityPorts
     setNodeName("");
   }
 
-  const handleNameChange = (e) => {
-    setNodeName(e.target.value);
-  }
-
-  const handleCoreChange = (e) => {
-    setCore(e.target.value);
-  }
-
-  const handleRamChange = (e) => {
-    setRam(e.target.value);
-  }
-
-  const handleDiskChange = (e) => {
-    setDisk(e.target.value);
-  }
-
-  const handleImageRefChange = (e) => {
-    setSelectedImageRef(e.target.value);
-  }
-
-  const handleBootScriptChange = (e) => {
-    setBootScript(e.target.value);
-  }
-
-  const handleFPNameChange = (e) => {
-    setNodeName(e.target.value);
-  }
-
-  const handleBandwidthChange = (e) => {
-    setBandwidth(e.target.value);
-  }
-
-  const handleVlanChange = (e) => {
-    setVlan(e.target.value);
-  }
-
   const checkSwitchAccess = () => {
     let access = false;
-    const tags = projectTags;
-    for (const tag of tags) {
-      if (tag === "Switch.P4") {
-        access = true;
-      }
+    for (const tag of projectTags) {
+      if (tag === "Switch.P4") access = true;
     }
-
     return access && selectedSite && selectedSite.freeSwitch;
   }
 
   const getResourcesSum = () => {
     const selectedLabels = [
-      "freeCore",
-      "freeDisk",
-      "freeRAM",
-      "freeGPU",
-      "freeNVME",
-      "freeSmartNIC",
-      "freeSharedNIC",
-   ]
-
-   const sum = {
-     id: 999,
-     name: "FABRIC Testbed",
-   };
-
-   _.each(resources.parsedSites, (site) => {
-     _.each(selectedLabels, (label) => sum[label] = (sum[label] || 0) + site[label]);
-   });
-
-   return sum;
+      "freeCore", "freeDisk", "freeRAM", "freeGPU", "freeNVME",
+      "freeSmartNIC", "freeSharedNIC",
+    ];
+    const sum = { id: 999, name: "FABRIC Testbed" };
+    _.each(resources.parsedSites, (site) => {
+      _.each(selectedLabels, (label) => sum[label] = (sum[label] || 0) + site[label]);
+    });
+    return sum;
   }
 
   let validationResult = false;
   if (nodeType === "VM") {
     validationResult = selectedSiteOption &&
-    validator.validateVMNodeComponents(selectedSiteOption.value, nodeName, nodes, core, ram, disk, nodeComponents, BootScript);
+      validator.validateVMNodeComponents(selectedSiteOption.value, nodeName, nodes, core, ram, disk, nodeComponents, BootScript);
   } else if (nodeType === "Facility") {
     validationResult = selectedSiteOption &&
-    validator.validateFPNode(selectedSiteOption.value, nodeName, bandwidth, vlan, getFacilityPortVlanRange(nodeName))
+      validator.validateFPNode(selectedSiteOption.value, nodeName, bandwidth, vlan, getFacilityPortVlanRange(nodeName))
   } else if (nodeType === "Switch") {
     validationResult = selectedSiteOption &&
-    validator.validateSwitchNode(selectedSiteOption.value, nodeName, nodes);
+      validator.validateSwitchNode(selectedSiteOption.value, nodeName, nodes);
   }
 
   const availableFPs = getFacilityPortNames();
 
   const siteFPs = selectedSiteOption?.value
     ? [...new Set(availableFPs.filter(name =>
-        (facilityPorts || []).some(fp => fp.name === name && fp.site === selectedSiteOption.value)
-      ))]
+      (facilityPorts || []).some(fp => fp.name === name && fp.site === selectedSiteOption.value)
+    ))]
     : [...new Set(availableFPs)];
 
-  const renderTooltip = (id, content) => (
-    <Tooltip id={id}>
-      {content}
-    </Tooltip>
-  );
-  return(
+  return (
     <div>
-      {resources !== null &&
+      {resources !== null && (
         <div>
-          {!_.isEmpty(selectedSiteOption) ?
-            <div>
-              <div className="mb-1">
+          {/* Site resource summary — collapsible */}
+          {!_.isEmpty(selectedSiteOption) ? (
+            <div style={{ marginBottom: 6 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
                 <Link
                   href={`/resources/sites/${selectedSiteOption.value}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  style={{ color: "#1A73B5", textDecoration: "none", fontSize: 12, fontWeight: 500 }}
                 >
-                    {selectedSiteOption.value} { sitesNameMapping.acronymToLongName[selectedSiteOption.value] &&
-                    `(${sitesNameMapping.acronymToLongName[selectedSiteOption.value]})`
-                    }
+                  {selectedSiteOption.value}
+                  {sitesNameMapping.acronymToLongName[selectedSiteOption.value] &&
+                    ` (${sitesNameMapping.acronymToLongName[selectedSiteOption.value]})`}
                 </Link>
-                {
-                  selectedSite.status.state === "Maint" && <span className="badge bg-danger px-2">
+                {selectedSite.status.state === "Maint" && (
+                  <span style={{ fontSize: 10.5, fontWeight: 600, color: "#fff", background: "#D9534F", padding: "2px 7px" }}>
                     Maintenance
                   </span>
-                }
-                {
-                  selectedSite.status.state === "PreMaint" && <span className="badge bg-warning px-2">
+                )}
+                {selectedSite.status.state === "PreMaint" && (
+                  <span style={{ fontSize: 10.5, fontWeight: 600, color: "#fff", background: "#F5C518", padding: "2px 7px" }}>
                     Pre-Maintenance
                   </span>
-                }
-                {
-                  selectedSite.status.state === "PartMaint" && <span className="badge bg-warning px-2">
+                )}
+                {selectedSite.status.state === "PartMaint" && (
+                  <span style={{ fontSize: 10.5, fontWeight: 600, color: "#fff", background: "#F5C518", padding: "2px 7px" }}>
                     Partial Maintenance
                   </span>
-                }
+                )}
               </div>
-              <SiteResourceTable site={selectedSite} />
-            </div> :
-               <div>
-               <div className="mb-1">
-                 Available FABRIC Testbed Resources
-               </div>
-               <SiteResourceTable site={getResourcesSum()} />
-             </div>
-          }
-        <form>
-          <div className="bg-light">
-            <div className="form-row mx-1">
-              <div className="form-group slice-builder-form-group col-md-3">
-                <label htmlFor="inputState" className="slice-builder-label">
+              {showResources && <SiteResourceTable site={selectedSite} />}
+            </div>
+          ) : (
+            <div style={{ marginBottom: 6 }}>
+              {showResources && <SiteResourceTable site={getResourcesSum()} />}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowResources(!showResources)}
+            style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 500, color: "#1A73B5", display: "flex", alignItems: "center", gap: 3, marginBottom: 6 }}
+          >
+            {showResources ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+            {showResources ? "Hide" : "Show"} Resources
+          </button>
+
+          {/* Node form */}
+          <div style={{ background: "#F7F9FB", border: "1px solid #E2E6EA", padding: "6px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
+            {/* Row 1: Site + Node Type + Node Name */}
+            <div style={{ display: "grid", gridTemplateColumns: nodeType === "Facility" ? "1fr 1fr 2fr" : "1fr 1fr 2fr", gap: 6 }}>
+              <div>
+                <label style={labelStyle}>
                   Site
-                  <OverlayTrigger
-                    placement="right"
-                    delay={{ show: 100, hide: 300 }}
-                    overlay={renderTooltip("site-tooltip", portalData.helperText.sitesDescription)}
-                  >
-                    <HelpCircle className="mx-2 text-secondary" size={16} />
-                  </OverlayTrigger>
+                  <span title={portalData.helperText.sitesDescription}>
+                    <HelpCircle size={13} color="#9BA3AE" />
+                  </span>
                 </label>
                 <Select
                   value={selectedSiteOption}
                   isSearchable={true}
                   onChange={handleSiteChange}
                   options={generateSiteOptions(resources.parsedSites)}
+                  styles={reactSelectStyles}
+                  menuPortalTarget={typeof document !== "undefined" ? document.body : null}
                 />
               </div>
-              <div className="form-group slice-builder-form-group col-md-3">
-                <label htmlFor="NodeType" className="slice-builder-label">
+              <div>
+                <label style={labelStyle}>
                   Node Type
-                  <OverlayTrigger
-                    placement="right"
-                    delay={{ show: 100, hide: 300 }}
-                    overlay={renderTooltip("node-tooltip", portalData.helperText.nodeDescription)}
-                  >
-                    <HelpCircle className="mx-2 text-secondary" size={16} />
-                  </OverlayTrigger>
+                  <span title={portalData.helperText.nodeDescription}>
+                    <HelpCircle size={13} color="#9BA3AE" />
+                  </span>
                 </label>
-                <select
-                  className="form-control form-control-sm"
-                  id="nodeTypeSelect"
-                  onChange={handleNodeTypeChange}
-                >
+                <select style={selectStyle} onChange={handleNodeTypeChange} value={nodeType}>
                   <option value="VM">VM</option>
                   {availableFPs.length > 0 && <option value="Facility">Facility Port</option>}
-                  { checkSwitchAccess() && <option value="Switch">P4 Switch</option>}
+                  {checkSwitchAccess() && <option value="Switch">P4 Switch</option>}
                 </select>
               </div>
-              {
-                ["VM", "Switch"].includes(nodeType) && <div className="form-group slice-builder-form-group col-md-6">
-                  <label htmlFor="inputNodeName" className="slice-builder-label">
-                    Node Name
-                    <OverlayTrigger
-                      placement="right"
-                      delay={{ show: 100, hide: 300 }}
-                      overlay={renderTooltip("site-tooltip", portalData.helperText.nodeNameDescription)}
+              <div>
+                {["VM", "Switch"].includes(nodeType) ? (
+                  <>
+                    <label style={labelStyle}>
+                      Node Name
+                      <span title={portalData.helperText.nodeNameDescription}>
+                        <HelpCircle size={13} color="#9BA3AE" />
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      style={inputStyle}
+                      value={nodeName}
+                      onChange={(e) => setNodeName(e.target.value)}
+                      placeholder="at least 2 characters..."
+                    />
+                  </>
+                ) : (
+                  <>
+                    <label style={labelStyle}>Node Name</label>
+                    <select
+                      style={selectedSiteOption?.value && siteFPs.length === 0 ? disabledSelectStyle : selectStyle}
+                      value={nodeName}
+                      onChange={(e) => setNodeName(e.target.value)}
+                      disabled={selectedSiteOption?.value && siteFPs.length === 0}
                     >
-                      <HelpCircle className="mx-2 text-secondary" size={16} />
-                    </OverlayTrigger>
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    id="inputNodeName"
-                    value={nodeName}
-                    onChange={handleNameChange}
-                    placeholder={"at least 2 characters..."}
-                  />
-                </div>
-              }
-              {
-                nodeType === "Facility" && <div className="form-group slice-builder-form-group col-md-6">
-                  <label htmlFor="selectNodeName" className="slice-builder-label">Node Name</label>
-                  <select
-                    className="form-control form-control-sm"
-                    id="componentSelect"
-                    value={nodeName}
-                    onChange={handleFPNameChange}
-                    disabled={selectedSiteOption?.value && siteFPs.length === 0}
-                  >
-                    <option value="">Choose...</option>
-                    {
-                      siteFPs.map((name, i) => (
+                      <option value="">Choose...</option>
+                      {siteFPs.map((name, i) => (
                         <option value={name} key={`fp-name-${i}`}>{name}</option>
-                      ))
-                    }
-                  </select>
-                  {selectedSiteOption?.value && siteFPs.length === 0 && (
-                    <div className="my-2 sm-alert">
-                      No facility ports are available at {selectedSiteOption.value} for this project.
-                    </div>
-                  )}
-                </div>
-              }
+                      ))}
+                    </select>
+                  </>
+                )}
+              </div>
             </div>
-            {
-              nodeType === "Facility" && nodeName &&
-              <div className="form-row mx-1">
-                <div className="form-group slice-builder-form-group col-md-4">
-                  <label htmlFor="inputCore" className="slice-builder-label">
+            {nodeType === "Facility" && selectedSiteOption?.value && siteFPs.length === 0 && (
+              <div style={alertStyle}>
+                No facility ports are available at {selectedSiteOption.value} for this project.
+              </div>
+            )}
+
+            {/* Facility Port bandwidth/vlan */}
+            {nodeType === "Facility" && nodeName && (
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                <div>
+                  <label style={labelStyle}>
                     Bandwidth
-                    <OverlayTrigger
-                      placement="right"
-                      delay={{ show: 100, hide: 300 }}
-                      overlay={renderTooltip("node-tooltip", portalData.helperText.bandwidthDescription)}
-                    >
-                      <HelpCircle className="mx-2 text-secondary" size={16} />
-                    </OverlayTrigger>
+                    <span title={portalData.helperText.bandwidthDescription}>
+                      <HelpCircle size={13} color="#9BA3AE" />
+                    </span>
                   </label>
-                  <input type="number" className="form-control form-control-sm" id="inputBandwidth"
-                    value={bandwidth} onChange={handleBandwidthChange}/>
+                  <input type="number" style={inputStyle} value={bandwidth} onChange={(e) => setBandwidth(e.target.value)} />
                 </div>
-                <div className="form-group slice-builder-form-group col-md-8">
-                  <label htmlFor="inputVlan" className="slice-builder-label">
-                    VLAN (Range: {getFacilityPortVlanRange(nodeName)})
-                  </label>
-                  <input type="text" className="form-control form-control-sm" id="inputVlan"
-                    value={vlan} onChange={handleVlanChange}/>
+                <div>
+                  <label style={labelStyle}>VLAN (Range: {getFacilityPortVlanRange(nodeName)})</label>
+                  <input type="text" style={inputStyle} value={vlan} onChange={(e) => setVlan(e.target.value)} />
                 </div>
               </div>
-            }
-            {
-              nodeType === "VM" &&
-              <div className="form-row mx-1">
-                <div className="form-group slice-builder-form-group col-md-2">
-                  <label htmlFor="inputCore" className="slice-builder-label">Cores</label>
-                  <input type="number" className="form-control form-control-sm" id="inputCore"
-                    value={core} onChange={handleCoreChange}/>
+            )}
+
+            {/* VM: Cores, RAM, Disk, OS Image, Format */}
+            {nodeType === "VM" && (
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 2fr 1fr", gap: 6 }}>
+                <div>
+                  <label style={labelStyle}>Cores</label>
+                  <input type="number" style={inputStyle} value={core} onChange={(e) => setCore(e.target.value)} />
                 </div>
-                <div className="form-group slice-builder-form-group col-md-2">
-                  <label htmlFor="inputRam" className="slice-builder-label">RAM(GB)</label>
-                  <input type="number" className="form-control form-control-sm" id="inputRam"
-                    value={ram} onChange={handleRamChange}/>
+                <div>
+                  <label style={labelStyle}>RAM (GB)</label>
+                  <input type="number" style={inputStyle} value={ram} onChange={(e) => setRam(e.target.value)} />
                 </div>
-                <div className="form-group slice-builder-form-group col-md-2">
-                  <label htmlFor="inputDisk" className="slice-builder-label">Disk(GB)</label>
-                  <input type="number" className="form-control form-control-sm" id="inputDisk"
-                    value={disk} onChange={handleDiskChange}/>
+                <div>
+                  <label style={labelStyle}>Disk (GB)</label>
+                  <input type="number" style={inputStyle} value={disk} onChange={(e) => setDisk(e.target.value)} />
                 </div>
-                <div className="form-group slice-builder-form-group col-md-4">
-                  <label htmlFor="inputState" className="slice-builder-label">
+                <div>
+                  <label style={labelStyle}>
                     OS Image
-                    <OverlayTrigger
-                      placement="right"
-                      delay={{ show: 100, hide: 300 }}
-                      overlay={renderTooltip("node-tooltip", portalData.helperText.customImagesDescription)}
-                    >
-                      <HelpCircle className="mx-2 text-secondary" size={16} />
-                    </OverlayTrigger>
+                    <span title={portalData.helperText.customImagesDescription}>
+                      <HelpCircle size={13} color="#9BA3AE" />
+                    </span>
                   </label>
-                  <select
-                    className="form-control form-control-sm"
-                    value={selectedImageRef}
-                    onChange={handleImageRefChange}
-                  >
-                    {
-                      Object.entries(osImageToAbbr).map((keyValuePairArr) =>
-                        <option
-                          value={keyValuePairArr[1]}
-                          key={`osImage-${keyValuePairArr[1]}`}
-                        >
-                          {keyValuePairArr[0]}
-                        </option>
-                      )
-                    }
+                  <select style={selectStyle} value={selectedImageRef} onChange={(e) => setSelectedImageRef(e.target.value)}>
+                    {Object.entries(osImageToAbbr).map(([label, value]) => (
+                      <option value={value} key={`osImage-${value}`}>{label}</option>
+                    ))}
                   </select>
                 </div>
-                <div className="form-group slice-builder-form-group col-md-2">
-                  <label htmlFor="inputState" className="slice-builder-label">Format</label>
-                  <select className="form-control form-control-sm" disabled>
+                <div>
+                  <label style={labelStyle}>Format</label>
+                  <select style={disabledSelectStyle} disabled>
                     <option>{imageType}</option>
                   </select>
                 </div>
               </div>
-            }
-            {!validationResult.isValid && validationResult.message !== "" &&
-              <div className="my-2 mx-1 sm-alert">
-                {validationResult.message}
+            )}
+
+            {/* Validation message */}
+            {!validationResult.isValid && validationResult.message !== "" && (
+              <div style={alertStyle}>{validationResult.message}</div>
+            )}
+
+            {/* Boot Script */}
+            {nodeType === "VM" && (
+              <div>
+                <label style={labelStyle}>
+                  Boot Script (optional)
+                  <span title={portalData.helperText.bootScriptDescription}>
+                    <HelpCircle size={13} color="#9BA3AE" />
+                  </span>
+                </label>
+                <textarea
+                  style={{ ...inputStyle, height: "auto", padding: "6px 8px", resize: "vertical" }}
+                  rows="1"
+                  value={BootScript}
+                  onChange={(e) => setBootScript(e.target.value)}
+                />
               </div>
-            }
-            {
-              nodeType === "VM" &&
-              <div className="form-row mx-1">
-                <div className="form-group slice-builder-form-group col-md-12">
-                  <label for="BootScript" className="slice-builder-label">
-                    Boot Script (optional)
-                    <OverlayTrigger
-                      placement="right"
-                      delay={{ show: 100, hide: 300 }}
-                      overlay={renderTooltip("boot-script-tooltip", portalData.helperText.bootScriptDescription)}
-                    >
-                      <HelpCircle className="mx-2 text-secondary" size={16} />
-                    </OverlayTrigger>
-                  </label>
-                  <textarea
-                    className="form-control"
-                    id="BootScript"
-                    rows="1"
-                    value={BootScript}
-                    onChange={handleBootScriptChange}
-                  />
-                </div>
-              </div>
-            }
+            )}
           </div>
-          {
-            nodeType === "VM" &&
-            <div className="mt-2 bg-light">
+
+          {/* Components section (VM only) */}
+          {nodeType === "VM" && (
+            <div style={{ background: "#F7F9FB", border: "1px solid #E2E6EA", borderTop: 0, padding: "6px 10px" }}>
               <SingleComponent
                 addedComponents={nodeComponents}
                 onSliceComponentAdd={handleSliceComponentAdd}
               />
-              <div className="text-sm-size"><b>Added Components:</b></div>
-              {
-                nodeComponents.length === 0 &&
-                <div className="my-2 mx-1 sm-alert">
-                  No component added. Please click the <b>+</b> button to add a component.
+              <div style={{ ...sectionLabelStyle, marginTop: 4, marginBottom: 4 }}>Added Components:</div>
+              {nodeComponents.length === 0 && (
+                <div style={alertStyle}>
+                  No component added. Please click the <strong>+</strong> button to add a component.
                 </div>
-              }
-              {
-                nodeComponents.length > 0 && nodeComponents.map((component) =>
-                  <SingleComponent
-                    key={component.name}
-                    component={component}
-                    onSliceComponentDelete={handleSliceComponentDelete}
-                  />
-                )
-              }
+              )}
+              {nodeComponents.length > 0 && nodeComponents.map((component) =>
+                <SingleComponent
+                  key={component.name}
+                  component={component}
+                  onSliceComponentDelete={handleSliceComponentDelete}
+                />
+              )}
             </div>
-          }
-        </form>
-        <div className="my-2 d-flex flex-row">
-          <button
-            className="btn btn-sm btn-success mb-2"
-            type="button"
-            onClick={() => handleAddNode()}
-            disabled={!(selectedSiteOption && selectedSiteOption.value) || nodeName === "" || !validationResult.isValid || (nodeType === "Facility" && siteFPs.length === 0)}
-          >
-            Add Node
-          </button>
+          )}
+
+          {/* Add Node button */}
+          <div style={{ marginTop: 6 }}>
+            <button
+              type="button"
+              onClick={() => handleAddNode()}
+              disabled={!(selectedSiteOption && selectedSiteOption.value) || nodeName === "" || !validationResult.isValid || (nodeType === "Facility" && siteFPs.length === 0)}
+              style={{
+                border: "1px solid #1E7A45",
+                color: "#fff",
+                background: "#1E7A45",
+                fontSize: 12,
+                fontWeight: 600,
+                padding: "0 14px",
+                height: 28,
+                cursor: (!(selectedSiteOption && selectedSiteOption.value) || nodeName === "" || !validationResult.isValid) ? "not-allowed" : "pointer",
+                opacity: (!(selectedSiteOption && selectedSiteOption.value) || nodeName === "" || !validationResult.isValid) ? 0.5 : 1,
+              }}
+            >
+              Add Node
+            </button>
+          </div>
         </div>
-      </div>
-      }
+      )}
     </div>
   )
 }

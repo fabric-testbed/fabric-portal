@@ -7,81 +7,65 @@ import {
   User,
   Video,
   GraduationCap,
-  LogIn,
+  ArrowRight,
+  ExternalLink,
 } from "lucide-react";
+
+const gettingStartedLinks = [
+  { label: "Things to Know for First-Time Users", href: portalData.learnArticles.thingsToKnowForFirstTime },
+  { label: "Quick Start Guide", href: portalData.learnArticles.guideToStartExperiment },
+  { label: "Slice Builder User Guide", href: portalData.learnArticles.guideToSliceBuilder },
+  { label: "Logging into FABRIC VMs", href: portalData.learnArticles.guideToLoginToFabricVMs },
+];
 
 export default function Help() {
   return (
-    <div className="container static-page" id="contactUs">
-      <img
-        src="/imgs/network-bg.svg"
-        alt="static page background"
-        className="static-page-bg"
-      />
+    <div className="container-fluid" style={{ paddingTop: "1.5rem", paddingBottom: "2rem" }}>
+      <h1 style={{ fontSize: "1.35rem", fontWeight: 700, color: "#1B3A5C", marginBottom: "1rem" }}>
+        Getting Help
+      </h1>
 
-      <h1 className="mb-4">Getting Help in FABRIC</h1>
-
-      <div className="alert alert-primary mt-3" role="alert">
-        <div className="my-2">
-          If you are a new user to FABRIC, please make sure that you have
-          checked these{" "}
-          <b>
+      {/* Getting started banner */}
+      <div
+        style={{
+          background: "#EAF4FB",
+          border: "1px solid #CFE4F5",
+          padding: "12px 16px",
+          marginBottom: "1.25rem",
+          fontSize: "0.82rem",
+          lineHeight: 1.65,
+          color: "#2D3540",
+        }}
+      >
+        <span style={{ fontWeight: 600 }}>New to FABRIC?</span>{" "}
+        Start with our{" "}
+        <a href={portalData.learnArticles.gettingStarted} target="_blank" rel="noreferrer" style={{ fontWeight: 600, color: "#1A73B5" }}>
+          Getting Started
+        </a>{" "}
+        guide, then explore:
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", marginTop: 6 }}>
+          {gettingStartedLinks.map((link, i) => (
             <a
-              href={portalData.learnArticles.gettingStarted}
+              key={i}
+              href={link.href}
               target="_blank"
               rel="noreferrer"
+              style={{ color: "#1A73B5", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 3 }}
             >
-              Getting Started
+              <ArrowRight size={12} />
+              {link.label}
             </a>
-          </b>{" "}
-          articles first.
+          ))}
         </div>
-        <ul>
-          <li>
-            <a
-              href={portalData.learnArticles.thingsToKnowForFirstTime}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Things to Know When Using FABRIC for the First Time
-            </a>
-          </li>
-          <li>
-            <a
-              href={portalData.learnArticles.guideToStartExperiment}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Quick Start Guide
-            </a>
-          </li>
-          <li>
-            <a
-              href={portalData.learnArticles.guideToSliceBuilder}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Slice Builder User Guide
-            </a>
-          </li>
-          <li>
-            <a
-              href={portalData.learnArticles.guideToLoginToFabricVMs}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Logging into FABRIC VMs
-            </a>
-          </li>
-        </ul>
       </div>
 
-      <div className="row mt-5 gy-3">
+      {/* Help cards */}
+      <div className="row gy-3">
         <div className="col-sm-6">
           <div className="card contact-us-card">
             <div className="card-header d-flex justify-content-center">
               <h3 className="mb-0">
-                <Settings  size={30}/>
+                <Settings size={30} />
               </h3>
             </div>
             <div className="card-body d-flex flex-column align-items-center">
@@ -89,28 +73,16 @@ export default function Help() {
               <p>
                 For technical assistance with your experiments, please search
                 in our{" "}
-                <a
-                  href={portalData.knowledgeBaseLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href={portalData.knowledgeBaseLink} target="_blank" rel="noopener noreferrer">
                   Knowledge Base
                 </a>{" "}
                 or the{" "}
-                <a
-                  href={portalData.knowledgeBaseForumLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href={portalData.knowledgeBaseForumLink} target="_blank" rel="noopener noreferrer">
                   Forums
                 </a>
                 . If you are unable to fix the problem on your own, please post
                 a question in the appropriate section of our{" "}
-                <a
-                  href={portalData.knowledgeBaseForumLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href={portalData.knowledgeBaseForumLink} target="_blank" rel="noopener noreferrer">
                   Forums
                 </a>
                 .
@@ -120,19 +92,17 @@ export default function Help() {
                   href={portalData.knowledgeBaseLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-outline-primary"
+                  className="help-btn"
                 >
-                  <LogIn className="me-2" size={16} />
-                  Knowledge Base
+                  Knowledge Base <ExternalLink size={12} />
                 </a>
                 <a
                   href={portalData.knowledgeBaseForumLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-outline-primary"
+                  className="help-btn"
                 >
-                  <LogIn className="me-2" size={16} />
-                  Forums
+                  Forums <ExternalLink size={12} />
                 </a>
               </div>
             </div>
@@ -149,29 +119,21 @@ export default function Help() {
               <h5>Account Issues</h5>
               <p>
                 If you are having problems with enrolling or logging into your
-                FABRIC account or logging into your experiment's resources via
+                FABRIC account or logging into your experiment&apos;s resources via
                 bastion hosts, please use our{" "}
-                <a
-                  href={portalData.jiraLinks.accountIssue}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href={portalData.jiraLinks.accountIssue} target="_blank" rel="noopener noreferrer">
                   FABRIC Account Help Portal
                 </a>{" "}
                 or email us at <b>account-help@fabric-testbed.net</b>.
               </p>
-              <Link
-                href="/help/check-cookie"
-                className="btn btn-outline-primary"
-              >
-                <LogIn className="me-2" size={16} />
-                Check Account Information
+              <Link href="/help/check-cookie" className="help-btn">
+                Check Account Information <ArrowRight size={12} />
               </Link>
             </div>
           </div>
         </div>
       </div>
-      <div className="row my-5 gy-3">
+      <div className="row my-3 gy-3">
         <div className="col-sm-6">
           <div className="card contact-us-card">
             <div className="card-header d-flex justify-content-center">
@@ -182,7 +144,7 @@ export default function Help() {
             <div className="card-body d-flex flex-column align-items-center">
               <h5>Office Hours</h5>
               <p>
-                Haven't found an answer to your question on the Forums or
+                Haven&apos;t found an answer to your question on the Forums or
                 Knowledge Base? Set up time with members of the FABRIC Team
                 during their Office Hours.
               </p>
@@ -190,10 +152,9 @@ export default function Help() {
                 href={portalData.officeHourBookingLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-outline-primary me-2"
+                className="help-btn"
               >
-                <LogIn className="me-2" size={16} />
-                Book Office Hours
+                Book Office Hours <ExternalLink size={12} />
               </a>
             </div>
           </div>
@@ -211,11 +172,7 @@ export default function Help() {
                 To make sure you have a good experience teaching classes on
                 FABRIC we ask that you share your plans with us. Also be sure to
                 sign up to the{" "}
-                <a
-                  href={portalData.educatorForumLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href={portalData.educatorForumLink} target="_blank" rel="noopener noreferrer">
                   educator forum
                 </a>{" "}
                 as a place to ask questions and share your experiences.
@@ -224,10 +181,9 @@ export default function Help() {
                 href={portalData.jiraLinks.educationProjectRequest}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-outline-primary me-2"
+                className="help-btn"
               >
-                <LogIn className="me-2" size={16} />
-                Tell us about your class
+                Tell us about your class <ExternalLink size={12} />
               </a>
             </div>
           </div>

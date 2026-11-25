@@ -33,7 +33,7 @@ const DropFile = props => {
   return (
     <div {...getRootProps()}>
       <input {...getInputProps()} />
-      <p className="pl-2 cursor-pointer">
+      <p className="pl-2 cursor-pointer" style={{ margin: 0 }}>
         <UploadCloud className="mx-2" size={16} />
         { textStr }
       </p>

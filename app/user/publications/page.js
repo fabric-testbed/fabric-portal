@@ -7,6 +7,26 @@ import SpinnerWithText from "@/components/common/SpinnerWithText";
 import { getPublicationsByAuthor } from "@/services/publicationService";
 import { useUserPage } from "../UserContext";
 
+const thStyle = {
+  padding: "9px 14px",
+  background: "#F7F9FB",
+  borderBottom: "1px solid #E2E6EA",
+  fontSize: 10,
+  fontWeight: 600,
+  letterSpacing: ".08em",
+  textTransform: "uppercase",
+  color: "#9BA3AE",
+  whiteSpace: "nowrap",
+  cursor: "pointer",
+};
+
+const tdStyle = {
+  padding: "10px 14px",
+  borderBottom: "1px solid #F0F2F5",
+  fontSize: 12,
+  color: "#2D3540",
+};
+
 export default function UserPublicationsPage() {
   const { user } = useUserPage();
   const [publications, setPublications] = useState([]);
@@ -39,10 +59,10 @@ export default function UserPublicationsPage() {
   };
 
   const getSortIcon = (field) => {
-    if (sortField !== field) return <ArrowUpDown size={14} className="ms-1 text-muted" />;
+    if (sortField !== field) return <ArrowUpDown size={12} style={{ marginLeft: 4, color: "#9BA3AE" }} />;
     return sortDir === "asc"
-      ? <ArrowUp size={14} className="ms-1" />
-      : <ArrowDown size={14} className="ms-1" />;
+      ? <ArrowUp size={12} style={{ marginLeft: 4 }} />
+      : <ArrowDown size={12} style={{ marginLeft: 4 }} />;
   };
 
   const getFieldValue = (pub, field) => {
@@ -64,92 +84,82 @@ export default function UserPublicationsPage() {
     return <SpinnerWithText text="Loading publications..." />;
   }
 
+  const trackerLink = (
+    <div style={{ marginBottom: 10, fontSize: 12, color: "#5A6370" }}>
+      Used FABRIC in your research?{" "}
+      <a href="https://publications.fabric-testbed.net/" target="_blank" rel="noopener noreferrer" style={{ color: "#1A73B5", fontWeight: 500 }}>
+        Submit your publication <ExternalLink size={11} style={{ marginLeft: 2, verticalAlign: "middle" }} />
+      </a>
+    </div>
+  );
+
   return (
     <div>
+      {trackerLink}
       {publications.length === 0 ? (
-        <div className="alert alert-primary" role="alert">
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
           No publications found.
         </div>
       ) : (
         <div>
-          <div className="text-end text-muted mb-2">
+          <div style={{ textAlign: "right", fontSize: 12, color: "#5A6370", marginBottom: 8 }}>
             Displaying <strong>{publications.length}</strong> publications
           </div>
-          <div className="table-responsive">
-          <table className="table table-hover">
-            <thead>
-              <tr>
-                <th
-                  role="button"
-                  onClick={() => handleSort("title")}
-                  style={{ cursor: "pointer", minWidth: "250px" }}
-                >
-                  TITLE {getSortIcon("title")}
-                </th>
-                <th
-                  role="button"
-                  onClick={() => handleSort("year")}
-                  style={{ cursor: "pointer", width: "80px" }}
-                >
-                  YEAR {getSortIcon("year")}
-                </th>
-                <th
-                  role="button"
-                  onClick={() => handleSort("authors")}
-                  style={{ cursor: "pointer", minWidth: "200px" }}
-                >
-                  RESEARCHERS {getSortIcon("authors")}
-                </th>
-                <th
-                  role="button"
-                  onClick={() => handleSort("venue")}
-                  style={{ cursor: "pointer", minWidth: "180px" }}
-                >
-                  VENUE {getSortIcon("venue")}
-                </th>
-                <th
-                  role="button"
-                  onClick={() => handleSort("project_name")}
-                  style={{ cursor: "pointer", minWidth: "150px" }}
-                >
-                  FABRIC PROJECT {getSortIcon("project_name")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.map((pub) => {
-                const authors = (pub.authors || [])
-                  .map((a) => a.author_name || a.display_name)
-                  .join(", ");
-                return (
-                  <tr key={pub.uuid}>
-                    <td>
-                      {pub.link ? (
-                        <a href={pub.link} target="_blank" rel="noopener noreferrer">
-                          {pub.title} <ExternalLink size={14} className="ms-1" />
-                        </a>
-                      ) : (
-                        pub.title
-                      )}
-                    </td>
-                    <td>{pub.year}</td>
-                    <td>{authors}</td>
-                    <td>{pub.venue}</td>
-                    <td>
-                      {pub.project_uuid ? (
-                        <a href={`/experiments/projects/${pub.project_uuid}#info`}>
-                          {pub.project_name} <ExternalLink size={14} className="ms-1" />
-                        </a>
-                      ) : (
-                        pub.project_name || ""
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          </div>
+          <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr>
+                  <th style={{ ...thStyle, minWidth: 250 }} onClick={() => handleSort("title")}>
+                    Title {getSortIcon("title")}
+                  </th>
+                  <th style={{ ...thStyle, width: 80 }} onClick={() => handleSort("year")}>
+                    Year {getSortIcon("year")}
+                  </th>
+                  <th style={{ ...thStyle, minWidth: 200 }} onClick={() => handleSort("authors")}>
+                    Researchers {getSortIcon("authors")}
+                  </th>
+                  <th style={{ ...thStyle, minWidth: 180 }} onClick={() => handleSort("venue")}>
+                    Venue {getSortIcon("venue")}
+                  </th>
+                  <th style={{ ...thStyle, minWidth: 150 }} onClick={() => handleSort("project_name")}>
+                    Fabric Project {getSortIcon("project_name")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((pub) => {
+                  const authors = (pub.authors || [])
+                    .map((a) => a.author_name || a.display_name)
+                    .join(", ");
+                  return (
+                    <tr key={pub.uuid}>
+                      <td style={{ ...tdStyle, fontWeight: 500 }}>
+                        {pub.link ? (
+                          <a href={pub.link} target="_blank" rel="noopener noreferrer" style={{ color: "#1A73B5" }}>
+                            {pub.title} <ExternalLink size={12} style={{ marginLeft: 2 }} />
+                          </a>
+                        ) : (
+                          pub.title
+                        )}
+                      </td>
+                      <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{pub.year}</td>
+                      <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{authors}</td>
+                      <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{pub.venue}</td>
+                      <td style={{ ...tdStyle, fontWeight: 500 }}>
+                        {pub.project_uuid ? (
+                          <a href={`/experiments/projects/${pub.project_uuid}#info`} style={{ color: "#1A73B5" }}>
+                            {pub.project_name} <ExternalLink size={12} style={{ marginLeft: 2 }} />
+                          </a>
+                        ) : (
+                          pub.project_name || ""
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
         </div>
       )}
     </div>

@@ -1,72 +1,78 @@
 import React from "react";
 import checkGlobalRoles from "@/lib/permissions/checkGlobalRoles";
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { default as portalData } from "../../services/portalData.json";
-import _ from "lodash";
-import { HelpCircle, Check, Ban } from "lucide-react";
 
-function renderRoleTableFields(param) {
-  switch (typeof param) {
-    case "boolean":
-      return param === true ? (
-        <Check className="me-2 text-success" size={16} />
-      ) : (
-        <Ban className="text-danger" size={16} />
-      );
-    case "string":
-      return _.truncate(param, { 'length': 100, 'separator': ' ' });
-    default:
-      return param;
-  }
-}
+const roleItems = [
+  { key: "isProjectAdmin", label: "Project Administrator" },
+  { key: "isFacilityOperator", label: "Facility Operator" },
+  { key: "isActiveUser", label: "Active User" },
+  { key: "isJupterhubUser", label: "Jupyterhub" },
+];
 
 function GlobalRoles({ user }) {
   const globalRoles = checkGlobalRoles(user);
-  const renderTooltip = (id, content) => (
-    <Tooltip id={id}>{content}</Tooltip>
-  );
 
   return (
-    <div>
-      <h4 className="mt-4">Global Roles</h4>
-      <table className="table table-striped table-bordered my-4 w-50">
-        <tbody>
-          <tr>
-            <td>
-              Project Administrator
-            </td>
-            <td className="text-center">{renderRoleTableFields(globalRoles.isProjectAdmin)}</td>
-          </tr>
-          <tr>
-            <td>
-              Facility Operator
-              <OverlayTrigger placement="right" delay={{ show: 100, hide: 300 }} overlay={renderTooltip("fo-tooltip", portalData.helperText.facilityOperatorDescription)}>
-                <HelpCircle className="mx-2 text-secondary" size={16} />
-              </OverlayTrigger>
-            </td>
-            <td className="text-center">{renderRoleTableFields(globalRoles.isFacilityOperator)}</td>
-          </tr>
-          <tr>
-            <td>
-              Active User
-              <OverlayTrigger placement="right" delay={{ show: 100, hide: 300 }} overlay={renderTooltip("au-tooltip", portalData.helperText.activeUserDescription)}>
-                <HelpCircle className="mx-2 text-secondary" size={16} />
-              </OverlayTrigger>
-            </td>
-            <td className="text-center">{renderRoleTableFields(globalRoles.isActiveUser)}</td>
-          </tr>
-          <tr>
-            <td>
-              Jupyterhub
-              <OverlayTrigger placement="right" delay={{ show: 100, hide: 300 }} overlay={renderTooltip("jh-tooltip", portalData.helperText.jupyterhubDescription)}>
-                <HelpCircle className="mx-2 text-secondary" size={16} />
-              </OverlayTrigger>
-            </td>
-            <td className="text-center">{renderRoleTableFields(globalRoles.isJupterhubUser)}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+      <div style={{
+        padding: "9px 14px",
+        borderBottom: "1px solid #E2E6EA",
+        fontSize: 11.5,
+        fontWeight: 600,
+        letterSpacing: ".07em",
+        textTransform: "uppercase",
+        color: "#1B3A5C",
+      }}>
+        Global roles
+      </div>
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+        gap: "1px",
+      }}>
+        {roleItems.map((role) => {
+          const granted = globalRoles[role.key];
+          const fg = granted ? "#1E7A45" : "#A0322C";
+          const bg = granted ? "#E7F4EC" : "#FBEDEC";
+          const iconPath = granted ? "m5 13 4.5 4.5L19 7" : "M18 6 6 18M6 6l12 12";
+          return (
+            <div
+              key={role.key}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 9,
+                padding: "10px 13px",
+                boxShadow: "1px 0 0 #E2E6EA, 0 1px 0 #F0F2F5",
+              }}
+            >
+              <span style={{
+                width: 18,
+                height: 18,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: bg,
+                flex: "0 0 18px",
+              }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2.4">
+                  <path d={iconPath} />
+                </svg>
+              </span>
+              <span style={{ flex: 1, fontSize: 12, color: "#2D3540" }}>{role.label}</span>
+              <span style={{
+                fontSize: 10,
+                fontWeight: 600,
+                letterSpacing: ".06em",
+                textTransform: "uppercase",
+                color: fg,
+              }}>
+                {granted ? "GRANTED" : "NOT GRANTED"}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

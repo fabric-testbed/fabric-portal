@@ -1,5 +1,5 @@
 import React from "react";
-import Parser from 'html-react-parser';
+import safeParse from "@/utils/safeHtml";
 import { LogIn } from "lucide-react";
 
 const MeasurementMetrics = ()=> {
@@ -45,7 +45,7 @@ const MeasurementMetrics = ()=> {
               <img src={`/imgs/toolLinks/${tool.image}.png`} alt={`tool-link-${tool.title}`}/>
             </div>
             <div className="col-12 col-md-6 d-flex flex-column">
-              <p>{Parser(tool.content)}</p>
+              <p>{safeParse(tool.content)}</p>
               <a href={tool.link} target="_blank" rel="noreferrer">
                 <button
                   className="btn btn-sm btn-outline-primary mt-2"

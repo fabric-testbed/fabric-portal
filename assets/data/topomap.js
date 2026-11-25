@@ -45,7 +45,8 @@ export const topomap = {
     "CHAMELEON": [-88.3173, 41.8962],
     "COSMOS": [-75.9162, 42.2043],
     "EDC": [-89.707458, 40.3125],
-    "EDUKY": [-83.3040, 38.5307]
+    "EDUKY": [-83.3040, 38.5307],
+    "CAPE": [18.4241, -33.9249]
   },
   nodes: [
     // international nodes
@@ -87,6 +88,8 @@ export const topomap = {
     { markerOffset: -2, name: "UMass", type: "edge" },
     { markerOffset: -3, name: "EDC", type: "edge" },
     { markerOffset: -3, name: "EDUKY", type: "edge" },
+    // international edge nodes
+    { markerOffset: 12, name: "CAPE", type: "international" },
   ],
   lines: [
     // { from: "RNP&ANSP&RedCLARA", to: "FIU" },
@@ -137,6 +140,7 @@ export const topomap = {
     { from: "Washington", to: "CERN" },
     { from: "University of Amsterdam", to: "CERN" },
     // { from: "RNP&ANSP&RedCLARA", to: "FIU" },
+    { from: "FIU", to: "CAPE" },
   ],
   usa_lines_super: [
     { from: "StarLight", to:  "New York" },

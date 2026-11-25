@@ -1,6 +1,5 @@
-import Modal from 'react-bootstrap/Modal';
 import { useState, useEffect } from "react";
-import { AlertTriangle, Download } from "lucide-react";
+import { AlertTriangle, Download, Key, X } from "lucide-react";
 
 const KeyModal = ({ data, name }) => {
   const [show, setShow] = useState(false);
@@ -12,7 +11,7 @@ const KeyModal = ({ data, name }) => {
     setShow(false);
     setPrivateKey("");
     setPublicKey("");
-  }
+  };
 
   useEffect(() => {
     setShow(Object.keys(data).length !== 0);
@@ -20,36 +19,126 @@ const KeyModal = ({ data, name }) => {
     setPublicKey(data.public_openssh);
   }, [data]);
 
+  if (!show) return null;
+
   return (
-    <Modal show={show} onHide={handleClose}>
-      <Modal.Header closeButton>
-        <Modal.Title>Generated Key Pair</Modal.Title>
-      </Modal.Header>
-      <Modal.Body>
-        <li className="mb-3">
-          Private Key:
-          <a
-            className="btn btn-sm btn-outline-primary ms-3"
-            href={`data:text/json;charset=utf-8,${encodeURIComponent(private_key)}`}
-            download={`${name}`}
-          ><Download size={16} className="me-2" /> Download </a>
-        </li>
-        <li className="mb-3">
-          Public Key: 
-          <a
-            className="btn btn-sm btn-outline-primary ms-4"
-            href={`data:text/json;charset=utf-8,${encodeURIComponent(public_key)}`}
-            download={`${name}.pub`}
-          ><Download size={16} className="me-2" /> Download </a>
-        </li>
-        <div className="alert alert-warning" role="alert">
-          <AlertTriangle className="me-2" size={16} />
-          The private key will be no longer accessible through the portal once you closed this window.
-          Please download and keep your private keys safe.
-        </div>  
-      </Modal.Body>
-    </Modal>
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(0,0,0,0.45)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 1050,
+      }}
+      onClick={handleClose}
+    >
+      <div
+        style={{
+          background: "#fff",
+          border: "1px solid #E2E6EA",
+          width: "100%",
+          maxWidth: 480,
+          boxShadow: "0 4px 24px rgba(27,58,92,.14)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "12px 14px",
+          borderBottom: "1px solid #E2E6EA",
+          background: "#F7F9FB",
+        }}>
+          <Key size={14} color="#1A73B5" strokeWidth={1.6} />
+          <span style={{ fontSize: 14, fontWeight: 600, color: "#1B3A5C", flex: 1 }}>Generated Key Pair</span>
+          <button
+            type="button"
+            onClick={handleClose}
+            style={{
+              background: "transparent",
+              border: 0,
+              cursor: "pointer",
+              color: "#9BA3AE",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div style={{ padding: "14px", display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "#2D3540", width: 80 }}>Private Key</span>
+            <a
+              href={`data:text/plain;charset=utf-8,${encodeURIComponent(private_key)}`}
+              download={`${name}`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                background: "transparent",
+                border: "1px solid #9BC4E2",
+                color: "#1A73B5",
+                fontSize: 11,
+                fontWeight: 600,
+                padding: "5px 9px",
+                textDecoration: "none",
+                cursor: "pointer",
+              }}
+            >
+              <Download size={13} strokeWidth={1.5} />
+              Download
+            </a>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "#2D3540", width: 80 }}>Public Key</span>
+            <a
+              href={`data:text/plain;charset=utf-8,${encodeURIComponent(public_key)}`}
+              download={`${name}.pub`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                background: "transparent",
+                border: "1px solid #9BC4E2",
+                color: "#1A73B5",
+                fontSize: 11,
+                fontWeight: 600,
+                padding: "5px 9px",
+                textDecoration: "none",
+                cursor: "pointer",
+              }}
+            >
+              <Download size={13} strokeWidth={1.5} />
+              Download
+            </a>
+          </div>
+
+          {/* Warning */}
+          <div style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 8,
+            border: "1px solid #F0D67A",
+            background: "#FDF6DC",
+            padding: "10px 12px",
+            marginTop: 4,
+          }}>
+            <AlertTriangle size={14} color="#8A6D00" style={{ flex: "0 0 14px", marginTop: 2 }} />
+            <span style={{ fontSize: 11.5, color: "#5A4600", lineHeight: 1.5 }}>
+              The private key will be no longer accessible through the portal once you close this window. Please download and keep your private keys safe.
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
   );
-}
+};
 
 export default KeyModal;

@@ -30,8 +30,6 @@ const columns = {
       content: (slice) => (
         <CopyButton
           id={slice.slice_id}
-          text={"Slice ID"}
-          btnStyle={"btn btn-sm btn-primary"}
           showCopiedValue={true}
         />
       ),
@@ -56,8 +54,6 @@ const columns = {
       content: (slice) => (
         <CopyButton
           id={slice.slice_id}
-          text={"Slice ID"}
-          btnStyle={"btn btn-sm btn-primary"}
           showCopiedValue={true}
         />
       ),
@@ -86,8 +82,6 @@ const columns = {
       content: (slice) => (
         <CopyButton
           id={slice.slice_id}
-          text={"Slice ID"}
-          btnStyle={"btn btn-sm btn-primary"}
           showCopiedValue={true}
         />
       ),

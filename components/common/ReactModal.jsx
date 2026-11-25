@@ -4,7 +4,7 @@ import { useState } from "react";
 import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
 import Link from "next/link";
-import Parser from "html-react-parser";
+import safeParse from "@/utils/safeHtml";
 
 function ReactModal({ title, content }) {
   const [show, setShow] = useState(true);
@@ -32,7 +32,7 @@ function ReactModal({ title, content }) {
         <Modal.Title>{title}</Modal.Title>
       </Modal.Header>
 
-      <Modal.Body>{Parser(content)}</Modal.Body>
+      <Modal.Body>{safeParse(content)}</Modal.Body>
 
       <Modal.Footer>
         <Link href="/signup/1">

@@ -78,10 +78,13 @@ const CommunityTags = ({ communities, canUpdate, onCommunityUpdate }) => {
                 </Form.Select>
               </Form.Group>
             </Col>
-            <Col xs={6} md={2} className="d-flex align-items-end">
-              <Button variant="outline-success" type="button" onClick={handleCommunityAdd}>
-                Add
-              </Button>
+            <Col xs={6} md={2}>
+              <Form.Label className="invisible">Add</Form.Label>
+              <div>
+                <Button variant="outline-success" type="button" onClick={handleCommunityAdd}>
+                  Add
+                </Button>
+              </div>
             </Col>
           </Row>
       }

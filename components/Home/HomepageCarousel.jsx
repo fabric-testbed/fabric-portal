@@ -1,5 +1,5 @@
 import React from "react";
-import Parser from 'html-react-parser';
+import safeParse from "@/utils/safeHtml";
 
 const heroItem = {
   backgroundImage: "/imgs/homepage/bg1.jpeg",
@@ -24,7 +24,7 @@ function HomepageCarousel() {
       <div className="carousel-caption">
         <h3>{heroItem.title}</h3>
         <div className="homepage-carousel-content">
-          {Parser(heroItem.content)}
+          {safeParse(heroItem.content)}
         </div>
         <a
           href={heroItem.link}
@@ -40,7 +40,7 @@ function HomepageCarousel() {
       <div className="carousel-caption-mobile">
         <h3>{heroItem.title}</h3>
         <div className="homepage-carousel-content">
-          {Parser(heroItem.content)}
+          {safeParse(heroItem.content)}
         </div>
         <a
           href={heroItem.link}

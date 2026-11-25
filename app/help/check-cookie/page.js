@@ -6,9 +6,30 @@ import { getCookie } from "../../../services/cookieService";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { toast } from "react-toastify";
 import portalData from "../../../services/portalData.json";
-import Link from "next/link";
 import { getCookieConsentValue } from "react-cookie-consent";
-import { LogIn, Copy } from "lucide-react";
+import { LogIn, Copy, ExternalLink, Check } from "lucide-react";
+
+const sectionHeaderStyle = {
+  padding: "9px 14px",
+  borderBottom: "1px solid #E2E6EA",
+  fontSize: 11.5,
+  fontWeight: 600,
+  letterSpacing: ".07em",
+  textTransform: "uppercase",
+  color: "#1B3A5C",
+};
+
+const rowStyle = {
+  display: "grid",
+  gridTemplateColumns: "140px minmax(0, 1fr)",
+  gap: 10,
+  padding: "7px 14px",
+  borderBottom: "1px solid #F0F2F5",
+  alignItems: "center",
+};
+
+const labelStyle = { fontSize: 11, color: "#9BA3AE", fontWeight: 500 };
+const valueStyle = { fontSize: 12, color: "#2D3540", fontFamily: "'JetBrains Mono', monospace", wordBreak: "break-all" };
 
 function CheckCookies() {
   const { userStatus } = useAuth();
@@ -19,14 +40,12 @@ function CheckCookies() {
   useEffect(() => {
     async function fetchCookie() {
       setShowSpinner(true);
-
       try {
         const { data: res } = await getCookie();
-        const cookieData = res?.results?.[0] ?? {};
-        setCookie(cookieData);
-        setShowSpinner(false);
-      } catch (err) {
-        toast.error("Failed to get search results. Please reload this page.");
+        setCookie(res?.results?.[0] ?? {});
+      } catch {
+        toast.error("Failed to load cookie data. Please reload this page.");
+      } finally {
         setShowSpinner(false);
       }
     }
@@ -39,133 +58,156 @@ function CheckCookies() {
         window.location.replace("/login?url=" + encodeURIComponent(window.location.origin + "/"));
       }
     } else {
-      toast(
-        "Please acknowledge our cookie policy first: click OK on the bottom banner before login."
-      );
+      toast("Please acknowledge our cookie policy first: click OK on the bottom banner before login.");
     }
   }, []);
 
-  const copyCookie = useCallback(async (e) => {
-    e.preventDefault();
+  const copyCookie = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(cookie, null, 4));
       setCopySuccess(true);
+      setTimeout(() => setCopySuccess(false), 3000);
     } catch {
-      // Fallback for environments without clipboard API
       const textarea = document.getElementById("checkCookieContent");
       if (textarea) {
         textarea.select();
         document.execCommand("copy");
         setCopySuccess(true);
+        setTimeout(() => setCopySuccess(false), 3000);
       }
     }
   }, [cookie]);
 
-  const isUnauthorized =
-    !userStatus || userStatus === "unauthorized";
-
-  const isAuthorized =
-    userStatus && userStatus !== "unauthorized";
+  const isUnauthorized = !userStatus || userStatus === "unauthorized";
+  const isAuthorized = userStatus && userStatus !== "unauthorized";
+  const hasCookie = cookie && cookie.cookie_name && cookie.cookie_name !== "COOKIE_NOT_FOUND";
 
   return (
-    <div className="container">
-      <h2 className="text-center">Check Cookie</h2>
+    <div>
+      <h1 style={{ fontSize: "1.35rem", fontWeight: 700, color: "#1B3A5C", marginBottom: "1rem" }}>
+        Check Cookie
+      </h1>
 
-      {showSpinner && (
-        <SpinnerWithText text="Loading account information..." />
-      )}
+      {showSpinner && <SpinnerWithText text="Loading account information..." />}
 
-      {isUnauthorized && (
-        <div className="d-flex flex-column align-items-center">
-          <div className="alert alert-primary mt-3" role="alert">
-            Please login first to authenticate and set the cookie content.
+      {isUnauthorized && !showSpinner && (
+        <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+          <div style={sectionHeaderStyle}>Authentication required</div>
+          <div style={{ padding: 24, textAlign: "center" }}>
+            <p style={{ fontSize: 13, color: "#5A6370", marginBottom: 16 }}>
+              Please log in first to authenticate and set the cookie content.
+            </p>
+            <button
+              onClick={handleLogin}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 6,
+                background: "#1A73B5", color: "#fff", border: "none",
+                fontSize: 12, fontWeight: 600, padding: "7px 18px", cursor: "pointer",
+              }}
+            >
+              <LogIn size={14} /> Log In
+            </button>
           </div>
-          <button
-            className="btn btn-outline-primary mt-2"
-            onClick={handleLogin}
-          >
-            <LogIn className="me-2" size={16} />
-            Log In
-          </button>
-        </div>
+        </section>
       )}
 
       {isAuthorized && !showSpinner && cookie && (
-        <div className="d-flex flex-column align-items-center">
-          <div className="alert alert-primary mt-3 w-100" role="alert">
-            Please copy and paste the cookie information below into the
-            appropriate field in the FABRIC Account Help Portal. It will help
-            us debug the account issues you may be having.
+        <>
+          {/* Info banner */}
+          <div style={{
+            background: "#EAF4FB", border: "1px solid #CFE4F5",
+            padding: "10px 14px", marginBottom: 12,
+            fontSize: 12, lineHeight: 1.6, color: "#2D3540",
+          }}>
+            Please copy and paste the cookie information below into the appropriate field in the{" "}
+            <a href={portalData.jiraLinks.accountIssue} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600, color: "#1A73B5" }}>
+              FABRIC Account Help Portal
+            </a>.
+            It will help us debug the account issues you may be having.
           </div>
 
-          <table className="table table-striped table-bordered mt-2">
-            <tbody>
-              <tr>
-                <td>Cookie Name</td>
-                <td>{cookie.cookie_name}</td>
-              </tr>
-
-              {cookie.cookie_attributes &&
-                cookie.cookie_name !== "COOKIE_NOT_FOUND" && (
-                  <>
-                    <tr>
-                      <td>User Name</td>
-                      <td>{cookie.cookie_attributes.name}</td>
-                    </tr>
-                    <tr>
-                      <td>Email</td>
-                      <td>{cookie.cookie_attributes.email}</td>
-                    </tr>
-                    <tr>
-                      <td>CILogon ID</td>
-                      <td>{cookie.cookie_attributes.sub}</td>
-                    </tr>
-                  </>
-                )}
-
-              {cookie.fabric_attributes &&
-                cookie.cookie_name !== "COOKIE_NOT_FOUND" && (
-                  <tr>
-                    <td>UUID</td>
-                    <td>{cookie.fabric_attributes.uuid}</td>
-                  </tr>
-                )}
-            </tbody>
-          </table>
-
-          <textarea
-            className="form-control check-cookie-textarea"
-            id="checkCookieContent"
-            value={JSON.stringify(cookie, null, 4)}
-            rows={3}
-            readOnly
-          />
-
-          {copySuccess && (
-            <div className="alert alert-success mb-2 w-100" role="alert">
-              Cookie successfully copied! Please paste into FABRIC Account Help
-              Portal to create a ticket.
+          {/* Cookie details table */}
+          <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 12 }}>
+            <div style={sectionHeaderStyle}>Cookie details</div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>Cookie Name</span>
+              <span style={valueStyle}>{cookie.cookie_name}</span>
             </div>
-          )}
+            {hasCookie && cookie.cookie_attributes && (
+              <>
+                <div style={rowStyle}>
+                  <span style={labelStyle}>User Name</span>
+                  <span style={valueStyle}>{cookie.cookie_attributes.name}</span>
+                </div>
+                <div style={rowStyle}>
+                  <span style={labelStyle}>Email</span>
+                  <span style={valueStyle}>{cookie.cookie_attributes.email}</span>
+                </div>
+                <div style={rowStyle}>
+                  <span style={labelStyle}>CILogon ID</span>
+                  <span style={valueStyle}>{cookie.cookie_attributes.sub}</span>
+                </div>
+              </>
+            )}
+            {hasCookie && cookie.fabric_attributes && (
+              <div style={rowStyle}>
+                <span style={labelStyle}>UUID</span>
+                <span style={valueStyle}>{cookie.fabric_attributes.uuid}</span>
+              </div>
+            )}
+          </section>
 
-          <button
-            onClick={copyCookie}
-            className="btn btn-sm btn-outline-primary me-2 mt-2 mb-4"
-          >
-            <Copy className="me-2" size={16} />
-            Copy Cookie
-          </button>
+          {/* Raw JSON */}
+          <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 12 }}>
+            <div style={{ ...sectionHeaderStyle, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <span>Raw cookie data</span>
+              {copySuccess ? (
+                <span style={{ fontSize: 11, fontWeight: 500, color: "#1E7A45", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <Check size={12} /> Copied!
+                </span>
+              ) : (
+                <button
+                  onClick={copyCookie}
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 4,
+                    background: "transparent", border: "1px solid #9BC4E2", color: "#1A73B5",
+                    fontSize: 10.5, fontWeight: 500, padding: "2px 10px", cursor: "pointer",
+                  }}
+                >
+                  <Copy size={11} /> Copy
+                </button>
+              )}
+            </div>
+            <textarea
+              id="checkCookieContent"
+              value={JSON.stringify(cookie, null, 4)}
+              readOnly
+              rows={10}
+              style={{
+                width: "100%", border: "none", outline: "none", resize: "vertical",
+                fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#2D3540",
+                padding: "10px 14px", background: "#F7F9FB",
+              }}
+            />
+          </section>
 
-          <a
-            href={portalData.jiraLinks.accountIssue}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-          >
-            <LogIn className="me-2" size={16} />
-            FABRIC Account Help Portal
-          </a>
-        </div>
+          {/* Help portal link */}
+          <div style={{ display: "flex", justifyContent: "center", padding: "8px 0" }}>
+            <a
+              href={portalData.jiraLinks.accountIssue}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 6,
+                background: "#1A73B5", color: "#fff", border: "none",
+                fontSize: 12, fontWeight: 600, padding: "7px 18px",
+                textDecoration: "none",
+              }}
+            >
+              FABRIC Account Help Portal <ExternalLink size={12} />
+            </a>
+          </div>
+        </>
       )}
     </div>
   );

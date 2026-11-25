@@ -2,9 +2,16 @@ import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { getPeople } from "../../../services/peopleService";
 import Dropfile from "../../common/Dropfile";
-import Tabs from "../../common/Tabs";
 import SpinnerWithText from "../../common/SpinnerWithText";
 import { Search, AlertTriangle, Plus, Check, X } from "lucide-react";
+
+const sectionHeader = {
+  fontSize: 11.5,
+  fontWeight: 600,
+  letterSpacing: ".07em",
+  textTransform: "uppercase",
+  color: "#1B3A5C",
+};
 
 const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
   const [showSpinner, setShowSpinner] = useState(false);
@@ -14,15 +21,10 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
   const [searchCompleted, setSearchCompleted] = useState(false);
   const [usersFailedToFind, setUsersFailedToFind] = useState([]);
   const [usersToAdd, setUsersToAdd] = useState([]);
+  const [addMode, setAddMode] = useState("search");
 
   const handleDeleteUser = (userToDelete) => {
-    const newUsers = [];
-    for (const user of usersToAdd) {
-      if (user.name !== userToDelete) {
-        newUsers.push(user);
-      }
-    }
-    setUsersToAdd(newUsers);
+    setUsersToAdd(usersToAdd.filter(u => u.name !== userToDelete));
   };
 
   const handleInputChange = (input) => {
@@ -52,28 +54,20 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
   };
 
   const raiseInputKeyDown = (e) => {
-    const query = e.target.value;
-    if ((e.key === "Enter") && query) {
-     handleSearch(query);
+    if (e.key === "Enter" && e.target.value) {
+      handleSearch(e.target.value);
     }
   };
 
   const checkUserExist = (user, existingUsers) => {
-    for (const u of existingUsers) {
-      if (user.uuid === u.uuid) {
-        return true;
-      }
-    }
-    return false;
+    return existingUsers.some(u => u.uuid === user.uuid);
   };
 
   const handleAddUser = (newUser) => {
     if (checkUserExist(newUser, users)) {
       toast.warning(`${newUser.name} already exists in ${personnelType}.`);
     } else {
-      const toAdd = [...usersToAdd];
-      toAdd.push(newUser);
-      setUsersToAdd(toAdd);
+      setUsersToAdd([...usersToAdd, newUser]);
     }
     setSearchInput("");
     setSearchResults([]);
@@ -97,8 +91,7 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
         } else {
           foundUsersFailedToFind.push(memberStr);
         }
-      }
-      catch(err) {
+      } catch (err) {
         console.log(err);
       }
     }
@@ -122,191 +115,241 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
     }
   };
 
-  const getIDs = (usersList) => {
-    return usersList.map(user => user.uuid);
-  };
+  const getIDs = (usersList) => usersList.map(user => user.uuid);
+
+  const modeTabStyle = (isActive) => ({
+    background: "transparent",
+    border: "none",
+    borderBottom: isActive ? "2px solid #1A73B5" : "2px solid transparent",
+    color: isActive ? "#1B3A5C" : "#5A6370",
+    fontSize: 12,
+    fontWeight: isActive ? 600 : 400,
+    padding: "6px 12px",
+    cursor: "pointer",
+  });
 
   return (
-    <div className="card mt-3">
-      <div className="card-header" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-controls="collapseOne" id="headingOne">
-        <h6 className="mb-0">
-          Add {personnelType}
-        </h6>
+    <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+      <div style={{
+        padding: "10px 14px",
+        borderBottom: "1px solid #E2E6EA",
+        background: "#F7F9FB",
+      }}>
+        <span style={sectionHeader}>Add {personnelType}</span>
       </div>
-      <div id="collapseOne" className="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
-        <div className="card-body">
-          {
-            personnelType === "Project Owners" && <div className="d-flex flex-column my-2">
-            <div className="d-flex flex-row">
-              <input
-                className="form-control search-owner-input"
-                value={searchInput}
-                placeholder={`Search by name/email (at least 4 letters) or UUID to add ${personnelType}...`}
-                onChange={(e) => handleInputChange(e.currentTarget.value)}
-                onKeyDown={raiseInputKeyDown}
-              />
-              <button
-                className="btn btn-outline-primary"
-                onClick={() => handleSearch(searchInput)}
-              >
-                <Search size={20}/>
-              </button>
-            </div>
-            {
-              warningMessage !== "" &&
-              <div className="alert alert-warning" role="alert">
-                {warningMessage}
-              </div>
-            }
-            {
-              searchResults.length > 0 &&
-              <ul className="list-group mb-2 search-box-list-group">
-                {
-                  searchResults.map((user, index) => {
-                    return (
-                      <li
-                        key={`search-user-result-${index}`}
-                        className="list-group-item d-flex flex-row justify-content-between"
-                      >
-                        {
-                          user.email ? <div className="mt-1">{`${user.name} (${user.email})`}</div> :
-                          <div className="mt-1">{user.name}</div>
-                        }
-                        <button
-                          className="btn btn-sm btn-outline-primary ms-2"
-                          onClick={() => handleAddUser(user)}
-                        >
-                          <Plus size={16} />
-                        </button>
-                      </li>
-                    );
-                  })
-                }
-              </ul>
-            }
-          </div>
-          }
-          {
-            personnelType === "Project Members" &&
-            <Tabs activeTab={"Search"}>
-              <div label="Search">
-              <div className="d-flex flex-row mb-2">
+      <div style={{ padding: "14px" }}>
+        {/* Search input for Project Owners */}
+        {personnelType === "Project Owners" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex" }}>
+              <div style={{
+                display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
+                height: 34, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+              }}>
                 <input
-                  className="form-control search-owner-input"
+                  type="text"
                   value={searchInput}
                   placeholder={`Search by name/email (at least 4 letters) or UUID to add ${personnelType}...`}
                   onChange={(e) => handleInputChange(e.currentTarget.value)}
                   onKeyDown={raiseInputKeyDown}
+                  style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
                 />
-                <button
-                  className="btn btn-primary"
-                  onClick={() => handleSearch(searchInput)}
-                >
-                  <Search size={20} />
-                </button>
               </div>
-              {
-                  warningMessage !== "" &&
-                  <div className="alert alert-warning" role="alert">
+              <button
+                onClick={() => handleSearch(searchInput)}
+                style={{
+                  background: "#fff", border: "1px solid #1A73B5", color: "#1A73B5",
+                  fontSize: 12, fontWeight: 600, padding: "0 12px", height: 34, cursor: "pointer",
+                  display: "flex", alignItems: "center",
+                }}
+              >
+                <Search size={14} />
+              </button>
+            </div>
+            {warningMessage && (
+              <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "8px 12px", fontSize: 12, color: "#8A6D00" }}>
+                {warningMessage}
+              </div>
+            )}
+            {searchResults.length > 0 && (
+              <div style={{ border: "1px solid #E2E6EA", background: "#fff", maxHeight: 200, overflowY: "auto" }}>
+                {searchResults.map((user, index) => (
+                  <div
+                    key={`search-user-result-${index}`}
+                    style={{
+                      display: "flex", justifyContent: "space-between", alignItems: "center",
+                      padding: "8px 12px", borderBottom: "1px solid #F0F2F5", fontSize: 12, color: "#2D3540",
+                    }}
+                  >
+                    <span>{user.email ? `${user.name} (${user.email})` : user.name}</span>
+                    <button
+                      onClick={() => handleAddUser(user)}
+                      style={{
+                        border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                        fontSize: 11, padding: "2px 8px", cursor: "pointer", display: "flex", alignItems: "center",
+                      }}
+                    >
+                      <Plus size={13} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Search / Batch Upload for Project Members */}
+        {personnelType === "Project Members" && (
+          <div>
+            <div style={{ display: "flex", gap: 2, borderBottom: "1px solid #E2E6EA", marginBottom: 12 }}>
+              <button onClick={() => setAddMode("search")} style={modeTabStyle(addMode === "search")}>Search</button>
+              <button onClick={() => setAddMode("batch")} style={modeTabStyle(addMode === "batch")}>Batch Upload</button>
+            </div>
+
+            {addMode === "search" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ display: "flex" }}>
+                  <div style={{
+                    display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
+                    height: 34, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+                  }}>
+                    <input
+                      type="text"
+                      value={searchInput}
+                      placeholder={`Search by name/email (at least 4 letters) or UUID to add ${personnelType}...`}
+                      onChange={(e) => handleInputChange(e.currentTarget.value)}
+                      onKeyDown={raiseInputKeyDown}
+                      style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+                    />
+                  </div>
+                  <button
+                    onClick={() => handleSearch(searchInput)}
+                    style={{
+                      background: "#1A73B5", border: "1px solid #1A73B5", color: "#fff",
+                      fontSize: 12, fontWeight: 600, padding: "0 12px", height: 34, cursor: "pointer",
+                      display: "flex", alignItems: "center",
+                    }}
+                  >
+                    <Search size={14} />
+                  </button>
+                </div>
+                {warningMessage && (
+                  <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "8px 12px", fontSize: 12, color: "#8A6D00" }}>
                     {warningMessage}
                   </div>
-                }
-                {
-                  searchResults.length > 0 &&
-                  <ul className="list-group search-box-list-group">
-                  {
-                    searchResults.map((user, index) => {
-                      return (
-                        <li
-                          key={`search-user-result-${index}`}
-                          className="list-group-item d-flex flex-row justify-content-between"
+                )}
+                {searchResults.length > 0 && (
+                  <div style={{ border: "1px solid #E2E6EA", background: "#fff", maxHeight: 200, overflowY: "auto" }}>
+                    {searchResults.map((user, index) => (
+                      <div
+                        key={`search-user-result-${index}`}
+                        style={{
+                          display: "flex", justifyContent: "space-between", alignItems: "center",
+                          padding: "8px 12px", borderBottom: "1px solid #F0F2F5", fontSize: 12, color: "#2D3540",
+                        }}
+                      >
+                        <span>{user.email ? `${user.name} (${user.email})` : user.name}</span>
+                        <button
+                          onClick={() => handleAddUser(user)}
+                          style={{
+                            border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                            fontSize: 11, padding: "2px 8px", cursor: "pointer", display: "flex", alignItems: "center",
+                          }}
                         >
-                          {
-                            user.email ? <div className="mt-1">{`${user.name} (${user.email})`}</div> :
-                            <div className="mt-1">{user.name}</div>
-                          }
-                          <button
-                            className="btn btn-sm btn-outline-primary ms-2"
-                            onClick={() => handleAddUser(user)}
-                          >
-                            <Plus size={16} />
-                          </button>
-                        </li>
-                      );
-                    })
-                  }
-                  </ul>
-                }
+                          <Plus size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div label="Batch Upload">
-                {
-                  !searchCompleted && !showSpinner &&
-                  <div className="w-100 bg-light border pt-3 mb-2">
+            )}
+
+            {addMode === "batch" && (
+              <div>
+                {!searchCompleted && !showSpinner && (
+                  <div style={{ border: "1px solid #E2E6EA", background: "#F7F9FB", padding: 12, marginBottom: 8 }}>
                     <Dropfile
                       onFileDrop={handleFileDrop}
-                      accept={{'text/csv': [".csv"]}}
+                      accept={{ 'text/csv': [".csv"] }}
                       acceptFormat={"csv"}
                       textStr={"Click to select or drag & drop CSV file (with user email as the first column). [Max: 300 rows]"}
                     />
                   </div>
-                }
-                {
-                  showSpinner && !searchCompleted && <SpinnerWithText text={"Uploading users..."} />
-                }
-                {
-                  usersFailedToFind.length > 0 &&
-                  <div className="alert alert-warning max-height-overflow-scroll">
-                    <AlertTriangle className="me-2" size={16} />
-                    We couldn&apos;t find the users below. Please make sure:  1. email is the first column of the CSV file; 2. name and email information
-                    are correct; 3. users have sucessfully enrolled as active FABRIC users.
-                    <ul className="list-group mt-2 ms-4">
-                      {
-                        usersFailedToFind.map((memberStr, index) => {
-                          return (
-                            <li
-                              key={`failed-search-user-result-${index}`}
-                            >
-                              { memberStr }
-                            </li>
-                          );
-                        })
-                      }
+                )}
+                {showSpinner && !searchCompleted && <SpinnerWithText text={"Uploading users..."} />}
+                {usersFailedToFind.length > 0 && (
+                  <div style={{
+                    border: "1px solid #F0D67A", background: "#FDF6DC", padding: "10px 14px",
+                    fontSize: 12, color: "#8A6D00", maxHeight: 200, overflowY: "auto", marginBottom: 8,
+                  }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
+                      <AlertTriangle size={14} />
+                      <span>We couldn&apos;t find the users below. Please make sure: 1. email is the first column; 2. name and email are correct; 3. users have enrolled as active FABRIC users.</span>
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: 20 }}>
+                      {usersFailedToFind.map((memberStr, index) => (
+                        <li key={`failed-${index}`} style={{ fontSize: 11.5 }}>{memberStr}</li>
+                      ))}
                     </ul>
                   </div>
-                }
+                )}
               </div>
-            </Tabs>
-          }
-          {
-            searchCompleted && !showSpinner &&
-            <div className="alert alert-success my-2" role="alert">
-              <Check className="me-2" size={16} />
-              Users below are uploaded successfully! Please click the <b>Add</b> button to complete adding to project members.
-            </div>
-          }
-          <ul className="input-tag__tags">
-            {
-              usersToAdd.length > 0 &&
-              usersToAdd.map((user, index) =>
-              <li
+            )}
+          </div>
+        )}
+
+        {/* Success message after batch upload */}
+        {searchCompleted && !showSpinner && (
+          <div style={{
+            border: "1px solid #B8E6C8", background: "#E7F4EC", padding: "9px 12px",
+            fontSize: 12, color: "#1E7A45", display: "flex", alignItems: "center", gap: 6, marginTop: 8,
+          }}>
+            <Check size={14} />
+            Users below are uploaded successfully! Please click the <strong style={{ margin: "0 3px" }}>Add</strong> button to complete adding to project members.
+          </div>
+        )}
+
+        {/* Users to add tags */}
+        {usersToAdd.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+            {usersToAdd.map((user, index) => (
+              <span
                 key={`user-to-add-${index}`}
-                className="me-2 my-2"
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: 5,
+                  background: "#EAF4FB", border: "1px solid #CFE4F5",
+                  padding: "4px 8px", fontSize: 11.5, color: "#1B3A5C",
+                }}
               >
-                {user.email ? `${user.name}(${user.email})` : user.name}
-              <X size={14} className="ms-2 cursor-pointer" onClick={() => handleDeleteUser(user.name)} />
-            </li>)
-            }
-          </ul>
-          <button
-            className="btn btn-sm btn-outline-primary me-3 mt-1"
-            onClick={() => onUpdateUsers(personnelType, getIDs(usersToAdd), "add")}
-            disabled={ usersToAdd.length === 0}
-          >
-            Add to {personnelType}
-          </button>
-        </div>
+                {user.email ? `${user.name} (${user.email})` : user.name}
+                <X
+                  size={12}
+                  style={{ cursor: "pointer", color: "#9BA3AE" }}
+                  onClick={() => handleDeleteUser(user.name)}
+                />
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Add button */}
+        <button
+          onClick={() => onUpdateUsers(personnelType, getIDs(usersToAdd), "add")}
+          disabled={usersToAdd.length === 0}
+          style={{
+            display: "inline-flex", alignItems: "center",
+            border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+            fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+            cursor: usersToAdd.length === 0 ? "not-allowed" : "pointer",
+            opacity: usersToAdd.length === 0 ? 0.5 : 1,
+            marginTop: 12,
+          }}
+        >
+          Add to {personnelType}
+        </button>
       </div>
-    </div>
+    </section>
   );
 };
 

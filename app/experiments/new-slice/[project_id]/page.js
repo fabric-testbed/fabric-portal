@@ -9,16 +9,13 @@ import { toast } from "react-toastify";
 import { saveAs } from "file-saver";
 
 import ProjectTags from "@/components/SliceViewer/ProjectTags";
-import SideNodes from "@/components/SliceViewer/SideNodes";
-import SideLinks from "@/components/SliceViewer/SideLinks";
 import Graph from "@/components/SliceViewer/Graph";
-import NewSliceDetailForm from "@/components/SliceViewer/NewSliceDetailForm";
+import TopologyPanel from "@/components/SliceViewer/TopologyPanel";
 import SpinnerWithText from "@/components/common/SpinnerWithText";
 import CalendarDateTime from "@/components/common/CalendarDateTime.jsx";
 import SliverKeyMultiSelect from "@/components/SliceViewer/SliverKeyMultiSelect";
 
-import { OverlayTrigger, Tooltip } from "react-bootstrap";
-import { LogIn, HelpCircle, RefreshCw } from "lucide-react";
+import { LogIn, HelpCircle, RefreshCw, Shield, Network, Rocket } from "lucide-react";
 
 import sliceParser from "@/services/parser/sliceParser.js";
 import builder from "@/lib/slices/sliceBuilder.js";
@@ -38,6 +35,64 @@ import { getActiveKeys } from "@/services/sshKeyService";
 
 import portalData from "@/services/portalData.json";
 
+/* ── Design tokens ── */
+const sectionHeader = {
+  fontSize: 11,
+  fontWeight: 600,
+  letterSpacing: ".06em",
+  textTransform: "uppercase",
+  color: "#1B3A5C",
+  padding: "6px 12px",
+  borderBottom: "1px solid #E2E6EA",
+  background: "#F7F9FB",
+};
+
+const sectionBody = {
+  padding: "8px 12px",
+};
+
+const labelStyle = {
+  fontSize: 12,
+  fontWeight: 500,
+  color: "#1B3A5C",
+  marginBottom: 2,
+};
+
+const inputStyle = {
+  width: "100%",
+  height: 32,
+  border: "1px solid #E2E6EA",
+  padding: "0 8px",
+  fontSize: 12,
+  color: "#2D3540",
+  outline: "none",
+  background: "#fff",
+};
+
+const BUILDER_TABS = [
+  { key: "permissions", label: "Permissions", icon: Shield },
+  { key: "topology", label: "Topology", icon: Network },
+  { key: "launch", label: "Launch", icon: Rocket },
+];
+
+const builderTabStyle = (active) => ({
+  flex: 1,
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 5,
+  padding: "8px 12px",
+  fontSize: 11,
+  fontWeight: 600,
+  textTransform: "uppercase",
+  letterSpacing: ".04em",
+  border: "none",
+  borderBottom: active ? "2px solid #1A73B5" : "2px solid transparent",
+  background: "none",
+  color: active ? "#1A73B5" : "#9BA3AE",
+  cursor: "pointer",
+  marginBottom: -1,
+});
 
 function NewSliceForm() {
   const router = useRouter();
@@ -62,10 +117,10 @@ function NewSliceForm() {
   const [selectedCPs, setSelectedCPs] = useState([]);
   const [project, setProject] = useState({});
   const [projectTags, setProjectTags] = useState([]);
+  const [builderTab, setBuilderTab] = useState("topology");
 
   useEffect(() => {
     const fetchData = async () => {
-      // Show spinner in SideNodes when loading resources
       setShowResourceSpinner(true);
       setShowKeySpinner(true);
       setShowProjectSpinner(true);
@@ -88,7 +143,6 @@ function NewSliceForm() {
       } catch (ex) {
         toast.error("Failed to load resource/ sliver key information. Please reload this page.");
       }
-      // generate a graph uuid for the new slice
       setGraphID(uuidv4());
     };
     fetchData();
@@ -96,7 +150,6 @@ function NewSliceForm() {
 
   const refreshSSHKey = async () => {
     setShowKeySpinner(true);
-
     try {
       const { data: keys } = await getActiveKeys();
       setSliverKeys(keys.results.filter(k => k.fabric_key_type === "sliver"));
@@ -107,9 +160,7 @@ function NewSliceForm() {
     }
   };
 
-  const handleSliceNameChange = (e) => {
-    setSliceName(e.target.value);
-  };
+  const handleSliceNameChange = (e) => setSliceName(e.target.value);
 
   const handleKeyCheck = (keyID) => {
     if (selectedKeyIDs.includes(keyID)) {
@@ -121,104 +172,68 @@ function NewSliceForm() {
 
   const handleLeaseStartChange = (value) => {
     const inputTime = moment(value).format();
-    // input format e.g. 2022-05-25T10:49:03-04:00
-    // output format should be 2022-05-25 10:49:03 -0400
     const date = inputTime.substring(0, 10);
     const time = inputTime.substring(11, 19);
     const offset = inputTime.substring(19).replace(":", "");
-    const outputTime = [date, time, offset].join(" ");
-
-    setLeaseStartTime(outputTime);
+    setLeaseStartTime([date, time, offset].join(" "));
   };
 
   const handleLeaseEndChange = (value) => {
     const inputTime = moment(value).format();
-    // input format e.g. 2022-05-25T10:49:03-04:00
-    // output format should be 2022-05-25 10:49:03 -0400
     const date = inputTime.substring(0, 10);
     const time = inputTime.substring(11, 19);
     const offset = inputTime.substring(19).replace(":", "");
-    const outputTime = [date, time, offset].join(" ");
-
-    setLeaseEndTime(outputTime);
+    setLeaseEndTime([date, time, offset].join(" "));
   };
 
   const generateSliceJSON = () => {
-    const sliceJSON = {
-      "directed": false,
-      "multigraph": false,
-      "graph": {},
-      "nodes": sliceNodes,
-      "edges": sliceLinks,
-    };
-
-    const requestBody = JSON.stringify(sliceJSON);
-
-    return requestBody;
+    return JSON.stringify({
+      directed: false, multigraph: false, graph: {},
+      nodes: sliceNodes, edges: sliceLinks,
+    });
   };
 
   const generateGraphElements = () => {
-    const sliceJSON = {
-      "directed": false,
-      "multigraph": false,
-      "graph": {},
-      "nodes": sliceNodes,
-      "edges": sliceLinks,
-    };
-
-    let elements = sliceParser(sliceJSON, "new");
-
-    return elements;
+    return sliceParser({
+      directed: false, multigraph: false, graph: {},
+      nodes: sliceNodes, edges: sliceLinks,
+    }, "new");
   };
 
   const handleSaveDraft = (toastMessage) => {
     const sliceJSON = {
-      "directed": false,
-      "multigraph": false,
-      "graph": {},
-      "nodes": sliceNodes,
-      "edges": sliceLinks,
+      directed: false, multigraph: false, graph: {},
+      nodes: sliceNodes, edges: sliceLinks,
     };
-
     try { localStorage.setItem("sliceDraft", JSON.stringify(sliceJSON)); } catch { /* Safari private mode */ }
-
     if (toastMessage === "withMessage") {
-      // Toast a successly saved message
       toast.success("The slice draft is successfully saved in your browser.");
     }
   };
 
   const handleSaveJSON = () => {
     const sliceJSON = {
-      "directed": false,
-      "multigraph": false,
-      "graph": {},
-      "nodes": sliceNodes,
-      "edges": sliceLinks,
+      directed: false, multigraph: false, graph: {},
+      nodes: sliceNodes, edges: sliceLinks,
     };
-
-    var jsonBlob = new Blob([ JSON.stringify(sliceJSON) ], { type: 'application/javascript;charset=utf-8' });
-    if(sliceName !== "") {
-      saveAs(jsonBlob, `${sliceName}.json`);
-    } else {
-      saveAs(jsonBlob, `new-slice.json`);
-    }
+    var jsonBlob = new Blob([JSON.stringify(sliceJSON)], { type: 'application/javascript;charset=utf-8' });
+    saveAs(jsonBlob, sliceName !== "" ? `${sliceName}.json` : `new-slice.json`);
   };
 
   const handleUseDraft = () => {
     const sliceDraft = JSON.parse((() => { try { return localStorage.getItem("sliceDraft"); } catch { return null; } })());
-    setSliceNodes(sliceDraft.nodes);
-    setSliceLinks(sliceDraft.links);
-    setGraphID(sliceDraft.nodes.length > 0 ? sliceDraft.nodes[0].GraphID : "");
+    if (!sliceDraft) { toast.error("No draft found."); return; }
+    setSliceNodes(sliceDraft.nodes || []);
+    setSliceLinks(sliceDraft.edges || sliceDraft.links || []);
+    setGraphID(sliceDraft.nodes?.length > 0 ? sliceDraft.nodes[0].GraphID : "");
   };
 
   const handleJsonUpload = (sliceStr) => {
-    // similar to use draft
     const sliceJSON = JSON.parse(sliceStr);
     try {
-      setSliceNodes(sliceJSON.nodes);
-      setSliceLinks(sliceJSON.links);
-      setGraphID(sliceJSON.nodes.length > 0 ? sliceJSON.nodes[0].GraphID : "");
+      setSliceNodes(sliceJSON.nodes || []);
+      setSliceLinks(sliceJSON.edges || sliceJSON.links || []);
+      setGraphID(sliceJSON.nodes?.length > 0 ? sliceJSON.nodes[0].GraphID : "");
     } catch (err) {
       toast.error("Failed to render the slice topology. Please try with a different slice JSON file.")
     }
@@ -233,7 +248,9 @@ function NewSliceForm() {
 
   const handleNodeSelect = (data) => {
     setSelectedData(data);
+    setBuilderTab("topology");
   };
+  const handleClearSelection = () => setSelectedData(null);
 
   const handleCPAdd = (cp) => {
     const cloned_selectedCPs = _.clone(selectedCPs);
@@ -242,38 +259,26 @@ function NewSliceForm() {
   };
 
   const handleCPRemove = (cp_id) => {
-    const updatedSelectedCPs = [];
-    for (const cp of selectedCPs) {
-      if (cp.id !== cp_id)
-      updatedSelectedCPs.push(cp);
-    }
-    setSelectedCPs(updatedSelectedCPs);
+    setSelectedCPs(selectedCPs.filter(cp => cp.id !== cp_id));
   };
 
   const handleNodeDelete = (el) => {
     const updated_nodes = [];
     const updated_links = [];
-    const {to_remove_node_ids, to_remove_link_ids} = el.properties.type === "VM" ? editor.removeVM(el, sliceNodes, sliceLinks) :
-      editor.removeComponent(el, sliceNodes, sliceLinks);
-
+    const { to_remove_node_ids, to_remove_link_ids } = el.properties.type === "VM"
+      ? editor.removeVM(el, sliceNodes, sliceLinks)
+      : editor.removeComponent(el, sliceNodes, sliceLinks);
 
     for (const node of sliceNodes) {
-      if (!to_remove_node_ids.includes(parseInt(node.id))){
-        updated_nodes.push(node);
-      }
+      if (!to_remove_node_ids.includes(parseInt(node.id))) updated_nodes.push(node);
     }
-
     for (const link of sliceLinks) {
-      if (!to_remove_link_ids.includes(parseInt(link.id))){
-        updated_links.push(link);
-      }
+      if (!to_remove_link_ids.includes(parseInt(link.id))) updated_links.push(link);
     }
 
-    // due to Cytoscape issue, force clean and update the state.
     setSliceNodes([]);
     setSliceLinks([]);
-    setSelectedData({});
-    // Use setTimeout to ensure the clearing happens before the update
+    setSelectedData(null);
     setTimeout(() => {
       setSliceNodes(updated_nodes);
       setSliceLinks(updated_links);
@@ -282,33 +287,20 @@ function NewSliceForm() {
 
   const handleVMAdd = (site, name, core, ram, disk, image, sliceComponents, BootScript) => {
     const node = {
-      "type": "VM",
-      "site": site,
-      "name": name,
-      "capacities": {
-        "core": core,
-        "ram": ram,
-        "disk": disk,
-      },
-      "image": image,
-      "BootScript": BootScript
+      type: "VM", site, name,
+      capacities: { core, ram, disk },
+      image, BootScript,
     };
-    const { newSliceNodes, newSliceLinks} = builder.addVM(node, sliceComponents, graphID, sliceNodes, sliceLinks);
+    const { newSliceNodes, newSliceLinks } = builder.addVM(node, sliceComponents, graphID, sliceNodes, sliceLinks);
     setSliceNodes(newSliceNodes);
     setSliceLinks(newSliceLinks);
   };
 
   const handleFacilityAdd = (site, name, bandwidth, vlan) => {
     const node = {
-      "type": "Facility",
-      "site": site,
-      "name": name,
-      "capacities": {
-        "bw": bandwidth
-      },
-      "labels": {
-        "vlan": vlan
-      }
+      type: "Facility", site, name,
+      capacities: { bw: bandwidth },
+      labels: { vlan },
     };
     const { newSliceNodes, newSliceLinks } = builder.addFacility(node, graphID, sliceNodes, sliceLinks);
     setSliceNodes(newSliceNodes);
@@ -316,25 +308,20 @@ function NewSliceForm() {
   };
 
   const handleSwitchAdd = (site, name) => {
-    const node = {
-      "type": "Switch",
-      "site": site,
-      "name": name
-    };
+    const node = { type: "Switch", site, name };
     const { newSliceNodes, newSliceLinks } = builder.addSwitch(node, graphID, sliceNodes, sliceLinks);
     setSliceNodes(newSliceNodes);
     setSliceLinks(newSliceLinks);
   };
 
   const handleLinkAdd = (type, name) => {
-    const { newSliceNodes, newSliceLinks} = builder.addLink(type, name, selectedCPs, graphID, sliceNodes, sliceLinks);
+    const { newSliceNodes, newSliceLinks } = builder.addLink(type, name, selectedCPs, graphID, sliceNodes, sliceLinks);
     setSliceNodes(newSliceNodes);
     setSliceLinks(newSliceLinks);
     setSelectedCPs([]);
   };
 
   const handleVMUpdate = (data) => {
-    // data: vm_id, new_name, new_capacities and new_boot_script
     const updated_nodes = editor.updateVM(data, sliceNodes);
     setSliceNodes(updated_nodes);
     toast.success("VM updated successfully.")
@@ -349,28 +336,14 @@ function NewSliceForm() {
   const handleSingleComponentAdd = (data) => {
     const vm_id = parseInt(selectedData.id);
     const vm_node = sliceNodes.filter(node => node.id === vm_id)[0];
-
-    const node = {
-      "type": vm_node.Type,
-      "site": vm_node.Site,
-      "name": vm_node.Name,
-    };
-
-    // Add component data to the selected VM.
+    const node = { type: vm_node.Type, site: vm_node.Site, name: vm_node.Name };
     const component_node_id = builder.generateID(sliceNodes);
-    const component_link_id = builder.generateID(sliceLinks)
+    const component_link_id = builder.generateID(sliceLinks);
     const [nodes, links] = builder.addComponent(node, data, graphID, parseInt(selectedData.id), component_node_id, component_link_id);
-
     const clonedNodes = _.clone(sliceNodes);
     const clonedLinks = _.clone(sliceLinks);
-
-    for (const node of nodes) {
-      clonedNodes.push(node);
-    }
-    for (const link of links) {
-      clonedLinks.push(link);
-    }
-
+    for (const node of nodes) clonedNodes.push(node);
+    for (const link of links) clonedLinks.push(link);
     setSliceNodes(clonedNodes);
     setSliceLinks(clonedLinks);
   };
@@ -380,7 +353,7 @@ function NewSliceForm() {
     const keyNames = [];
     for (const key of sliverKeys) {
       if (selectedKeyIDs.includes(key.uuid)) {
-        keys.push(`${key.ssh_key_type} ${key.public_key} ${key.comment}`)
+        keys.push(`${key.ssh_key_type} ${key.public_key} ${key.comment}`);
         keyNames.push(key.comment);
       }
     }
@@ -395,16 +368,14 @@ function NewSliceForm() {
     const requestData = {
       name: sliceName,
       sshKeys: pubKeys.keys,
-      ...(leaseEndTime) && {leaseEndTime: leaseEndTime},
-      ...(leaseStartTime) && {leaseStartTime: leaseStartTime},
+      ...(leaseEndTime) && { leaseEndTime },
+      ...(leaseStartTime) && { leaseStartTime },
       json: generateSliceJSON(),
-      sshKeyNames: pubKeys.keyNames
+      sshKeyNames: pubKeys.keyNames,
     };
 
-    // re-create token using user's choice of project
     const tokenResult = await autoCreateTokens(params.project_id);
     if (!tokenResult) {
-      // autoCreateTokens already showed an error toast
       setShowSliceSpinner(false);
       return;
     }
@@ -412,8 +383,6 @@ function NewSliceForm() {
     try {
       const { data: res } = await createSlice(requestData, tokenResult.id_token);
       let slice_id = res?.data?.[0]?.slice_id;
-      // For Facility Port-only slices, the creates endpoint returns empty slivers.
-      // Fall back to fetching the slice list to find the new slice by name.
       if (!slice_id) {
         const { data: listRes } = await getSlices("mySlices", true);
         const match = (listRes?.data || []).find(s => s.name === sliceName);
@@ -433,275 +402,236 @@ function NewSliceForm() {
 
   const validationResult = validator.validateSlice(sliceName, selectedKeyIDs, sliceNodes);
 
-  const renderTooltip = (id, content) => (
-    <Tooltip id={id}>
-      {content}
-    </Tooltip>
-  );
-
   return (
     <div className="slice-page-container">
-      {
-        showSliceSpinner &&
-        <div className="container d-flex align-items-center justify-content-center" style={{ minHeight: "50vh" }}>
+      {showSliceSpinner && (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "50vh" }}>
           <SpinnerWithText text={"Creating Slice..."} />
         </div>
-      }
-      {
-        !showSliceSpinner &&
+      )}
+      {!showSliceSpinner && (
         <div>
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mt-2 mb-2">
-            <div className="d-flex flex-row align-items-center">
-              <h2 className="mb-0">
-                Slice Builder
-              </h2>
+          {/* Header */}
+          <div style={{
+            display: "flex", justifyContent: "space-between", alignItems: "center",
+            padding: "10px 0", marginBottom: 6,
+          }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <h1 style={{ fontSize: 20, fontWeight: 700, color: "#1B3A5C", margin: 0 }}>Slice Builder</h1>
               <a
                 href={portalData.learnArticles.guideToSliceBuilder}
                 target="_blank"
                 rel="noreferrer"
-                className="ms-2"
+                style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: "#1A73B5", textDecoration: "none" }}
               >
-                <HelpCircle size={16} className="me-1" />
-                User Guide
+                <HelpCircle size={14} /> User Guide
               </a>
             </div>
-            <Link href={`/experiments/projects/${params.project_id}`}>
-              <button
-                className="btn btn-sm btn-outline-primary"
-              >
-                <LogIn size={14} className="me-1" />
-                Back to Project
-              </button>
+            <Link
+              href={`/experiments/projects/${params.project_id}`}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 5,
+                border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
+                textDecoration: "none",
+              }}
+            >
+              <LogIn size={14} /> Back to Project
             </Link>
           </div>
-          <div>
-            <div className="d-flex flex-row justify-content-center mb-4 w-100 slice-builder-row">
-              <div className="slice-builder-left">
-              <div className="card">
-                  <div className="card-header slice-builder-card-header py-1">
+
+          {/* Main layout */}
+          <div className="slice-builder-row" style={{ display: "flex", gap: 0 }}>
+            {/* Left panel - Tabbed */}
+            <div className="slice-builder-left" style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+              {/* Tab bar */}
+              <div style={{ display: "flex", gap: 0, borderBottom: "2px solid #E2E6EA", background: "#fff", flexShrink: 0 }}>
+                {BUILDER_TABS.map(tab => (
+                  <button key={tab.key} style={builderTabStyle(builderTab === tab.key)} onClick={() => setBuilderTab(tab.key)}>
+                    <tab.icon size={13} /> {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Scrollable tab content */}
+              <div style={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
+
+              {/* Permissions tab */}
+              {builderTab === "permissions" && (
+                <section style={{ background: "#fff" }}>
                   <a
                     href={portalData.learnArticles.guideToSliceBuilderSections["step1"]}
                     target="_blank"
                     rel="noreferrer"
+                    style={{ textDecoration: "none" }}
                   >
-                    <button className="btn btn-link">
-                      Step 1: View Project Permissions
-                    </button>
+                    <div style={sectionHeader}>Project Permissions</div>
                   </a>
+                  <div style={sectionBody}>
+                    <ProjectTags project={project} tags={projectTags} showSpinner={showProjectSpinner} />
                   </div>
-                  <div>
-                    <div className="card-body slice-builder-card-body">
-                      <ProjectTags
-                        project={project}
-                        tags={projectTags}
-                        showSpinner={showProjectSpinner}
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="card">
-                  <div className="card-header slice-builder-card-header py-1">
-                    <a
-                      href={portalData.learnArticles.guideToSliceBuilderSections["step2"]}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <button className="btn btn-link">
-                        Step 2: Add Nodes
-                      </button>
-                    </a>
-                  </div>
-                  <div>
-                    <div className="card-body slice-builder-card-body">
-                      {
-                        showResourceSpinner && <SpinnerWithText text={"Loading site resources..."}/>
-                      }
-                      {
-                        !showResourceSpinner &&
-                        <SideNodes
-                          resources={parsedResources}
-                          nodes={sliceNodes}
-                          onVMAdd={handleVMAdd}
-                          onFacilityAdd={handleFacilityAdd}
-                          onSwitchAdd={handleSwitchAdd}
-                          projectTags={projectTags}
-                          facilityPorts={facilityPorts}
-                        />
-                      }
-                    </div>
-                  </div>
-                </div>
-                <div className="card">
-                  <div className="card-header slice-builder-card-header py-1">
-                    <a
-                      href={portalData.learnArticles.guideToSliceBuilderSections["step3"]}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <button className="btn btn-link">
-                        Step 3: Add Network Service
-                      </button>
-                    </a>
-                  </div>
-                  <div>
-                    <div className="card-body slice-builder-card-body">
-                    <SideLinks
-                      nodes={sliceNodes}
-                      selectedCPs={selectedCPs}
-                      onLinkAdd={handleLinkAdd}
-                      onCPRemove={handleCPRemove}
-                    />
-                    </div>
-                  </div>
-                </div>
-                <div className="card">
-                  <div className="card-header slice-builder-card-header py-1">
-                    <a
-                      href={portalData.learnArticles.guideToSliceBuilderSections["step4"]}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <button className="btn btn-link">
-                        Step 4: Create Slice
-                      </button>
-                    </a>
-                  </div>
-                  <div>
-                    <div className="card-body slice-builder-card-body">
-                      <div className="d-flex flex-column">
-                        <form>
-                          <div className="form-row">
-                            <div className="form-group col-md-12">
-                              <label htmlFor="inputSliceName" className="slice-form-label">
-                                <span>Slice Name</span>
-                              </label>
-                              <input
-                                id="inputSliceName"
-                                name="inputSliceName"
-                                className="form-control form-control-sm"
-                                onChange={handleSliceNameChange}
-                              />
-                            </div>
-                          </div>
-                          <div className="form-row">
-                            <div className="form-group col-md-6">
-                              <label htmlFor="inputLeaseStartTime" className="slice-form-label">
-                                <span>Lease Start Time</span>
-                              </label>
-                              <CalendarDateTime
-                                id="sliceBuilderCalendar1"
-                                name="sliceBuilderCalendar"
-                                offset={0}
-                                time={leaseStartTime && leaseStartTime.toString().replace(/-/g, "/")}
-                                onTimeChange={handleLeaseStartChange}
-                              />
-                            </div>
-                            <div className="form-group col-md-6">
-                              <label htmlFor="inputLeaseEndTime" className="slice-form-label">
-                                <span>Lease End Time</span>
-                              </label>
-                              <CalendarDateTime
-                                id="sliceBuilderCalendar2"
-                                name="sliceBuilderCalendar"
-                                offset={1}
-                                time={leaseEndTime.toString().replace(/-/g, "/")}
-                                onTimeChange={handleLeaseEndChange}
-                              />
-                            </div>
-                          </div>
-                          <div className="form-group">
-                            <label htmlFor="inputSSHKey" className="slice-form-label">
-                              <span>SSH Keys</span>
-                            </label>
-                            {
-                              showKeySpinner && <SpinnerWithText text={"Loading SSH Keys..."} />
-                            }
-                            {
-                              sliverKeys.length > 0 && !showKeySpinner &&
-                               <SliverKeyMultiSelect
-                                  id="selectSshKey"
-                                  name="selectSshKey"
-                                  keys={sliverKeys}
-                                  selectedKeyIDs={selectedKeyIDs}
-                                  onKeyCheck={handleKeyCheck}
-                               />
-                            }
-                            {
-                              sliverKeys.length === 0 && !showKeySpinner &&
-                              <div className="sm-alert alert-warning d-flex flex-row align-items-center" role="alert">
-                                <span>
-                                  Please generate or upload sliver key from
-                                  <Link
-                                    href="/experiments/ssh-keys"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="mx-1 fw-bold"
-                                  >
-                                    Manage SSH Keys
-                                  </Link>first. Then click the refresh button.
-                                </span>
-                                <button
-                                  className="btn btn-sm btn-outline-primary ms-auto"
-                                  type="button"
-                                  onClick={() => refreshSSHKey()}
-                                >
-                                  <RefreshCw size={14} className="me-2" />
-                                  Refresh Keys
-                                </button>
-                              </div>
-                            }
-                          </div>
-                          <div className="form-group col-md-12 d-flex flex-row">
-                            <OverlayTrigger
-                              placement="top"
-                              delay={{ show: 100, hide: 300 }}
-                              overlay={renderTooltip("slice-create-tooltip",
-                                "The slice graph will be automatically saved to Draft when creating slice.")}
-                            >
-                              <button
-                                className="btn btn-sm btn-success ms-auto"
-                                type="button"
-                                disabled={!validationResult.isValid}
-                                onClick={() => handleCreateSlice()}
-                              >
-                                Create Slice
-                              </button>
-                          </OverlayTrigger>
-                          </div>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="slice-builder-right">
-                <NewSliceDetailForm
-                  data={selectedData}
-                  selectedCPs={selectedCPs}
+                </section>
+              )}
+
+              {/* Topology tab */}
+              {builderTab === "topology" && (
+                <TopologyPanel
+                  resources={parsedResources}
                   nodes={sliceNodes}
                   links={sliceLinks}
-                  onConnectionPointSelect={handleCPAdd}
-                  onNodeDelete={handleNodeDelete}
-                  onVMUpdate={handleVMUpdate}
-                  onSingleComponentAdd={handleSingleComponentAdd}
+                  projectTags={projectTags}
+                  facilityPorts={facilityPorts}
+                  selectedCPs={selectedCPs}
+                  showResourceSpinner={showResourceSpinner}
+                  onVMAdd={handleVMAdd}
+                  onFacilityAdd={handleFacilityAdd}
+                  onSwitchAdd={handleSwitchAdd}
+                  onLinkAdd={handleLinkAdd}
+                  onCPRemove={handleCPRemove}
                   onJsonUpload={handleJsonUpload}
-                />
-                <Graph
-                  isNewSlice={true}
-                  elements={generateGraphElements()}
-                  sliceName={sliceName === "" ? "new-slice" : sliceName}
-                  defaultSize={{"width": 0.55, "height": 0.95, "zoom": 1}}
+                  selectedData={selectedData}
                   onNodeSelect={handleNodeSelect}
-                  onSaveDraft={() => handleSaveDraft("withMessage")}
-                  onUseDraft={handleUseDraft}
-                  onClearGraph={handleClearGraph}
-                  onSaveJSON={handleSaveJSON}
+                  onClearSelection={handleClearSelection}
+                  onVMUpdate={handleVMUpdate}
+                  onFPUpdate={handleFPUpdate}
+                  onNodeDelete={handleNodeDelete}
+                  onSingleComponentAdd={handleSingleComponentAdd}
+                  onConnectionPointSelect={handleCPAdd}
                 />
-              </div>
+              )}
+
+              {/* Launch tab */}
+              {builderTab === "launch" && (
+                <section style={{ background: "#fff" }}>
+                  <a
+                    href={portalData.learnArticles.guideToSliceBuilderSections["step4"]}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: "none" }}
+                  >
+                    <div style={sectionHeader}>Create Slice</div>
+                  </a>
+                  <div style={sectionBody}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                      {/* Slice Name */}
+                      <div>
+                        <label style={labelStyle}>Slice Name</label>
+                        <input
+                          style={inputStyle}
+                          onChange={handleSliceNameChange}
+                          value={sliceName}
+                        />
+                      </div>
+
+                      {/* Lease Times */}
+                      <div>
+                        <label style={labelStyle}>Lease Start Time</label>
+                        <CalendarDateTime
+                          id="sliceBuilderCalendar1"
+                          name="sliceBuilderCalendar"
+                          offset={0}
+                          time={leaseStartTime && leaseStartTime.toString().replace(/-/g, "/")}
+                          onTimeChange={handleLeaseStartChange}
+                        />
+                      </div>
+                      <div>
+                        <label style={labelStyle}>Lease End Time</label>
+                        <CalendarDateTime
+                          id="sliceBuilderCalendar2"
+                          name="sliceBuilderCalendar"
+                          offset={1}
+                          time={leaseEndTime.toString().replace(/-/g, "/")}
+                          onTimeChange={handleLeaseEndChange}
+                        />
+                      </div>
+
+                      {/* SSH Keys */}
+                      <div>
+                        <label style={{ ...labelStyle, marginBottom: 4 }}>SSH Keys</label>
+                        {showKeySpinner && <SpinnerWithText text={"Loading SSH Keys..."} />}
+                        {sliverKeys.length > 0 && !showKeySpinner && (
+                          <SliverKeyMultiSelect
+                            id="selectSshKey"
+                            name="selectSshKey"
+                            keys={sliverKeys}
+                            selectedKeyIDs={selectedKeyIDs}
+                            onKeyCheck={handleKeyCheck}
+                          />
+                        )}
+                        {sliverKeys.length === 0 && !showKeySpinner && (
+                          <div style={{
+                            border: "1px solid #F0D67A", background: "#FDF6DC",
+                            padding: "8px 12px", fontSize: 12, color: "#8A6D00",
+                          }}>
+                            <div style={{ marginBottom: 8 }}>
+                              Please generate or upload sliver key from{" "}
+                              <Link href="/experiments/ssh-keys" target="_blank" rel="noopener noreferrer"
+                                style={{ color: "#1A73B5", fontWeight: 600 }}>
+                                Manage SSH Keys
+                              </Link>
+                              {" "}first. Then click the refresh button.
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => refreshSSHKey()}
+                              style={{
+                                display: "inline-flex", alignItems: "center", gap: 5,
+                                border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                                fontSize: 12, fontWeight: 600, padding: "0 10px", height: 30,
+                                cursor: "pointer",
+                              }}
+                            >
+                              <RefreshCw size={13} /> Refresh Keys
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Create Slice Button */}
+                      <button
+                        type="button"
+                        disabled={!validationResult.isValid}
+                        onClick={() => handleCreateSlice()}
+                        title="The slice graph will be automatically saved to Draft when creating slice."
+                        style={{
+                          width: "100%",
+                          border: "1px solid #1E7A45",
+                          color: "#fff",
+                          background: "#1E7A45",
+                          fontSize: 13,
+                          fontWeight: 600,
+                          padding: "0 16px",
+                          height: 36,
+                          cursor: validationResult.isValid ? "pointer" : "not-allowed",
+                          opacity: validationResult.isValid ? 1 : 0.5,
+                        }}
+                      >
+                        Create Slice
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              )}
+              </div>{/* end scrollable tab content */}
+            </div>
+
+            {/* Right panel - Graph only */}
+            <div className="slice-builder-right">
+              <Graph
+                isNewSlice={true}
+                elements={generateGraphElements()}
+                sliceName={sliceName === "" ? "new-slice" : sliceName}
+                defaultSize={{ "width": 0.55, "height": 0.95, "zoom": 1 }}
+                onNodeSelect={handleNodeSelect}
+                onSaveDraft={() => handleSaveDraft("withMessage")}
+                onUseDraft={handleUseDraft}
+                onClearGraph={handleClearGraph}
+                onSaveJSON={handleSaveJSON}
+              />
             </div>
           </div>
         </div>
-      }
+      )}
     </div>
   )
 }

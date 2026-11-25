@@ -16,12 +16,12 @@ const Tooltip = dynamic(
 );
 
 const renderTooltip = (id, content) => (
-  <Tooltip id={id}>
+  <Tooltip id={id} style={{ maxWidth: 280, wordBreak: "break-all" }}>
     {content}
   </Tooltip>
 );
 
-export default function CopyButton({ btnStyle, showCopiedValue, id }) {
+export default function CopyButton({ showCopiedValue, id }) {
   const [, copy] = useCopyToClipboard();
   const [show, setShow] = useState(false);
 
@@ -38,7 +38,7 @@ export default function CopyButton({ btnStyle, showCopiedValue, id }) {
   return (
     <OverlayTrigger
       show={show}
-      placement="right"
+      placement="top"
       delay={{ show: 100, hide: 300 }}
       overlay={renderTooltip(`copy-success-${id}`, overlayText)}
     >
@@ -46,7 +46,12 @@ export default function CopyButton({ btnStyle, showCopiedValue, id }) {
         type="button"
         onClick={handleCopy}
         onMouseLeave={() => setShow(false)}
-        className={`btn btn-sm btn-${btnStyle}`}
+        style={{
+          display: "inline-flex", alignItems: "center",
+          border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+          fontSize: 12, fontWeight: 600, padding: "0 10px", height: 28,
+          cursor: "pointer",
+        }}
       >
         Copy
       </button>

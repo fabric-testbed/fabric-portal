@@ -1,17 +1,18 @@
 import React, { useState } from "react";
 import { Trash2 } from "lucide-react";
 
-function DeleteModal({ name, text, id, onDelete }) {
+function DeleteModal({ name, text, id, onDelete, btnStyle }) {
   const [open, setOpen] = useState(false);
 
   return (
     <div>
       <button
         type="button"
-        className="btn btn-sm btn-outline-danger"
+        className={btnStyle ? undefined : "btn btn-sm btn-outline-danger"}
+        style={btnStyle || undefined}
         onClick={() => setOpen(true)}
       >
-        <Trash2 size={16} /> {name}
+        <Trash2 size={btnStyle ? 13 : 16} /> {name}
       </button>
       {open && (
         <div

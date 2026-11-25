@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
 import { default as portalData } from "../../services/portalData.json";
-import { Link as LinkIcon, X, HelpCircle, Plus } from "lucide-react";
 
 const identityOptions = ["google_scholar", "orcid", "other"];
+
+const identityLabels = {
+  google_scholar: "Google Scholar",
+  orcid: "ORCID",
+  other: "Other",
+};
 
 function getRegexForType(type) {
   switch (type) {
@@ -13,29 +18,15 @@ function getRegexForType(type) {
   }
 }
 
-function parseIdentityStr(id) {
-  if (id.type === "google_scholar") {
-    return (
-      <a href={`https://scholar.google.com/citations?user=${id.identity}`} target="_blank" rel="noreferrer">
-        <span className="font-monospace">{`Google Scholar [ID: ${id.identity}]`}</span>
-        <LinkIcon size={16} className="ms-2"/>
-      </a>
-    );
-  } else if (id.type === "orcid") {
-    return (
-      <a href={`https://orcid.org/${id.identity}`} target="_blank" rel="noreferrer">
-        <span className="font-monospace">{`ORCID [ID: ${id.identity}]`}</span>
-        <LinkIcon size={16} className="ms-2"/>
-      </a>
-    );
-  } else {
-    return (
-      <a href={id.identity} target="_blank" rel="noreferrer">
-        <span className="font-monospace">{`Other [Link: ${id.identity}]`}</span>
-        <LinkIcon size={16} className="ms-2"/>
-      </a>
-    );
-  }
+function getIdentityUrl(id) {
+  if (id.type === "google_scholar") return `https://scholar.google.com/citations?user=${id.identity}`;
+  if (id.type === "orcid") return `https://orcid.org/${id.identity}`;
+  return id.identity;
+}
+
+function getIdentityLabel(id) {
+  const label = identityLabels[id.type] || id.type;
+  return `${label} [ID: ${id.identity}]`;
 }
 
 function getAlertMessage(type) {
@@ -48,7 +39,7 @@ function getAlertMessage(type) {
   }
 }
 
-function OtherIdentity({ other_identities, onIdentityUpdate }) {
+function OtherIdentity({ other_identities, onIdentityUpdate, editMode }) {
   const [type, setType] = useState("");
   const [identity, setIdentity] = useState("");
   const [isValid, setIsValid] = useState(true);
@@ -73,72 +64,110 @@ function OtherIdentity({ other_identities, onIdentityUpdate }) {
     setIdentity("");
   };
 
+  const inputStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 9px", outline: "none" };
+  const selectStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 7px" };
+
   return (
-    <div>
-      <h5 className="mt-2">
-        Other Identities
-        <a href={portalData.learnArticles.guideToOtherIdentities} target="_blank" rel="noreferrer">
-          <HelpCircle className="mx-2" size={16} />
-          User Guide
-        </a>
-      </h5>
-      <div className="form-row ps-1">
-        <div className="form-group slice-builder-form-group w-25 me-2">
-          <label htmlFor="inputtype" className="slice-builder-label">Type</label>
-          <select
-            className="form-control form-control-sm"
-            id="typeSelect"
-            value={type}
-            onChange={handleTypeChange}
-          >
-            <option value="">Choose...</option>
-            {identityOptions.map((t, index) => (
-              <option value={t} key={`type-${index}`}>{t}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-group slice-builder-form-group w-50 me-2">
-          <label htmlFor="inputIdentity" className="slice-builder-label">Identity</label>
-          <input
-            type="text" className="form-control form-control-sm" id="inputIdentity"
-            value={identity}
-            onChange={handleIdentityChange}
-          />
-        </div>
-        <div className="form-group slice-builder-form-group col-md-1">
-          <button
-            className="btn btn-sm btn-outline-success mt-4"
-            type="button"
-            onClick={handleIdentityAdd}
-            disabled={!isValid}
-          >
-            <Plus size={16} />
-          </button>
-        </div>
-      </div>
-      {!isValid && (
-        <div className="alert alert-danger" role="alert">
-          {getAlertMessage(type)}
-        </div>
-      )}
-      <ol className="list-group mt-2">
-        {other_identities.length > 0 &&
-          other_identities.map((id, index) => (
-            <li
-              className="list-group-item d-flex justify-content-between align-items-center"
-              key={`identity-${index}`}
-            >
-              {parseIdentityStr(id)}
+    <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+      {editMode && (
+        <>
+          <div style={{ display: "flex", gap: 7, alignItems: "flex-end" }}>
+            <label style={{ flex: "0 0 140px" }}>
+              <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5 }}>Type</span>
+              <select value={type} onChange={handleTypeChange} style={selectStyle}>
+                <option value="">Choose…</option>
+                {identityOptions.map((t) => (
+                  <option key={t} value={t}>{identityLabels[t] || t}</option>
+                ))}
+              </select>
+            </label>
+            <label style={{ flex: "1 1 0", minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5 }}>Identity</span>
+              <input
+                type="text"
+                value={identity}
+                onChange={handleIdentityChange}
+                placeholder="ID"
+                style={inputStyle}
+              />
+            </label>
+            <label style={{ flex: "0 0 auto" }}>
+              <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5, visibility: "hidden" }}>&nbsp;</span>
               <button
-                className="btn btn-sm btn-outline-success"
                 type="button"
-                onClick={() => onIdentityUpdate("remove", id)}
+                onClick={handleIdentityAdd}
+                disabled={!type || !identity || !isValid}
+                style={{
+                  height: 30, padding: "0 10px",
+                  background: "transparent",
+                  border: "1px solid #9BC4E2",
+                  color: "#1A73B5",
+                  fontSize: 12, fontWeight: 600,
+                  cursor: (!type || !identity || !isValid) ? "not-allowed" : "pointer",
+                  opacity: (!type || !identity || !isValid) ? 0.5 : 1,
+                }}
               >
-                <X size={16} />
+                Add
               </button>
-            </li>
-          ))}
-      </ol>
+            </label>
+          </div>
+          {!isValid && identity && (
+            <div style={{ fontSize: 11, color: "#D9534F" }}>{getAlertMessage(type)}</div>
+          )}
+        </>
+      )}
+      {other_identities.length === 0 && !editMode && (
+        <div style={{ fontSize: 12, color: "#9BA3AE" }}>No other identities added.</div>
+      )}
+      {other_identities.map((id, index) => (
+        <div
+          key={`identity-${index}`}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 9,
+            border: "1px solid #E2E6EA",
+            padding: "6px 9px",
+          }}
+        >
+          <a
+            href={getIdentityUrl(id)}
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              flex: 1,
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 11.5,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {getIdentityLabel(id)}
+          </a>
+          {editMode && (
+            <button
+              type="button"
+              onClick={() => onIdentityUpdate("remove", id)}
+              style={{
+                width: 22,
+                height: 22,
+                background: "transparent",
+                border: "1px solid #9BC4E2",
+                color: "#1A73B5",
+                fontSize: 12,
+                cursor: "pointer",
+                flex: "0 0 22px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,6 +1,5 @@
 import React from 'react';
 import SpinnerWithText from "../../components/common/SpinnerWithText";
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { default as portalData } from "../../services/portalData.json";
 import Link from "next/link";
 import { HelpCircle } from "lucide-react";
@@ -29,60 +28,92 @@ const tagKeyValuePairs = {
   "Net.FacilityPort.Internet2-StarLight": "Internet2-StarLight Production"
 };
 
-export default function SliceViewerProjectTags({ project, tags, showSpinner }) {
-  const renderTooltip = (id, content) => (
-    <Tooltip id={id}>{content}</Tooltip>
-  );
+const labelStyle = {
+  fontSize: 12,
+  fontWeight: 600,
+  color: "#1B3A5C",
+  padding: "8px 12px",
+  borderBottom: "1px solid #F0F2F5",
+  width: 120,
+  verticalAlign: "top",
+};
 
+const valueStyle = {
+  fontSize: 12,
+  color: "#2D3540",
+  padding: "8px 12px",
+  borderBottom: "1px solid #F0F2F5",
+};
+
+export default function SliceViewerProjectTags({ project, tags, showSpinner }) {
   return (
     <div>
       {showSpinner ? (
         <SpinnerWithText text={"Loading project permissions..."} />
       ) : (
-        <table className="table table-sm">
-          <tbody>
-            <tr>
-              <td><b>Project</b></td>
-              <td><Link href={`/projects/${project.uuid}`}>{project.name}</Link></td>
-            </tr>
-            <tr>
-              <td>
-                <a
-                  href={`${portalData.learnArticles.guideToProjectPermissions}#project-permissions`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <b>Permissions</b><HelpCircle className="ms-1" size={16} />
-                </a>
-              </td>
-              <td>
-                {tags.length === 0 ? (
-                  <span>
-                    This project has no <a
-                      href={`${portalData.learnArticles.guideToProjectPermissions}#project-permissions`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <HelpCircle className="me-2" size={16} />
-                      permission tags
-                    </a>. Please use only SharedNICs and L2Bridge for this slice.
-                  </span>
-                ) : (
-                  tags.map(tag => (
-                    <OverlayTrigger
-                      placement="right"
-                      delay={{ show: 100, hide: 300 }}
-                      overlay={renderTooltip("pl-tooltip", tagKeyValuePairs[tag])}
-                      key={`project-tag-${tag}`}
-                    >
-                      <span className="badge bg-primary me-2 project-tag">{tag}</span>
-                    </OverlayTrigger>
-                  ))
-                )}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <tbody>
+              <tr>
+                <td style={labelStyle}>Project</td>
+                <td style={valueStyle}>
+                  <Link href={`/projects/${project.uuid}`} style={{ color: "#1A73B5", textDecoration: "none" }}>
+                    {project.name}
+                  </Link>
+                </td>
+              </tr>
+              <tr>
+                <td style={labelStyle}>
+                  <a
+                    href={`${portalData.learnArticles.guideToProjectPermissions}#project-permissions`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: "#1A73B5", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+                  >
+                    Permissions
+                    <HelpCircle size={13} />
+                  </a>
+                </td>
+                <td style={valueStyle}>
+                  {tags.length === 0 ? (
+                    <span style={{ fontSize: 12, color: "#5A6370" }}>
+                      This project has no{" "}
+                      <a
+                        href={`${portalData.learnArticles.guideToProjectPermissions}#project-permissions`}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ color: "#1A73B5" }}
+                      >
+                        permission tags
+                      </a>
+                      . Please use only SharedNICs and L2Bridge for this slice.
+                    </span>
+                  ) : (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                      {tags.map(tag => (
+                        <span
+                          key={`project-tag-${tag}`}
+                          title={tagKeyValuePairs[tag]}
+                          style={{
+                            fontSize: 10.5,
+                            fontWeight: 600,
+                            color: "#fff",
+                            background: "#2196C9",
+                            padding: "2px 7px",
+                            cursor: "default",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

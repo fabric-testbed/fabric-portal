@@ -4,18 +4,44 @@ import checkPortalType from "@/lib/permissions/checkPortalType";
 import SpinnerWithText from "../common/SpinnerWithText";
 import { getSessionItem } from "@/utils/sessionCookies";
 import { default as portalData } from "../../services/portalData.json";
-import { Modal, OverlayTrigger, Tooltip } from "react-bootstrap";
+import { Modal } from "react-bootstrap";
 import { LogIn, HelpCircle, AlertTriangle } from "lucide-react";
 
-const sliverTooltip = {
-  id: "sliverKeyTooltip",
-  content: "Paste your private key value here. It will be used as authorization credential to log in to the web terminal and will be cleared from the browser storage afterwards."
+const labelStyle = {
+  fontSize: 12,
+  fontWeight: 500,
+  color: "#1B3A5C",
+  marginBottom: 2,
+  display: "flex",
+  alignItems: "center",
+  gap: 4,
 };
 
-const bastionTooltip = {
-  id: "bastionKeyTooltip",
-  content: "Paste your private key value here. It will be used as authorization credential to log in to the web terminal and will be cleared from the browser storage afterwards."
+const disabledInputStyle = {
+  width: "100%",
+  height: 32,
+  border: "1px solid #E2E6EA",
+  padding: "0 8px",
+  fontSize: 12,
+  color: "#5A6370",
+  background: "#F7F9FB",
+  outline: "none",
+  cursor: "not-allowed",
 };
+
+const inputStyle = {
+  width: "100%",
+  border: "1px solid #E2E6EA",
+  padding: "6px 8px",
+  fontSize: 12,
+  color: "#2D3540",
+  outline: "none",
+  background: "#fff",
+  resize: "vertical",
+};
+
+const sliverTooltipText = "Paste your private key value here. It will be used as authorization credential to log in to the web terminal and will be cleared from the browser storage afterwards.";
+const bastionTooltipText = "Paste your private key value here. It will be used as authorization credential to log in to the web terminal and will be cleared from the browser storage afterwards.";
 
 export default function TerminalFormModal({ data, ephemeralKey, onGenerateEphemeralKey, show, onHide }) {
   const [sliverPrivateKey, setSliverPrivateKey] = useState("");
@@ -56,136 +82,130 @@ export default function TerminalFormModal({ data, ephemeralKey, onGenerateEpheme
     onHide();
   };
 
-  const renderTooltipOverlay = (id, content) => (
-    <Tooltip id={id}>{content}</Tooltip>
-  );
+  const fieldGroup = { marginBottom: 10 };
 
   return (
     <Modal show={show} onHide={closeModal} centered>
       <Modal.Header closeButton>
-        <Modal.Title>Connect to Web SSH App</Modal.Title>
+        <Modal.Title style={{ fontSize: 15, fontWeight: 600, color: "#1B3A5C" }}>Connect to Web SSH App</Modal.Title>
       </Modal.Header>
       {showSpinner && (
-        <Modal.Body className="d-flex flex-column align-items-center justify-content-center">
-          <SpinnerWithText text={"Connecting to VM..."} />
-          <a
-            href={portalData.webSshAppLinks[checkPortalType(window.location.href)]}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <button
-              className="mt-2 btn btn-sm btn-primary"
-              onClick={closeModal}
+        <Modal.Body>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "20px 0" }}>
+            <SpinnerWithText text={"Connecting to VM..."} />
+            <a
+              href={portalData.webSshAppLinks[checkPortalType(window.location.href)]}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              <LogIn className="me-2" size={16} />
-              Open Terminal
-            </button>
-          </a>
+              <button
+                type="button"
+                onClick={closeModal}
+                style={{ border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5", fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer", marginTop: 12, display: "flex", alignItems: "center", gap: 6 }}
+              >
+                <LogIn size={14} />
+                Open Terminal
+              </button>
+            </a>
+          </div>
         </Modal.Body>
       )}
       {!showSpinner && (
         <Modal.Body>
           {data && data.properties && (
             <form onSubmit={handleSubmit}>
-              <div className="row mb-2 mx-1">
-                <label>Hostname</label>
-                <input type="text" className="form-control" defaultValue={data.properties.MgmtIp} disabled />
+              <div style={fieldGroup}>
+                <label style={labelStyle}>Hostname</label>
+                <input type="text" style={disabledInputStyle} defaultValue={data.properties.MgmtIp} disabled />
               </div>
               {data.properties.ImageRef && (
-                <div className="row mb-2 mx-1">
-                  <label>Username</label>
-                  <input type="text" className="form-control" defaultValue={portalData.usernameOnImageMapping[data.properties.ImageRef.split(",")[0]]} disabled />
+                <div style={fieldGroup}>
+                  <label style={labelStyle}>Username</label>
+                  <input type="text" style={disabledInputStyle} defaultValue={portalData.usernameOnImageMapping[data.properties.ImageRef.split(",")[0]]} disabled />
                 </div>
               )}
-              <div className="row mb-2 mx-1">
-                <label>Bastion Hostname</label>
-                <input type="text" className="form-control" defaultValue={portalData.bastionHostname} disabled />
+              <div style={fieldGroup}>
+                <label style={labelStyle}>Bastion Hostname</label>
+                <input type="text" style={disabledInputStyle} defaultValue={portalData.bastionHostname} disabled />
               </div>
-              <div className="row mb-2 mx-1">
-                <label>Bastion Username</label>
-                <input type="text" className="form-control" defaultValue={getSessionItem("bastionLogin")} disabled />
+              <div style={fieldGroup}>
+                <label style={labelStyle}>Bastion Username</label>
+                <input type="text" style={disabledInputStyle} defaultValue={getSessionItem("bastionLogin")} disabled />
               </div>
-              <div className="alert alert-primary mt-2 mb-1" role="alert">
-                <AlertTriangle className="me-1" size={16} />
+              <div style={{ fontSize: 12, color: "#1A73B5", background: "#EAF4FB", border: "1px solid #CFE4F5", padding: "8px 10px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+                <AlertTriangle size={15} />
                 Your private keys will only be used to establish connection and will not be stored.
               </div>
-              <div className="row mx-1 mt-2">
-                <label>Please choose</label>
+              <div style={{ ...fieldGroup, marginBottom: 6 }}>
+                <label style={labelStyle}>Please choose</label>
               </div>
-              <div className="form-check">
-                <input
-                  className="form-check-input"
-                  type="radio"
-                  name="keyRadios"
-                  id="keyRadios1"
-                  value="copied"
-                  checked={keySelectStatus === "copied"}
-                  onChange={(e) => setKeySelectStatus(e.target.value)}
-                />
-                <label className="form-check-label" htmlFor="keyRadios1">
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
+                <label style={{ fontSize: 12, color: "#2D3540", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
+                  <input
+                    type="radio"
+                    name="keyRadios"
+                    value="copied"
+                    checked={keySelectStatus === "copied"}
+                    onChange={(e) => setKeySelectStatus(e.target.value)}
+                    style={{ accentColor: "#1A73B5" }}
+                  />
                   Input Sliver Private Key
                 </label>
-              </div>
-              <div className="form-check">
-                <input
-                  className="form-check-input"
-                  type="radio"
-                  name="keyRadios"
-                  id="keyRadios2"
-                  value="ephemeral"
-                  checked={keySelectStatus === "ephemeral"}
-                  onChange={(e) => setKeySelectStatus(e.target.value)}
-                  onClick={() => onGenerateEphemeralKey()}
-                />
-                <label className="form-check-label" htmlFor="keyRadios2">
+                <label style={{ fontSize: 12, color: "#2D3540", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
+                  <input
+                    type="radio"
+                    name="keyRadios"
+                    value="ephemeral"
+                    checked={keySelectStatus === "ephemeral"}
+                    onChange={(e) => setKeySelectStatus(e.target.value)}
+                    onClick={() => onGenerateEphemeralKey()}
+                    style={{ accentColor: "#1A73B5" }}
+                  />
                   Generate and Install Ephemeral Key
                 </label>
               </div>
               {keySelectStatus === "copied" && (
-                <div className="row mb-2 mx-1">
-                  <label>
+                <div style={fieldGroup}>
+                  <label style={labelStyle}>
                     Sliver Private Key
-                    <OverlayTrigger
-                      placement="right"
-                      delay={{ show: 100, hide: 300 }}
-                      overlay={renderTooltipOverlay(sliverTooltip.id, sliverTooltip.content)}
-                    >
-                      <HelpCircle className="mx-2 text-secondary" size={16} />
-                    </OverlayTrigger>
+                    <span title={sliverTooltipText}>
+                      <HelpCircle size={13} color="#9BA3AE" />
+                    </span>
                   </label>
                   <textarea
-                    type="text"
-                    className="form-control"
+                    style={inputStyle}
+                    rows="3"
                     value={sliverPrivateKey}
                     onChange={(e) => setSliverPrivateKey(e.target.value)}
                   />
                 </div>
               )}
               {keySelectStatus === "ephemeral" && (
-                <div className="row mb-2 mx-1">
-                  <label>Ephemeral Sliver Private Key</label>
-                  <textarea type="text" className="form-control" defaultValue={ephemeralKey.private_openssh} disabled />
+                <div style={fieldGroup}>
+                  <label style={labelStyle}>Ephemeral Sliver Private Key</label>
+                  <textarea style={{ ...disabledInputStyle, height: "auto", padding: "6px 8px" }} rows="3" defaultValue={ephemeralKey.private_openssh} disabled />
                 </div>
               )}
-              <div className="row mb-2 mx-1">
-                <label>
+              <div style={fieldGroup}>
+                <label style={labelStyle}>
                   Bastion Private Key
-                  <OverlayTrigger
-                    placement="right"
-                    delay={{ show: 100, hide: 300 }}
-                    overlay={renderTooltipOverlay(bastionTooltip.id, bastionTooltip.content)}
-                  >
-                    <HelpCircle className="mx-2 text-secondary" size={16} />
-                  </OverlayTrigger>
+                  <span title={bastionTooltipText}>
+                    <HelpCircle size={13} color="#9BA3AE" />
+                  </span>
                 </label>
                 <textarea
-                  type="text"
-                  className="form-control"
+                  style={inputStyle}
+                  rows="3"
                   value={bastionPrivateKey}
                   onChange={(e) => setBastionPrivateKey(e.target.value)}
                 />
               </div>
-              <button className="btn btn-primary">Connect</button>
+              <button
+                type="submit"
+                style={{ border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5", fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer" }}
+              >
+                Connect
+              </button>
             </form>
           )}
         </Modal.Body>

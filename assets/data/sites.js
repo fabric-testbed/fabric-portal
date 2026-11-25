@@ -34,7 +34,8 @@ export const sitesNameMapping = {
     "University of Tokyo": "TOKY",
     "HAWI": "HAWI",
     "EDC": "EDC",
-    "EDUKY": "EDUKY"
+    "EDUKY": "EDUKY",
+    "CAPE": "CAPE"
   },
   acronymToShortName: {
     "RENC": "RENCI",
@@ -71,7 +72,8 @@ export const sitesNameMapping = {
     "TOKY": "University of Tokyo",
     "HAWI": "HAWI",
     "EDC": "EDC",
-    "EDUKY": "EDUKY"
+    "EDUKY": "EDUKY",
+    "CAPE": "CAPE"
   },
   acronymToLongName: {
     "RENC": "RENCI",
@@ -108,7 +110,8 @@ export const sitesNameMapping = {
     "TOKY": "University of Tokyo",
     "HAWI": "University of Hawai'i",
     "EDC": "EDC",
-    "EDUKY": "EDUKY"
+    "EDUKY": "EDUKY",
+    "CAPE": "CAPE"
   },
   shortToLongName: {
     "RENCI": "RENCI",
@@ -145,7 +148,8 @@ export const sitesNameMapping = {
     "University of Tokyo": "University of Tokyo",
     "HAWI": "University of Hawai'i",
     "EDC": "EDC",
-    "EDUKY": "EDUKY"
+    "EDUKY": "EDUKY",
+    "CAPE": "CAPE"
   },
   longNameToAcronym: {
     "RENCI": "RENC",
@@ -183,6 +187,7 @@ export const sitesNameMapping = {
     "University of Hawai'i": "HAWI",
     "EDC": "EDC",
     "EDUKY": "EDUKY",
-    "FIU": "FIU"
+    "FIU": "FIU",
+    "CAPE": "CAPE"
   }
 }

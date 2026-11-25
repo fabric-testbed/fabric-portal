@@ -4,7 +4,6 @@ import FCose from 'cytoscape-fcose';
 import CytoscapeComponent from 'react-cytoscapejs';
 import { saveAs } from "file-saver";
 import _ from "lodash";
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 Cytoscape.use(FCose);
 
@@ -16,48 +15,65 @@ function safeLocalStorageGet(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
 
-export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, isNewSlice, onSaveJSON, onUseDraft, onSaveDraft, onClearGraph, className }) {
+export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, isNewSlice, sliceState, onSaveJSON, onUseDraft, onSaveDraft, onClearGraph, className }) {
   const [w, setW] = useState(0);
   const [h, setH] = useState(0);
   const cyRef = useRef(null);
   const containerRef = useRef(null);
+  const onNodeSelectRef = useRef(onNodeSelect);
 
   useEffect(() => {
-    const measuredW = containerRef.current?.offsetWidth;
-    setW(measuredW > 0 ? measuredW : window.innerWidth * defaultSize.width);
-    setH(Math.max(400, window.innerHeight * defaultSize.height));
-    setUpListeners();
+    onNodeSelectRef.current = onNodeSelect;
+  }, [onNodeSelect]);
 
-    const handleResize = () => {
-      const newW = containerRef.current?.offsetWidth;
-      if (newW > 0) setW(newW);
+  useEffect(() => {
+    const measure = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const measuredW = el.offsetWidth;
+      if (measuredW > 0) setW(measuredW);
+      else setW(window.innerWidth * defaultSize.width);
+      const containerH = el.offsetHeight;
+      if (containerH > 100) {
+        // Subtract toolbar height (~44px)
+        setH(containerH - 44);
+      } else {
+        setH(Math.max(400, window.innerHeight * defaultSize.height));
+      }
     };
+    // Double rAF to let flex layout fully settle
+    requestAnimationFrame(() => requestAnimationFrame(measure));
+
+    const handleResize = () => measure();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const setUpListeners = () => {
+  const lastCyRef = useRef(null);
+
+  const setUpListeners = (cy) => {
     const SELECT_THRESHOLD = 200;
 
     const refreshLayout = _.debounce(() => {
+      if (!cy || cy.destroyed() || cy.nodes().length === 0) return;
       const layout = {name: 'fcose', infinite: false};
-      const l = cyRef.current.layout(layout);
-      l.one('layoutstop', () => { cyRef.current.fit(undefined, 40); });
+      const l = cy.layout(layout);
+      l.one('layoutstop', () => { cy.fit(undefined, 40); });
       l.run();
     }, SELECT_THRESHOLD);
 
     refreshLayout();
 
-    cyRef.current.on('add', 'node',() => {
+    cy.on('add', 'node',() => {
       refreshLayout();
     });
 
-    cyRef.current.on('remove', 'node', () => {
+    cy.on('remove', 'node', () => {
       refreshLayout();
     });
 
-    cyRef.current.on('tap', 'node', (event) => {
-      onNodeSelect(event.target["_private"].data);
+    cy.on('tap', 'node', (event) => {
+      onNodeSelectRef.current(event.target["_private"].data);
     });
   }
 
@@ -82,76 +98,60 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
     saveAs( png64, `${sliceName}.png` );
   }
 
-  const renderTooltip = (id, content) => (
-    <Tooltip id={id}>
-      {content}
-    </Tooltip>
-  );
+  const tbBtn = (color) => ({
+    border: `1px solid ${color}`,
+    color: color,
+    background: "#fff",
+    fontSize: 11,
+    fontWeight: 600,
+    padding: "0 10px",
+    height: 28,
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+  });
 
   return(
-    <div className={`border${className ? ` ${className}` : ''}`} ref={containerRef}>
-      <div className="d-flex flex-wrap gap-1 justify-content-between p-1">
-        <button onClick={resetGraph} className="btn btn-sm btn-outline-primary">
-          Reset Layout
-        </button>
-        <div className="d-flex flex-wrap gap-1">
-          {
-            isNewSlice &&
-            <OverlayTrigger
-              placement="top"
-              delay={{ show: 100, hide: 300 }}
-              overlay={renderTooltip("slice-download-tooltip", "Export the topology setup as JSON file.")}
+    <div className={`border${className ? ` ${className}` : ''}`} ref={containerRef} style={{ border: "1px solid #E2E6EA", display: "flex", flexDirection: "column", overflow: "hidden", flex: 1, minHeight: 0 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, justifyContent: "space-between", padding: 6, background: "#F7F9FB", borderBottom: "1px solid #E2E6EA", flexShrink: 0 }}>
+        <button onClick={resetGraph} style={tbBtn("#1A73B5")}>Reset Layout</button>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+          {isNewSlice && (
+            <button onClick={onSaveJSON} title="Export the topology setup as JSON file." style={tbBtn("#1A73B5")}>Download JSON</button>
+          )}
+          <button onClick={savePNG} style={tbBtn("#1A73B5")}>Download PNG</button>
+          {isNewSlice && (
+            <button
+              onClick={onUseDraft}
+              disabled={!safeLocalStorageGet("sliceDraft")}
+              title="Use the slice topology draft stored in your browser."
+              style={{ ...tbBtn("#1E7A45"), opacity: safeLocalStorageGet("sliceDraft") ? 1 : 0.4, cursor: safeLocalStorageGet("sliceDraft") ? "pointer" : "not-allowed" }}
             >
-              <button onClick={onSaveJSON} className="btn btn-sm btn-outline-primary">
-                Download JSON
-              </button>
-            </OverlayTrigger>
-          }
-          <button onClick={savePNG} className="btn btn-sm btn-outline-primary">Download PNG</button>
-          {
-            isNewSlice &&
-            <OverlayTrigger
-              placement="top"
-              delay={{ show: 100, hide: 300 }}
-              overlay={renderTooltip("slice-save-draft-tooltip", "Use the slice topology draft stored in your browser.")}
-            >
-              <button
-                onClick={onUseDraft}
-                disabled={!safeLocalStorageGet("sliceDraft")}
-                className="btn btn-sm btn-outline-success"
-              >
-                Use Draft
-              </button>
-          </OverlayTrigger>
-          }
-          {
-            isNewSlice &&
-            <OverlayTrigger
-              placement="top"
-              delay={{ show: 100, hide: 300 }}
-              overlay={renderTooltip("slice-save-draft-tooltip",
-                "Save this slice draft in your current browser. Newly saved draft will override the previous one.")}
-            >
-              <button onClick={onSaveDraft} className="btn btn-sm btn-outline-success">
-                Save Draft
-              </button>
-            </OverlayTrigger>
-          }
-          {
-            isNewSlice &&
-            <button onClick={onClearGraph} className="btn btn-sm btn-outline-danger">Clear Topology</button>
-          }
+              Use Draft
+            </button>
+          )}
+          {isNewSlice && (
+            <button onClick={onSaveDraft} title="Save this slice draft in your current browser. Newly saved draft will override the previous one." style={tbBtn("#1E7A45")}>Save Draft</button>
+          )}
+          {isNewSlice && (
+            <button onClick={onClearGraph} style={tbBtn("#D9534F")}>Clear Topology</button>
+          )}
         </div>
       </div>
-      <CytoscapeComponent
+      {w > 0 && h > 0 ? <CytoscapeComponent
         elements={elements}
         zoom={defaultSize.zoom}
         pan={ { x: 350, y: 275 } }
         minZoom={0.1}
         maxZoom={2}
         wheelSensitivity={0.1}
-        style={{ width: w, height: h }}
-        cy={(cy) => {cyRef.current = setCytoscape(cy)}}
+        style={{ width: w, height: h, flex: 1, minHeight: 0 }}
+        cy={(cy) => {
+          cyRef.current = setCytoscape(cy);
+          if (lastCyRef.current !== cy) {
+            lastCyRef.current = cy;
+            setUpListeners(cy);
+          }
+        }}
         stylesheet={[
           {
             "selector": "node",
@@ -170,7 +170,8 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
             "selector": ".graphGPU",
             "style": {
               "background-image": `/imgs/SliceComponentIcons/GPU.png`,
-              "background-fit": "contain",
+              "background-fit": "cover",
+              "background-clip": "node",
               "background-color": "#fff",
               "height": 70,
               "width": 100,
@@ -196,7 +197,8 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
             "selector": ".graphSmartNIC",
             "style": {
               "background-image": `/imgs/SliceComponentIcons/SmartNIC.png`,
-              "background-fit": "contain",
+              "background-fit": "cover",
+              "background-clip": "node",
               "background-color": "#fff",
               "height": 70,
               "width": 100,
@@ -206,7 +208,8 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
             "selector": ".graphSharedNIC",
             "style": {
               "background-image": `/imgs/SliceComponentIcons/SharedNIC.png`,
-              "background-fit": "contain",
+              "background-fit": "cover",
+              "background-clip": "node",
               "background-color": "#fff",
               "height": 70,
               "width": 100,
@@ -216,7 +219,8 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
             "selector": ".graphFPGA",
             "style": {
               "background-image": `/imgs/SliceComponentIcons/FPGA.png`,
-              "background-fit": "contain",
+              "background-fit": "cover",
+              "background-clip": "node",
               "background-color": "#fff",
               "height": 70,
               "width": 100,
@@ -226,7 +230,8 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
             "selector": ".graphNVME",
             "style": {
               "background-image": `/imgs/SliceComponentIcons/NVME.png`,
-              "background-fit": "contain",
+              "background-fit": "cover",
+              "background-clip": "node",
               "background-color": "#fff",
               "height": 70,
               "width": 100,
@@ -236,7 +241,8 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
             "selector": ".graphStorage",
             "style": {
               "background-image": `/imgs/SliceComponentIcons/RotatingStorage.png`,
-              "background-fit": "contain",
+              "background-fit": "cover",
+              "background-clip": "node",
               "background-color": "#fff",
               "height": 70,
               "width": 100,
@@ -246,7 +252,8 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
             "selector": ".graphSwitch",
             "style": {
               "background-image": `/imgs/SliceComponentIcons/Switch.png`,
-              "background-fit": "contain",
+              "background-fit": "cover",
+              "background-clip": "node",
               "background-color": "#fff",
               "height": 70,
               "width": 100,
@@ -256,7 +263,8 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
             "selector": ".graphLink",
             "style": {
               "background-image": `/imgs/SliceComponentIcons/Link.png`,
-              "background-fit": "contain",
+              "background-fit": "cover",
+              "background-clip": "node",
               "background-color": "#fff",
               "height": 20,
               "width": 40,
@@ -266,21 +274,45 @@ export default function Graph({ elements, defaultSize, onNodeSelect, sliceName, 
             "selector": ".graphNetworkService",
             "style": {
               "background-image": `/imgs/SliceComponentIcons/NetworkService.png`,
-              "background-fit": "contain",
+              "background-fit": "cover",
+              "background-clip": "node",
               "background-color": "#fff",
-              "height": 20,
-              "width": 40,
+              "height": 70,
+              "width": 100,
             }
           },
           {
             "selector": ".graphInterfaces",
             "style": {
-              "height": 15,
-              "width": 15,
+              "height": 8,
+              "width": 8,
             }
-          },]
+          },
+          // State-based VM/Switch border coloring
+          ...(!isNewSlice && sliceState ? (() => {
+            const stateStyles = {
+              "StableOK":      { "border-color": "#1E7A45", "border-width": 3, "border-style": "solid" },
+              "ModifyOK":      { "border-color": "#1E7A45", "border-width": 3, "border-style": "solid" },
+              "AllocatedOK":   { "border-color": "#1E7A45", "border-width": 3, "border-style": "solid" },
+              "Configuring":   { "border-color": "#D4A017", "border-width": 3, "border-style": "dashed" },
+              "Modifying":     { "border-color": "#D4A017", "border-width": 3, "border-style": "dashed" },
+              "Nascent":       { "border-color": "#1A73B5", "border-width": 3, "border-style": "dashed" },
+              "StableError":   { "border-color": "#D9534F", "border-width": 3, "border-style": "solid" },
+              "ModifyError":   { "border-color": "#D9534F", "border-width": 3, "border-style": "solid" },
+              "AllocatedError":{ "border-color": "#D9534F", "border-width": 3, "border-style": "solid" },
+              "Closing":       { "border-color": "#9BA3AE", "border-width": 2, "border-style": "dashed" },
+              "Dead":          { "border-color": "#9BA3AE", "border-width": 2, "border-style": "dashed" },
+            };
+            const s = stateStyles[sliceState];
+            if (!s) return [];
+            return [".graphVM", ".graphSwitch", ".graphFacility"].map(sel => ({
+              selector: sel,
+              style: s,
+            }));
+          })() : []),
+        ]
       }
-    />
+    /> : <div style={{ flex: 1 }} />}
     </div>
   )
 }

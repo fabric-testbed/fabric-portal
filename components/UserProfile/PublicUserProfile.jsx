@@ -6,6 +6,35 @@ import { toast } from "react-toastify";
 import { Link as LinkIcon, ExternalLink, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { getPublicationsByAuthor } from "@/services/publicationService";
 
+const thStyle = {
+  padding: "9px 14px",
+  background: "#F7F9FB",
+  borderBottom: "1px solid #E2E6EA",
+  fontSize: 10,
+  fontWeight: 600,
+  letterSpacing: ".08em",
+  textTransform: "uppercase",
+  color: "#9BA3AE",
+  whiteSpace: "nowrap",
+};
+
+const tdStyle = {
+  padding: "10px 14px",
+  borderBottom: "1px solid #F0F2F5",
+  fontSize: 12,
+  color: "#2D3540",
+};
+
+const sectionHeader = {
+  fontSize: 11.5,
+  fontWeight: 600,
+  letterSpacing: ".07em",
+  textTransform: "uppercase",
+  color: "#1B3A5C",
+  marginBottom: 10,
+  marginTop: 24,
+};
+
 function PublicUserProfile() {
   const params = useParams();
 
@@ -85,8 +114,8 @@ function PublicUserProfile() {
   };
 
   const getPubSortIcon = (field) => {
-    if (pubSortField !== field) return <ArrowUpDown size={14} className="ms-1 text-muted" />;
-    return pubSortDir === "asc" ? <ArrowUp size={14} className="ms-1" /> : <ArrowDown size={14} className="ms-1" />;
+    if (pubSortField !== field) return <ArrowUpDown size={12} style={{ marginLeft: 4, color: "#9BA3AE" }} />;
+    return pubSortDir === "asc" ? <ArrowUp size={12} style={{ marginLeft: 4 }} /> : <ArrowDown size={12} style={{ marginLeft: 4 }} />;
   };
 
   const getPubFieldValue = (pub, field) => {
@@ -152,211 +181,196 @@ function PublicUserProfile() {
 
   const parseIdentityStr = (id) => {
     if (id.type === "google_scholar") {
-      return (<a
-        href={`https://scholar.google.com/citations?user=${id.identity}`}
-        target="_blank"
-        rel="noreferrer"
-        className="me-2"
-      >
-        <span className="font-monospace">{`Google Scholar [ID: ${id.identity}]`} </span>
-        <LinkIcon size={16} />
-      </a>);
-    } else if (id.type === "orcid"){
-      return (<a
-        href={`https://orcid.org/${id.identity}`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        <span className="font-monospace">{`ORCID [ID: ${id.identity}]`}</span>
-        <LinkIcon size={16} />
-      </a>)
+      return (
+        <a href={`https://scholar.google.com/citations?user=${id.identity}`} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#1A73B5" }}>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{`Google Scholar [ID: ${id.identity}]`}</span>
+          <LinkIcon size={12} />
+        </a>
+      );
+    } else if (id.type === "orcid") {
+      return (
+        <a href={`https://orcid.org/${id.identity}`} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#1A73B5" }}>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{`ORCID [ID: ${id.identity}]`}</span>
+          <LinkIcon size={12} />
+        </a>
+      );
     } else {
-      return <a
-       href={id.identity}
-       target="_blank"
-       rel="noreferrer">
-        <span className="font-monospace">{`Other [Link: ${id.identity}]`}</span>
-        <LinkIcon size={16} />
-      </a>;
+      return (
+        <a href={id.identity} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#1A73B5" }}>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{`Other [Link: ${id.identity}]`}</span>
+          <LinkIcon size={12} />
+        </a>
+      );
     }
   };
 
   const roles = user.roles ? parseRoles(user.roles) : [];
 
+  // Build basic info rows
+  const allInfoRows = [];
+  basicRows.forEach(row => {
+    if (user[row.field]) allInfoRows.push({ label: row.display, value: user[row.field] });
+  });
+  if (user.profile) {
+    profileRows.forEach(row => {
+      if (user.profile[row.field]) allInfoRows.push({ label: row.display, value: user.profile[row.field] });
+    });
+  }
+
   return (
-    <div className="container">
-      <h1>Public User Profile - {user.name}</h1>
-      <div className="mt-4">
-        <h2>Basic Information</h2>
-        <table className="table table-sm table-striped table-bordered mb-4">
+    <div style={{ padding: "14px 18px 26px" }}>
+      <h1 style={{ margin: "0 0 16px", fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>
+        Public User Profile — {user.name}
+      </h1>
+
+      {/* Basic Information */}
+      <div style={sectionHeader}>Basic Information</div>
+      <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 4 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <tbody>
-            {basicRows.map((row, index) => {
-              return (
-                user[row.field] &&
-                <tr key={`account-info-${index}`}>
-                  <th scope="row">{row.display}</th>
-                  <td>{user[row.field]}</td>
-                </tr>
-              );
-            })}
-            {
-              user.profile && profileRows.map((row, index) => {
-                return (
-                    user.profile[row.field] &&
-                    <tr key={`account-info-${index}`}>
-                      <th scope="row">{row.display}</th>
-                      <td>{user.profile[row.field]}</td>
-                    </tr>
-                );
-              })
-            }
-            {
-              user.profile && user.profile["other_identities"] &&
-              <tr>
-                <th scope="row">Other Identities</th>
-                <td>
-                  {
-                    user.profile["other_identities"].length === 0 ?
-                    "" :
-                    user.profile["other_identities"].map((id, index) =>
-                    <span
-                      key={`other-identity-${index}`}
-                      className="badge rounded-pill text-bg-light me-2">
-                        {parseIdentityStr(id)}
-                    </span>)
-                  }
+            {allInfoRows.map((row, i) => (
+              <tr key={i}>
+                <td style={{ ...tdStyle, fontWeight: 600, width: 140, color: "#1B3A5C" }}>{row.label}</td>
+                <td style={{ ...tdStyle, fontFamily: row.label === "UUID" ? "'JetBrains Mono', monospace" : "inherit", fontSize: row.label === "UUID" ? 11 : 12 }}>
+                  {row.value}
                 </td>
               </tr>
-            }
+            ))}
+            {user.profile && user.profile.other_identities && user.profile.other_identities.length > 0 && (
+              <tr>
+                <td style={{ ...tdStyle, fontWeight: 600, width: 140, color: "#1B3A5C" }}>Other Identities</td>
+                <td style={tdStyle}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {user.profile.other_identities.map((id, index) => (
+                      <span key={index} style={{ background: "#F7F9FB", border: "1px solid #E2E6EA", padding: "3px 8px" }}>
+                        {parseIdentityStr(id)}
+                      </span>
+                    ))}
+                  </div>
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
-      </div>
-      <div className="mt-4">
-        <h2>Project Roles</h2>
-        {
-          roles.projectRoles && roles.projectRoles !== null &&
-           <table className="table table-sm table-striped table-bordered my-4">
-            <tbody>
+      </section>
+
+      {/* Project Roles */}
+      <div style={sectionHeader}>Project Roles</div>
+      {!user.roles && (
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+          The user sets <strong>Roles</strong> as private information.
+        </div>
+      )}
+      {user.roles && user.roles.length === 0 && (
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+          The user doesn&apos;t have any role.
+        </div>
+      )}
+      {roles.projectRoles && Object.keys(roles.projectRoles).length > 0 && (
+        <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
               <tr>
-                <th>Project</th>
-                <th>Roles</th>
+                <th style={{ ...thStyle, minWidth: 200 }}>Project</th>
+                <th style={{ ...thStyle, minWidth: 160 }}>Roles</th>
               </tr>
-              {
-                Object.keys(roles.projectRoles).map((projectID, index) => {
-                  return (
-                    <tr key={`project-role-${index}`}>
-                      <td>
-                        <Link href={`/projects/${projectID}`}>
-                          {roles.projectRoles[projectID].projectName}
-                        </Link>
-                      </td>
-                      <td>{roles.projectRoles[projectID].projectRoles}</td>
-                    </tr>
-                  );
-                })
-              }
+            </thead>
+            <tbody>
+              {Object.keys(roles.projectRoles).map((projectID, index) => (
+                <tr key={index}>
+                  <td style={{ ...tdStyle, fontWeight: 500 }}>
+                    <Link href={`/projects/${projectID}`}>{roles.projectRoles[projectID].projectName}</Link>
+                  </td>
+                  <td style={tdStyle}>{roles.projectRoles[projectID].projectRoles}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
-        }
-        {
-          !user.roles &&
-          <div className="alert alert-primary mb-2" role="alert">
-            The user sets <b>Roles</b> as private information.
+        </section>
+      )}
+
+      {/* SSH Keys */}
+      <div style={sectionHeader}>SSH Keys</div>
+      {!user.sshkeys && (
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+          The user sets <strong>SSH Keys</strong> as private information.
+        </div>
+      )}
+      {user.sshkeys && user.sshkeys.length === 0 && (
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+          The user doesn&apos;t have any sliver key.
+        </div>
+      )}
+      {user.sshkeys && user.sshkeys.length > 0 && (
+        <KeyCards keys={user.sshkeys} disableKeyDelete={true} />
+      )}
+
+      {/* Publications */}
+      <div style={sectionHeader}>Publications</div>
+      {publications.length === 0 ? (
+        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+          No publications found.
+        </div>
+      ) : (
+        <div>
+          <div style={{ textAlign: "right", fontSize: 12, color: "#5A6370", marginBottom: 8 }}>
+            Displaying <strong>{publications.length}</strong> publications
           </div>
-        }
-        {
-          user.roles && user.roles.length === 0 &&
-          <div className="alert alert-primary mb-2" role="alert">
-            The user doesn't have any role.
-          </div>
-        }
-      </div>
-      <div className="mt-4">
-        <h2>SSH Keys</h2>
-        {
-          !user.sshkeys &&
-          <div className="alert alert-primary mb-2" role="alert">
-            The user sets <b>SSH Keys</b> as private information.
-          </div>
-        }
-        {
-          user.sshkeys && user.sshkeys.length === 0 &&
-          <div className="alert alert-primary mb-2" role="alert">
-            The user doesn't have any sliver key.
-          </div>
-        }
-        {
-          user.sshkeys && user.sshkeys.length > 0 &&
-          <KeyCards keys={user.sshkeys} disableKeyDelete={true} />
-        }
-      </div>
-      <div className="mt-4">
-        <h2>Publications</h2>
-        {publications.length === 0 ? (
-          <div className="alert alert-primary mb-2" role="alert">
-            No publications found.
-          </div>
-        ) : (
-          <div>
-            <div className="text-end text-muted mb-2">
-              Displaying <strong>{publications.length}</strong> publications
-            </div>
-            <div className="table-responsive">
-              <table className="table table-hover">
-                <thead>
-                  <tr>
-                    <th role="button" onClick={() => handlePubSort("title")} style={{ cursor: "pointer", minWidth: "250px" }}>
-                      TITLE {getPubSortIcon("title")}
-                    </th>
-                    <th role="button" onClick={() => handlePubSort("year")} style={{ cursor: "pointer", width: "80px" }}>
-                      YEAR {getPubSortIcon("year")}
-                    </th>
-                    <th role="button" onClick={() => handlePubSort("authors")} style={{ cursor: "pointer", minWidth: "200px" }}>
-                      RESEARCHERS {getPubSortIcon("authors")}
-                    </th>
-                    <th role="button" onClick={() => handlePubSort("venue")} style={{ cursor: "pointer", minWidth: "180px" }}>
-                      VENUE {getPubSortIcon("venue")}
-                    </th>
-                    <th role="button" onClick={() => handlePubSort("project_name")} style={{ cursor: "pointer", minWidth: "150px" }}>
-                      FABRIC PROJECT {getPubSortIcon("project_name")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedPublications.map((pub) => {
-                    const authors = (pub.authors || []).map((a) => a.author_name || a.display_name).join(", ");
-                    return (
-                      <tr key={pub.uuid}>
-                        <td>
-                          {pub.link ? (
-                            <a href={pub.link} target="_blank" rel="noopener noreferrer">
-                              {pub.title} <ExternalLink size={14} className="ms-1" />
-                            </a>
-                          ) : (
-                            pub.title
-                          )}
-                        </td>
-                        <td>{pub.year}</td>
-                        <td>{authors}</td>
-                        <td>{pub.venue}</td>
-                        <td>
-                          {pub.project_uuid ? (
-                            <a href={`/experiments/projects/${pub.project_uuid}#info`}>
-                              {pub.project_name} <ExternalLink size={14} className="ms-1" />
-                            </a>
-                          ) : (
-                            pub.project_name || ""
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </div>
+          <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr>
+                  <th style={{ ...thStyle, minWidth: 250, cursor: "pointer" }} onClick={() => handlePubSort("title")}>
+                    Title {getPubSortIcon("title")}
+                  </th>
+                  <th style={{ ...thStyle, width: 80, cursor: "pointer" }} onClick={() => handlePubSort("year")}>
+                    Year {getPubSortIcon("year")}
+                  </th>
+                  <th style={{ ...thStyle, minWidth: 200, cursor: "pointer" }} onClick={() => handlePubSort("authors")}>
+                    Researchers {getPubSortIcon("authors")}
+                  </th>
+                  <th style={{ ...thStyle, minWidth: 180, cursor: "pointer" }} onClick={() => handlePubSort("venue")}>
+                    Venue {getPubSortIcon("venue")}
+                  </th>
+                  <th style={{ ...thStyle, minWidth: 150, cursor: "pointer" }} onClick={() => handlePubSort("project_name")}>
+                    Fabric Project {getPubSortIcon("project_name")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedPublications.map((pub) => {
+                  const authors = (pub.authors || []).map((a) => a.author_name || a.display_name).join(", ");
+                  return (
+                    <tr key={pub.uuid}>
+                      <td style={{ ...tdStyle, fontWeight: 500 }}>
+                        {pub.link ? (
+                          <a href={pub.link} target="_blank" rel="noopener noreferrer" style={{ color: "#1A73B5" }}>
+                            {pub.title} <ExternalLink size={12} style={{ marginLeft: 2 }} />
+                          </a>
+                        ) : (
+                          pub.title
+                        )}
+                      </td>
+                      <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{pub.year}</td>
+                      <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{authors}</td>
+                      <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{pub.venue}</td>
+                      <td style={{ ...tdStyle, fontWeight: 500 }}>
+                        {pub.project_uuid ? (
+                          <a href={`/experiments/projects/${pub.project_uuid}#info`} style={{ color: "#1A73B5" }}>
+                            {pub.project_name} <ExternalLink size={12} style={{ marginLeft: 2 }} />
+                          </a>
+                        ) : (
+                          pub.project_name || ""
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import Parser from 'html-react-parser';
+import safeParse from "@/utils/safeHtml";
 import SpinnerWithText from "../common/SpinnerWithText";
 
 const NewsCard = ({ showSpinner, news }) => {
@@ -22,7 +22,7 @@ const NewsCard = ({ showSpinner, news }) => {
             >
               <h6 className="card-title">{update.display_date}</h6>
               <h5 className="card-title">{update.title}</h5>
-              <div className="card-text">{Parser(update.content)}</div>
+              <div className="card-text">{safeParse(update.content)}</div>
               {
                 update.link && (
                   <a
