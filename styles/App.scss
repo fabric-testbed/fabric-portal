@@ -1705,22 +1705,37 @@ ul,
   font-size: 0.875rem;
   color: #854522;
   background-color: #ffe7d9;
-  border-color: #ffddca;
-  position: relative;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid transparent;
-  border-radius: 0.25rem;
-  margin-top: 2.5rem;
-  margin-bottom: -3rem !important;
-  border: 2px solid #f4eded;
+  border: none;
+  border-bottom: 1px solid #ffddca;
+  border-radius: 0;
+  padding: 0.5rem 1rem;
+  margin: 0;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 
-.notice-banner div {
-  width: 97%;
+.notice-banner > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.notice-banner-close {
+  background: none;
+  border: none;
+  color: #854522;
+  opacity: 0.6;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  &:hover {
+    opacity: 1;
+  }
 }
 
 .form-label-danger {

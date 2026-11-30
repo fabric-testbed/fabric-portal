@@ -1,19 +1,20 @@
 import React from "react";
+import { X } from "lucide-react";
 import safeParse from "@/utils/safeHtml";
 
-const Banner = (props) => {
+const Banner = ({ notice, onDismiss }) => {
   return (
-    <div className="alert alert-warning alert-dismissible fade show notice-banner" role="alert">
+    <div className="notice-banner" role="alert">
       <div>
-        <span className="me-2">{safeParse(props.notice.content)} </span>
-        { 
-          props.notice.link && 
-          <a href={props.notice.link} target="_blank" rel="noreferrer">
-            &gt;&gt;&gt;{props.notice.title}
+        <span className="me-2">{safeParse(notice.content)} </span>
+        {notice.link && (
+          <a href={notice.link} target="_blank" rel="noreferrer">
+            &gt;&gt;&gt;{notice.title}
           </a>
-        }
+        )}
       </div>
-      <button type="button" className="btn-close banner-close-btn" data-bs-dismiss="alert" aria-label="Close">
+      <button type="button" className="notice-banner-close" onClick={onDismiss} aria-label="Close">
+        <X size={16} />
       </button>
     </div>
   );

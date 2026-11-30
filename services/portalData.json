@@ -1,5 +1,5 @@
 {
-  "version": "2.0.2",
+  "version": "2.0.3",
   "defaultFacility": "FABRIC",
   "facilityOptions": ["FABRIC"],
   "projectTypeOptions": [
@@ -63,7 +63,7 @@
     "beta": "https://jupyter-beta.fabric-testbed.net/",
     "production": "https://jupyter.fabric-testbed.net/"
   },
-  "fabricServiceMarketplaceLink": "https://research-impact.fabric-testbed.net/",
+  "fabricServiceMarketplaceLink": "https://services.fabric-testbed.net",
   "knowledgeBaseLink": "https://learn.fabric-testbed.net/",
   "knowledgeBaseEventsLink": "https://learn.fabric-testbed.net/article-categories/events/",
   "knowledgeBaseForumLink": "https://learn.fabric-testbed.net/forums/",
