@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { clearSession } from "@/utils/sessionCookies";
 import checkPortalType from "@/lib/permissions/checkPortalType";
 import { default as portalData } from "@/services/portalData.json";
+import ThemeToggle from "./ThemeToggle";
 
 const monitoringTools = [
   { name: "Public Metrics", href: "https://public-metrics.fabric-testbed.net/", desc: "Basic metrics concerning FABRIC network, available to anyone with anonymous access." },
@@ -25,6 +26,7 @@ function getTopLinks(globalRoles) {
 
   return [
     jupyterLink,
+    { name: "Services", href: portalData.fabricServiceMarketplaceLink, external: true },
     { name: "Knowledge Base", href: portalData.knowledgeBaseLink, external: true },
     { name: "Contact Us", path: "/help" },
   ];
@@ -206,6 +208,8 @@ export default function TopBar() {
         </div>
       )}
 
+      <ThemeToggle />
+
       {/* Account */}
       {isActive ? (
         <div className="topbar-dropdown" ref={accountRef}>
@@ -326,6 +330,9 @@ export default function TopBar() {
             ))}
           </div>
         )}
+
+        <div className="topbar-mobile-divider" />
+        <ThemeToggle className="topbar-mobile-link" showLabel />
 
         {/* Account */}
         {isActive ? (

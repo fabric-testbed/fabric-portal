@@ -48,7 +48,7 @@ export default function CopyButton({ showCopiedValue, id }) {
         onMouseLeave={() => setShow(false)}
         style={{
           display: "inline-flex", alignItems: "center",
-          border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+          border: "1px solid var(--fp-blue)", color: "var(--fp-blue)", background: "var(--fp-surface)",
           fontSize: 12, fontWeight: 600, padding: "0 10px", height: 28,
           cursor: "pointer",
         }}

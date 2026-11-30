@@ -6,22 +6,22 @@ import { getPublicationsByProject } from "@/services/publicationService";
 
 const thStyle = {
   padding: "9px 14px",
-  background: "#F7F9FB",
-  borderBottom: "1px solid #E2E6EA",
+  background: "var(--fp-surface-alt)",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 10,
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
+  color: "var(--fp-faint)",
   whiteSpace: "nowrap",
   cursor: "pointer",
 };
 
 const tdStyle = {
   padding: "10px 14px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
 };
 
 function ProjectPublications({ projectId }) {
@@ -54,7 +54,7 @@ function ProjectPublications({ projectId }) {
   };
 
   const getSortIcon = (field) => {
-    if (sortField !== field) return <ArrowUpDown size={12} style={{ marginLeft: 4, color: "#9BA3AE" }} />;
+    if (sortField !== field) return <ArrowUpDown size={12} style={{ marginLeft: 4, color: "var(--fp-faint)" }} />;
     return sortDir === "asc"
       ? <ArrowUp size={12} style={{ marginLeft: 4 }} />
       : <ArrowDown size={12} style={{ marginLeft: 4 }} />;
@@ -77,9 +77,9 @@ function ProjectPublications({ projectId }) {
   }
 
   const trackerLink = (
-    <div style={{ marginBottom: 10, fontSize: 12, color: "#5A6370" }}>
+    <div style={{ marginBottom: 10, fontSize: 12, color: "var(--fp-muted)" }}>
       Used FABRIC in your research?{" "}
-      <a href="https://publications.fabric-testbed.net/" target="_blank" rel="noopener noreferrer" style={{ color: "#1A73B5", fontWeight: 500 }}>
+      <a href="https://publications.fabric-testbed.net/" target="_blank" rel="noopener noreferrer" style={{ color: "var(--fp-blue)", fontWeight: 500 }}>
         Submit your publication <ExternalLink size={11} style={{ marginLeft: 2, verticalAlign: "middle" }} />
       </a>
     </div>
@@ -89,7 +89,7 @@ function ProjectPublications({ projectId }) {
     return (
       <div>
         {trackerLink}
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
           No publications associated with this project yet.
         </div>
       </div>
@@ -100,11 +100,11 @@ function ProjectPublications({ projectId }) {
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
         {trackerLink}
-        <div style={{ fontSize: 12, color: "#5A6370" }}>
+        <div style={{ fontSize: 12, color: "var(--fp-muted)" }}>
           Displaying <strong>{publications.length}</strong> publications
         </div>
       </div>
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>
@@ -131,7 +131,7 @@ function ProjectPublications({ projectId }) {
                 <tr key={pub.uuid}>
                   <td style={{ ...tdStyle, fontWeight: 500 }}>
                     {pub.link ? (
-                      <a href={pub.link} target="_blank" rel="noopener noreferrer" style={{ color: "#1A73B5" }}>
+                      <a href={pub.link} target="_blank" rel="noopener noreferrer" style={{ color: "var(--fp-blue)" }}>
                         {pub.title} <ExternalLink size={12} style={{ marginLeft: 2 }} />
                       </a>
                     ) : (
@@ -139,8 +139,8 @@ function ProjectPublications({ projectId }) {
                     )}
                   </td>
                   <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{pub.year}</td>
-                  <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{authors}</td>
-                  <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{pub.venue}</td>
+                  <td style={{ ...tdStyle, fontSize: 11.5, color: "var(--fp-muted)" }}>{authors}</td>
+                  <td style={{ ...tdStyle, fontSize: 11.5, color: "var(--fp-muted)" }}>{pub.venue}</td>
                 </tr>
               );
             })}

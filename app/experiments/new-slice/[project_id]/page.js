@@ -41,10 +41,10 @@ const sectionHeader = {
   fontWeight: 600,
   letterSpacing: ".06em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   padding: "6px 12px",
-  borderBottom: "1px solid #E2E6EA",
-  background: "#F7F9FB",
+  borderBottom: "1px solid var(--fp-border)",
+  background: "var(--fp-surface-alt)",
 };
 
 const sectionBody = {
@@ -54,19 +54,19 @@ const sectionBody = {
 const labelStyle = {
   fontSize: 12,
   fontWeight: 500,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 2,
 };
 
 const inputStyle = {
   width: "100%",
   height: 32,
-  border: "1px solid #E2E6EA",
+  border: "1px solid var(--fp-border)",
   padding: "0 8px",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   outline: "none",
-  background: "#fff",
+  background: "var(--fp-surface)",
 };
 
 const BUILDER_TABS = [
@@ -87,9 +87,9 @@ const builderTabStyle = (active) => ({
   textTransform: "uppercase",
   letterSpacing: ".04em",
   border: "none",
-  borderBottom: active ? "2px solid #1A73B5" : "2px solid transparent",
+  borderBottom: active ? "2px solid var(--fp-blue)" : "2px solid transparent",
   background: "none",
-  color: active ? "#1A73B5" : "#9BA3AE",
+  color: active ? "var(--fp-blue)" : "var(--fp-faint)",
   cursor: "pointer",
   marginBottom: -1,
 });
@@ -417,12 +417,12 @@ function NewSliceForm() {
             padding: "10px 0", marginBottom: 6,
           }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <h1 style={{ fontSize: 20, fontWeight: 700, color: "#1B3A5C", margin: 0 }}>Slice Builder</h1>
+              <h1 style={{ fontSize: 20, fontWeight: 700, color: "var(--fp-ink)", margin: 0 }}>Slice Builder</h1>
               <a
                 href={portalData.learnArticles.guideToSliceBuilder}
                 target="_blank"
                 rel="noreferrer"
-                style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: "#1A73B5", textDecoration: "none" }}
+                style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: "var(--fp-blue)", textDecoration: "none" }}
               >
                 <HelpCircle size={14} /> User Guide
               </a>
@@ -431,7 +431,7 @@ function NewSliceForm() {
               href={`/experiments/projects/${params.project_id}`}
               style={{
                 display: "inline-flex", alignItems: "center", gap: 5,
-                border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                border: "1px solid var(--fp-blue)", color: "var(--fp-blue)", background: "var(--fp-surface)",
                 fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
                 textDecoration: "none",
               }}
@@ -443,9 +443,9 @@ function NewSliceForm() {
           {/* Main layout */}
           <div className="slice-builder-row" style={{ display: "flex", gap: 0 }}>
             {/* Left panel - Tabbed */}
-            <div className="slice-builder-left" style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+            <div className="slice-builder-left" style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)" }}>
               {/* Tab bar */}
-              <div style={{ display: "flex", gap: 0, borderBottom: "2px solid #E2E6EA", background: "#fff", flexShrink: 0 }}>
+              <div style={{ display: "flex", gap: 0, borderBottom: "2px solid var(--fp-border)", background: "var(--fp-surface)", flexShrink: 0 }}>
                 {BUILDER_TABS.map(tab => (
                   <button key={tab.key} style={builderTabStyle(builderTab === tab.key)} onClick={() => setBuilderTab(tab.key)}>
                     <tab.icon size={13} /> {tab.label}
@@ -458,7 +458,7 @@ function NewSliceForm() {
 
               {/* Permissions tab */}
               {builderTab === "permissions" && (
-                <section style={{ background: "#fff" }}>
+                <section style={{ background: "var(--fp-surface)" }}>
                   <a
                     href={portalData.learnArticles.guideToSliceBuilderSections["step1"]}
                     target="_blank"
@@ -502,7 +502,7 @@ function NewSliceForm() {
 
               {/* Launch tab */}
               {builderTab === "launch" && (
-                <section style={{ background: "#fff" }}>
+                <section style={{ background: "var(--fp-surface)" }}>
                   <a
                     href={portalData.learnArticles.guideToSliceBuilderSections["step4"]}
                     target="_blank"
@@ -560,13 +560,13 @@ function NewSliceForm() {
                         )}
                         {sliverKeys.length === 0 && !showKeySpinner && (
                           <div style={{
-                            border: "1px solid #F0D67A", background: "#FDF6DC",
-                            padding: "8px 12px", fontSize: 12, color: "#8A6D00",
+                            border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)",
+                            padding: "8px 12px", fontSize: 12, color: "var(--fp-status-warning-fg)",
                           }}>
                             <div style={{ marginBottom: 8 }}>
                               Please generate or upload sliver key from{" "}
                               <Link href="/experiments/ssh-keys" target="_blank" rel="noopener noreferrer"
-                                style={{ color: "#1A73B5", fontWeight: 600 }}>
+                                style={{ color: "var(--fp-blue)", fontWeight: 600 }}>
                                 Manage SSH Keys
                               </Link>
                               {" "}first. Then click the refresh button.
@@ -576,7 +576,7 @@ function NewSliceForm() {
                               onClick={() => refreshSSHKey()}
                               style={{
                                 display: "inline-flex", alignItems: "center", gap: 5,
-                                border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                                border: "1px solid var(--fp-blue)", color: "var(--fp-blue)", background: "var(--fp-surface)",
                                 fontSize: 12, fontWeight: 600, padding: "0 10px", height: 30,
                                 cursor: "pointer",
                               }}

@@ -11,12 +11,12 @@ import { LogIn, Copy, ExternalLink, Check } from "lucide-react";
 
 const sectionHeaderStyle = {
   padding: "9px 14px",
-  borderBottom: "1px solid #E2E6EA",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 11.5,
   fontWeight: 600,
   letterSpacing: ".07em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
 };
 
 const rowStyle = {
@@ -24,12 +24,12 @@ const rowStyle = {
   gridTemplateColumns: "140px minmax(0, 1fr)",
   gap: 10,
   padding: "7px 14px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   alignItems: "center",
 };
 
-const labelStyle = { fontSize: 11, color: "#9BA3AE", fontWeight: 500 };
-const valueStyle = { fontSize: 12, color: "#2D3540", fontFamily: "'JetBrains Mono', monospace", wordBreak: "break-all" };
+const labelStyle = { fontSize: 11, color: "var(--fp-faint)", fontWeight: 500 };
+const valueStyle = { fontSize: 12, color: "var(--fp-ink-body)", fontFamily: "'JetBrains Mono', monospace", wordBreak: "break-all" };
 
 function CheckCookies() {
   const { userStatus } = useAuth();
@@ -84,17 +84,17 @@ function CheckCookies() {
 
   return (
     <div>
-      <h1 style={{ fontSize: "1.35rem", fontWeight: 700, color: "#1B3A5C", marginBottom: "1rem" }}>
+      <h1 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--fp-ink)", marginBottom: "1rem" }}>
         Check Cookie
       </h1>
 
       {showSpinner && <SpinnerWithText text="Loading account information..." />}
 
       {isUnauthorized && !showSpinner && (
-        <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+        <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)" }}>
           <div style={sectionHeaderStyle}>Authentication required</div>
           <div style={{ padding: 24, textAlign: "center" }}>
-            <p style={{ fontSize: 13, color: "#5A6370", marginBottom: 16 }}>
+            <p style={{ fontSize: 13, color: "var(--fp-muted)", marginBottom: 16 }}>
               Please log in first to authenticate and set the cookie content.
             </p>
             <button
@@ -115,19 +115,19 @@ function CheckCookies() {
         <>
           {/* Info banner */}
           <div style={{
-            background: "#EAF4FB", border: "1px solid #CFE4F5",
+            background: "var(--fp-blue-tint-fill)", border: "1px solid var(--fp-blue-tint-border)",
             padding: "10px 14px", marginBottom: 12,
-            fontSize: 12, lineHeight: 1.6, color: "#2D3540",
+            fontSize: 12, lineHeight: 1.6, color: "var(--fp-ink-body)",
           }}>
             Please copy and paste the cookie information below into the appropriate field in the{" "}
-            <a href={portalData.jiraLinks.accountIssue} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600, color: "#1A73B5" }}>
+            <a href={portalData.jiraLinks.accountIssue} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600, color: "var(--fp-blue)" }}>
               FABRIC Account Help Portal
             </a>.
             It will help us debug the account issues you may be having.
           </div>
 
           {/* Cookie details table */}
-          <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 12 }}>
+          <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", marginBottom: 12 }}>
             <div style={sectionHeaderStyle}>Cookie details</div>
             <div style={rowStyle}>
               <span style={labelStyle}>Cookie Name</span>
@@ -158,11 +158,11 @@ function CheckCookies() {
           </section>
 
           {/* Raw JSON */}
-          <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 12 }}>
+          <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", marginBottom: 12 }}>
             <div style={{ ...sectionHeaderStyle, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <span>Raw cookie data</span>
               {copySuccess ? (
-                <span style={{ fontSize: 11, fontWeight: 500, color: "#1E7A45", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <span style={{ fontSize: 11, fontWeight: 500, color: "var(--fp-status-success-fg)", display: "inline-flex", alignItems: "center", gap: 4 }}>
                   <Check size={12} /> Copied!
                 </span>
               ) : (
@@ -170,7 +170,7 @@ function CheckCookies() {
                   onClick={copyCookie}
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 4,
-                    background: "transparent", border: "1px solid #9BC4E2", color: "#1A73B5",
+                    background: "transparent", border: "1px solid var(--fp-blue-tint-border)", color: "var(--fp-blue)",
                     fontSize: 10.5, fontWeight: 500, padding: "2px 10px", cursor: "pointer",
                   }}
                 >
@@ -185,8 +185,8 @@ function CheckCookies() {
               rows={10}
               style={{
                 width: "100%", border: "none", outline: "none", resize: "vertical",
-                fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#2D3540",
-                padding: "10px 14px", background: "#F7F9FB",
+                fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--fp-ink-body)",
+                padding: "10px 14px", background: "var(--fp-surface-alt)",
               }}
             />
           </section>

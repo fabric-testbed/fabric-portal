@@ -17,7 +17,7 @@ const CountdownTimer = (props) => {
   }, [timeLeft]);
 
   return (
-    <div style={{ fontSize: 12, color: "#1A73B5", background: "#EAF4FB", border: "1px solid #CFE4F5", padding: "8px 12px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+    <div style={{ fontSize: 12, color: "var(--fp-blue)", background: "var(--fp-blue-tint-fill)", border: "1px solid var(--fp-blue-tint-border)", padding: "8px 12px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
       <AlertTriangle size={15} />
       <span>
         {props.text} The page will automatically refresh in{" "}

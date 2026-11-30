@@ -35,23 +35,23 @@ export default function UploadKey({ type }) {
     doSubmit
   );
 
-  const labelStyle = { display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5 };
-  const textareaStyle = { width: "100%", border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "7px 9px", outline: "none", resize: "vertical" };
+  const labelStyle = { display: "block", fontSize: 11, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 5 };
+  const textareaStyle = { width: "100%", border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "7px 9px", outline: "none", resize: "vertical" };
 
   return (
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 10 }}>
         <Upload size={14} color="#1A73B5" strokeWidth={1.6} />
-        <span style={{ fontSize: 12, fontWeight: 600, color: "#1B3A5C" }}>Upload public key</span>
+        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--fp-ink)" }}>Upload public key</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {/* Info banner */}
         <div style={{
-          border: "1px solid #CFE4F5",
-          background: "#EAF4FB",
+          border: "1px solid var(--fp-blue-tint-border)",
+          background: "var(--fp-blue-tint-fill)",
           padding: "8px 11px",
           fontSize: 11.5,
-          color: "#1B3A5C",
+          color: "var(--fp-ink)",
           lineHeight: 1.5,
         }}>
           Please follow{" "}
@@ -90,8 +90,8 @@ export default function UploadKey({ type }) {
               disabled={validate() || isLoading}
               type="submit"
               style={{
-                background: (validate() || isLoading) ? "#E2E6EA" : "#1A73B5",
-                color: (validate() || isLoading) ? "#9BA3AE" : "#fff",
+                background: (validate() || isLoading) ? "var(--fp-border)" : "#1A73B5",
+                color: (validate() || isLoading) ? "var(--fp-faint)" : "#fff",
                 border: 0,
                 fontSize: 12,
                 fontWeight: 600,

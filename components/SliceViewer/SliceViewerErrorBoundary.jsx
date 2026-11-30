@@ -59,7 +59,7 @@ export default class SliceViewerErrorBoundary extends Component {
 
     const btnOutline = {
       display: "inline-flex", alignItems: "center", gap: 5,
-      border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+      border: "1px solid var(--fp-blue)", color: "var(--fp-blue)", background: "var(--fp-surface)",
       fontSize: 12, fontWeight: 600, padding: "0 12px", height: 32,
       cursor: "pointer", textDecoration: "none", whiteSpace: "nowrap",
     };
@@ -70,27 +70,27 @@ export default class SliceViewerErrorBoundary extends Component {
     };
 
     const fieldLabel = {
-      fontSize: 12, fontWeight: 500, color: "#5A6370", marginBottom: 2,
+      fontSize: 12, fontWeight: 500, color: "var(--fp-muted)", marginBottom: 2,
     };
 
     const fieldValue = {
-      fontSize: 13, color: "#2D3540", marginBottom: 10,
+      fontSize: 13, color: "var(--fp-ink-body)", marginBottom: 10,
     };
 
     const scMap = {
-      "Nascent":        { bg: "rgba(27,58,92,0.12)",   color: "#1B3A5C" },
-      "StableOK":       { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+      "Nascent":        { bg: "rgba(27,58,92,0.12)",   color: "var(--fp-ink)" },
+      "StableOK":       { bg: "rgba(30,122,69,0.12)",  color: "var(--fp-status-success-fg)" },
       "StableError":    { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
-      "AllocatedOK":    { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+      "AllocatedOK":    { bg: "rgba(30,122,69,0.12)",  color: "var(--fp-status-success-fg)" },
       "AllocatedError": { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
-      "Closing":        { bg: "rgba(155,163,174,0.12)", color: "#5A6370" },
-      "Dead":           { bg: "rgba(155,163,174,0.12)", color: "#5A6370" },
-      "Configuring":    { bg: "rgba(26,115,181,0.12)",  color: "#1A73B5" },
-      "Modifying":      { bg: "rgba(26,115,181,0.12)",  color: "#1A73B5" },
+      "Closing":        { bg: "rgba(155,163,174,0.12)", color: "var(--fp-muted)" },
+      "Dead":           { bg: "rgba(155,163,174,0.12)", color: "var(--fp-muted)" },
+      "Configuring":    { bg: "rgba(26,115,181,0.12)",  color: "var(--fp-blue)" },
+      "Modifying":      { bg: "rgba(26,115,181,0.12)",  color: "var(--fp-blue)" },
       "ModifyError":    { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
-      "ModifyOK":       { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+      "ModifyOK":       { bg: "rgba(30,122,69,0.12)",  color: "var(--fp-status-success-fg)" },
     };
-    const sc = scMap[slice.state] || { bg: "rgba(155,163,174,0.12)", color: "#5A6370" };
+    const sc = scMap[slice.state] || { bg: "rgba(155,163,174,0.12)", color: "var(--fp-muted)" };
 
     if (hasError) {
       return (
@@ -99,7 +99,7 @@ export default class SliceViewerErrorBoundary extends Component {
             {/* Header */}
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, margin: "8px 0 12px" }}>
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                <h1 style={{ fontSize: 22, fontWeight: 700, color: "#1B3A5C", margin: 0 }}>
+                <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--fp-ink)", margin: 0 }}>
                   {slice.name}
                 </h1>
                 <span style={{
@@ -137,7 +137,7 @@ export default class SliceViewerErrorBoundary extends Component {
             {/* Content */}
             <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
               {/* Error message */}
-              <div style={{ flex: 1, border: "1px solid #F5C5C1", background: "#FDF0EF", padding: "18px 22px", fontSize: 13, color: "#5A2D2D", lineHeight: 1.7 }}>
+              <div style={{ flex: 1, border: "1px solid var(--fp-danger-tint-border)", background: "var(--fp-danger-tint-fill)", padding: "18px 22px", fontSize: 13, color: "var(--fp-status-error-fg)", lineHeight: 1.7 }}>
                 <p style={{ margin: "0 0 10px", fontWeight: 600, fontSize: 15 }}>
                   Ooops, something went wrong in displaying this slice topology :(
                 </p>
@@ -148,14 +148,14 @@ export default class SliceViewerErrorBoundary extends Component {
                   </li>
                   <li style={{ marginBottom: 8 }}>
                     To learn more about which slice and experiment management features the Portal supports in the current version, please visit{" "}
-                    <a href="https://learn.fabric-testbed.net/knowledge-base/fabric-portal-release-notes/" target="_blank" rel="noreferrer" style={{ color: "#1A73B5", fontWeight: 600 }}>
+                    <a href="https://learn.fabric-testbed.net/knowledge-base/fabric-portal-release-notes/" target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)", fontWeight: 600 }}>
                       FABRIC Portal Release Notes</a> and{" "}
-                    <a href="https://learn.fabric-testbed.net/article-categories/portal/" target="_blank" rel="noreferrer" style={{ color: "#1A73B5", fontWeight: 600 }}>
+                    <a href="https://learn.fabric-testbed.net/article-categories/portal/" target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)", fontWeight: 600 }}>
                       FABRIC Knowledge Base → Technical Guides → Portal</a>.
                   </li>
                   <li style={{ marginBottom: 8 }}>
                     If you believe you encountered a bug in the way the Portal visualizes or manages your slice, please <b>report this issue</b> in the{" "}
-                    <a href="https://learn.fabric-testbed.net/forums/forum/fabric-general-questions-and-discussion/" target="_blank" rel="noreferrer" style={{ color: "#1A73B5", fontWeight: 600 }}>
+                    <a href="https://learn.fabric-testbed.net/forums/forum/fabric-general-questions-and-discussion/" target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)", fontWeight: 600 }}>
                       <LogIn size={12} style={{ verticalAlign: "middle", marginRight: 3 }} />FABRIC forum</a> and the FABRIC
                     development team will debug it soon. (Remember to include the <b>Slice ID</b> in the post.).
                   </li>
@@ -173,17 +173,17 @@ export default class SliceViewerErrorBoundary extends Component {
               </div>
 
               {/* Details panel */}
-              <div style={{ width: 380, flexShrink: 0, border: "1px solid #E2E6EA" }}>
+              <div style={{ width: 380, flexShrink: 0, border: "1px solid var(--fp-border)" }}>
                 <div style={{
                   fontSize: 11, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase",
-                  color: "#1B3A5C", padding: "9px 12px", borderBottom: "1px solid #E2E6EA", background: "#F7F9FB",
+                  color: "var(--fp-ink)", padding: "9px 12px", borderBottom: "1px solid var(--fp-border)", background: "var(--fp-surface-alt)",
                 }}>
                   Details
                 </div>
                 <div style={{ padding: "12px 14px" }}>
                   <div style={fieldLabel}>Project</div>
                   <div style={fieldValue}>
-                    <Link href={`/projects/${slice.project_id}`} style={{ color: "#1A73B5" }}>{slice.project_name}</Link>
+                    <Link href={`/projects/${slice.project_id}`} style={{ color: "var(--fp-blue)" }}>{slice.project_name}</Link>
                   </div>
                   <div style={fieldLabel}>Lease Start at</div>
                   <div style={fieldValue}>{utcToLocalTimeParser(leaseStartTime)}</div>

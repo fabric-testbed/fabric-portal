@@ -6,10 +6,10 @@ const thStyle = {
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
-  background: "#F7F9FB",
+  color: "var(--fp-faint)",
+  background: "var(--fp-surface-alt)",
   padding: "7px 10px",
-  borderBottom: "2px solid #E2E6EA",
+  borderBottom: "2px solid var(--fp-border)",
   textAlign: "left",
   whiteSpace: "nowrap",
   cursor: "pointer",
@@ -21,32 +21,32 @@ const thStyle = {
 
 const tdStyle = {
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   padding: "6px 10px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   verticalAlign: "middle",
 };
 
 const typeBadge = (type) => {
   const map = {
-    VM: { bg: "rgba(26,115,181,0.12)", color: "#1A73B5" },
-    Switch: { bg: "rgba(26,115,181,0.12)", color: "#1A73B5" },
-    Facility: { bg: "rgba(155,163,174,0.12)", color: "#5A6370" },
+    VM: { bg: "rgba(26,115,181,0.12)", color: "var(--fp-blue)" },
+    Switch: { bg: "rgba(26,115,181,0.12)", color: "var(--fp-blue)" },
+    Facility: { bg: "rgba(155,163,174,0.12)", color: "var(--fp-muted)" },
     SharedNIC: { bg: "rgba(0,142,122,0.12)", color: "#008e7a" },
     SmartNIC: { bg: "rgba(0,142,122,0.12)", color: "#008e7a" },
     GPU: { bg: "rgba(46,125,50,0.12)", color: "#2e7d32" },
     FPGA: { bg: "rgba(123,31,162,0.12)", color: "#7b1fa2" },
     NVME: { bg: "rgba(212,160,23,0.12)", color: "#D4A017" },
     Storage: { bg: "rgba(212,160,23,0.12)", color: "#D4A017" },
-    L2Bridge: { bg: "rgba(30,122,69,0.12)", color: "#1E7A45" },
-    L2PTP: { bg: "rgba(30,122,69,0.12)", color: "#1E7A45" },
-    L2STS: { bg: "rgba(30,122,69,0.12)", color: "#1E7A45" },
-    FABNetv4: { bg: "rgba(30,122,69,0.12)", color: "#1E7A45" },
-    FABNetv6: { bg: "rgba(30,122,69,0.12)", color: "#1E7A45" },
-    FABNetv4Ext: { bg: "rgba(30,122,69,0.12)", color: "#1E7A45" },
-    FABNetv6Ext: { bg: "rgba(30,122,69,0.12)", color: "#1E7A45" },
+    L2Bridge: { bg: "rgba(30,122,69,0.12)", color: "var(--fp-status-success-fg)" },
+    L2PTP: { bg: "rgba(30,122,69,0.12)", color: "var(--fp-status-success-fg)" },
+    L2STS: { bg: "rgba(30,122,69,0.12)", color: "var(--fp-status-success-fg)" },
+    FABNetv4: { bg: "rgba(30,122,69,0.12)", color: "var(--fp-status-success-fg)" },
+    FABNetv6: { bg: "rgba(30,122,69,0.12)", color: "var(--fp-status-success-fg)" },
+    FABNetv4Ext: { bg: "rgba(30,122,69,0.12)", color: "var(--fp-status-success-fg)" },
+    FABNetv6Ext: { bg: "rgba(30,122,69,0.12)", color: "var(--fp-status-success-fg)" },
   };
-  const c = map[type] || { bg: "rgba(155,163,174,0.10)", color: "#5A6370" };
+  const c = map[type] || { bg: "rgba(155,163,174,0.10)", color: "var(--fp-muted)" };
   return {
     display: "inline-block",
     fontSize: 10,
@@ -78,12 +78,14 @@ function parseModelForTable(modelStr) {
   const nodesById = {};
   model.nodes.forEach(n => { nodesById[n.id] = n; });
 
-  // Build parent map from "has" edges
-  const parentOf = {};
+  // Build neighbor map from "has" edges (direction-agnostic)
+  const hasNeighbors = {};
   (model.edges || []).forEach(e => {
     if (e.Class === "has") {
-      // target is child of source (normal)
-      parentOf[e.target] = e.source;
+      if (!hasNeighbors[e.source]) hasNeighbors[e.source] = [];
+      if (!hasNeighbors[e.target]) hasNeighbors[e.target] = [];
+      hasNeighbors[e.source].push(e.target);
+      hasNeighbors[e.target].push(e.source);
     }
   });
 
@@ -107,14 +109,11 @@ function parseModelForTable(modelStr) {
         children: [],
       });
     } else if (node.Class === "Component" && ["SharedNIC", "SmartNIC", "GPU", "FPGA", "NVME", "Storage"].includes(node.Type)) {
-      const parentId = parentOf[node.id];
       components.push({
         id: node.id,
         name: node.Name,
         type: node.Type,
         model: node.Model || "",
-        parentId,
-        parentName: parentId && nodesById[parentId] ? nodesById[parentId].Name : "",
       });
     } else if (node.Class === "NetworkService" && !["OVS", "P4", "VLAN"].includes(node.Type)) {
       networks.push({
@@ -137,9 +136,28 @@ function parseModelForTable(modelStr) {
     }
   });
 
-  // Attach components to their parent VMs
+  // BFS through "has" neighbors to find the nearest VM/Switch/Facility
+  const vmIds = new Set(vms.map(v => String(v.id)));
+  function findAncestorVm(startId) {
+    const visited = new Set([String(startId)]);
+    const queue = hasNeighbors[startId] || [];
+    for (let i = 0; i < queue.length; i++) {
+      const nid = String(queue[i]);
+      if (visited.has(nid)) continue;
+      visited.add(nid);
+      if (vmIds.has(nid)) return nid;
+      // Continue through intermediate nodes (e.g. NetworkService)
+      (hasNeighbors[queue[i]] || []).forEach(next => {
+        if (!visited.has(String(next))) queue.push(next);
+      });
+    }
+    return null;
+  }
+
+  // Attach components to their ancestor VMs
   components.forEach(c => {
-    const vm = vms.find(v => String(v.id) === String(c.parentId));
+    const ancestorId = findAncestorVm(c.id);
+    const vm = ancestorId ? vms.find(v => String(v.id) === ancestorId) : null;
     if (vm) vm.children.push(c);
   });
 
@@ -187,20 +205,20 @@ export default function SliceTableView({ sliceModel, sliceState, onNodeSelect, o
   const totalItems = vms.length + networks.length;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", border: "1px solid #E2E6EA", background: "#fff" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", border: "1px solid var(--fp-border)", background: "var(--fp-surface)" }}>
       {/* Action bar */}
-      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderBottom: "1px solid #E2E6EA", flexShrink: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderBottom: "1px solid var(--fp-border)", flexShrink: 0 }}>
         <div style={{ position: "relative", flex: 1, maxWidth: 320 }}>
-          <Search size={13} style={{ position: "absolute", left: 8, top: 9, color: "#9BA3AE" }} />
+          <Search size={13} style={{ position: "absolute", left: 8, top: 9, color: "var(--fp-faint)" }} />
           <input
             type="text"
             placeholder="Filter nodes..."
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            style={{ width: "100%", height: 30, border: "1px solid #E2E6EA", padding: "0 8px 0 28px", fontSize: 12, color: "#2D3540", outline: "none", background: "#fff" }}
+            style={{ width: "100%", height: 30, border: "1px solid var(--fp-border)", padding: "0 8px 0 28px", fontSize: 12, color: "var(--fp-ink-body)", outline: "none", background: "var(--fp-surface)" }}
           />
         </div>
-        <span style={{ fontSize: 11, color: "#9BA3AE", whiteSpace: "nowrap" }}>
+        <span style={{ fontSize: 11, color: "var(--fp-faint)", whiteSpace: "nowrap" }}>
           {totalItems} element{totalItems !== 1 ? "s" : ""}
         </span>
       </div>
@@ -251,7 +269,7 @@ export default function SliceTableView({ sliceModel, sliceState, onNodeSelect, o
                         style={{
                           border: "none",
                           background: "rgba(26,115,181,0.10)",
-                          color: "#1A73B5",
+                          color: "var(--fp-blue)",
                           cursor: "pointer",
                           padding: "3px 6px",
                           display: "inline-flex",
@@ -274,7 +292,7 @@ export default function SliceTableView({ sliceModel, sliceState, onNodeSelect, o
                       {child.name}
                     </td>
                     <td style={{ ...tdStyle, borderColor: "rgba(0,0,0,0.03)" }}><span style={typeBadge(child.type)}>{child.type}</span></td>
-                    <td style={{ ...tdStyle, borderColor: "rgba(0,0,0,0.03)", color: "#5A6370" }}>{child.model}</td>
+                    <td style={{ ...tdStyle, borderColor: "rgba(0,0,0,0.03)", color: "var(--fp-muted)" }}>{child.model}</td>
                     <td style={{ ...tdStyle, borderColor: "rgba(0,0,0,0.03)" }} colSpan={5}></td>
                   </tr>
                 ))}
@@ -284,8 +302,8 @@ export default function SliceTableView({ sliceModel, sliceState, onNodeSelect, o
             {/* Network services */}
             {filteredNetworks.length > 0 && (
               <tr>
-                <td colSpan={9} style={{ ...tdStyle, background: "#F7F9FB", borderBottom: "2px solid #E2E6EA", padding: "5px 10px" }}>
-                  <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE" }}>
+                <td colSpan={9} style={{ ...tdStyle, background: "var(--fp-surface-alt)", borderBottom: "2px solid var(--fp-border)", padding: "5px 10px" }}>
+                  <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)" }}>
                     Network Services
                   </span>
                 </td>
@@ -303,7 +321,7 @@ export default function SliceTableView({ sliceModel, sliceState, onNodeSelect, o
 
             {sortedVMs.length === 0 && filteredNetworks.length === 0 && (
               <tr>
-                <td colSpan={9} style={{ ...tdStyle, textAlign: "center", padding: 24, color: "#9BA3AE", fontStyle: "italic" }}>
+                <td colSpan={9} style={{ ...tdStyle, textAlign: "center", padding: 24, color: "var(--fp-faint)", fontStyle: "italic" }}>
                   {filter ? "No elements match the filter." : "No elements in this slice."}
                 </td>
               </tr>

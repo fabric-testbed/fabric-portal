@@ -7,21 +7,21 @@ import { Search, ArrowUp, ArrowDown } from "lucide-react";
 
 const thStyle = {
   padding: "9px 14px",
-  background: "#F7F9FB",
-  borderBottom: "1px solid #E2E6EA",
+  background: "var(--fp-surface-alt)",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 10,
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
+  color: "var(--fp-faint)",
   whiteSpace: "nowrap",
 };
 
 const tdStyle = {
   padding: "10px 14px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
 };
 
 const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operation, onUpdateUsers }) => {
@@ -103,7 +103,7 @@ const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operatio
       <div style={{ display: "flex", marginBottom: 8 }}>
         <div style={{
           display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
-          height: 32, border: "1px solid #E2E6EA", background: "#fff", padding: "0 10px",
+          height: 32, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", padding: "0 10px",
         }}>
           <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
           <input
@@ -112,7 +112,7 @@ const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operatio
             value={searchQuery}
             onChange={handleInputChange}
             onKeyDown={raiseInputKeyDown}
-            style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+            style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "var(--fp-ink-body)", background: "transparent" }}
           />
         </div>
       </div>
@@ -120,13 +120,13 @@ const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operatio
       {/* Count + selected */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
         {checkedUserIDs.length > 0 && (
-          <span style={{ fontSize: 12, color: "#1A73B5", fontWeight: 500 }}>{checkedUserIDs.length} row(s) selected.</span>
+          <span style={{ fontSize: 12, color: "var(--fp-blue)", fontWeight: 500 }}>{checkedUserIDs.length} row(s) selected.</span>
         )}
-        <span style={{ fontSize: 12, color: "#5A6370", marginLeft: "auto" }}>{totalCount} result(s).</span>
+        <span style={{ fontSize: 12, color: "var(--fp-muted)", marginLeft: "auto" }}>{totalCount} result(s).</span>
       </div>
 
       {/* Table */}
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>
@@ -158,8 +158,8 @@ const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operatio
                 <td style={{ ...tdStyle, fontWeight: 500 }}>
                   <Link href={`/user/public-profile/${user.uuid}`}>{user.name}</Link>
                 </td>
-                <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{user.email}</td>
-                <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, color: "#5A6370", wordBreak: "break-all" }}>{user.uuid}</td>
+                <td style={{ ...tdStyle, fontSize: 11.5, color: "var(--fp-muted)" }}>{user.email}</td>
+                <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, color: "var(--fp-muted)", wordBreak: "break-all" }}>{user.uuid}</td>
               </tr>
             ))}
           </tbody>
@@ -179,9 +179,9 @@ const ProjectUserTable = ({ canUpdate, users, personnelType, inputText, operatio
           disabled={checkedUserIDs.length === 0}
           style={{
             display: "inline-flex", alignItems: "center",
-            border: `1px solid ${operation === "remove" ? "#D9534F" : "#1A73B5"}`,
-            color: operation === "remove" ? "#D9534F" : "#1A73B5",
-            background: "#fff",
+            border: `1px solid ${operation === "remove" ? "#D9534F" : "var(--fp-blue)"}`,
+            color: operation === "remove" ? "#D9534F" : "var(--fp-blue)",
+            background: "var(--fp-surface)",
             fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
             cursor: checkedUserIDs.length === 0 ? "not-allowed" : "pointer",
             opacity: checkedUserIDs.length === 0 ? 0.5 : 1,

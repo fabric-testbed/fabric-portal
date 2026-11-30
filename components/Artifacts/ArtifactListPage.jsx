@@ -138,11 +138,11 @@ function ArtifactListPage({ parent, user, projectId }) {
               flex: "1 1 0",
               minWidth: 0,
               height: 32,
-              border: "1px solid #E2E6EA",
+              border: "1px solid var(--fp-border)",
               borderRight: 0,
-              background: "#fff",
+              background: "var(--fp-surface)",
               fontSize: 12.5,
-              color: "#2D3540",
+              color: "var(--fp-ink-body)",
               padding: "0 11px",
               outline: "none",
             }}
@@ -151,9 +151,9 @@ function ArtifactListPage({ parent, user, projectId }) {
             type="button"
             onClick={handleArtifactsSearch}
             style={{
-              background: "#fff",
-              border: "1px solid #1A73B5",
-              color: "#1A73B5",
+              background: "var(--fp-surface)",
+              border: "1px solid var(--fp-blue)",
+              color: "var(--fp-blue)",
               fontSize: 12,
               fontWeight: 600,
               padding: "0 16px",
@@ -170,11 +170,11 @@ function ArtifactListPage({ parent, user, projectId }) {
 
       {!showSpinner && artifacts.length === 0 && (
         <div style={{
-          border: "1px solid #CFE4F5",
-          background: "#EAF4FB",
+          border: "1px solid var(--fp-blue-tint-border)",
+          background: "var(--fp-blue-tint-fill)",
           padding: "11px 14px",
           fontSize: 12,
-          color: "#1B3A5C",
+          color: "var(--fp-ink)",
         }}>
           No artifacts found.
         </div>
@@ -183,7 +183,7 @@ function ArtifactListPage({ parent, user, projectId }) {
       {!showSpinner && artifacts.length > 0 && (
         <div>
           {/* Results count */}
-          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8, fontSize: 11.5, color: "#5A6370" }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8, fontSize: 11.5, color: "var(--fp-muted)" }}>
             {artifactsCount} results.
           </div>
 
@@ -193,8 +193,8 @@ function ArtifactListPage({ parent, user, projectId }) {
               <article
                 key={idx}
                 style={{
-                  border: "1px solid #E2E6EA",
-                  background: "#fff",
+                  border: "1px solid var(--fp-border)",
+                  background: "var(--fp-surface)",
                   padding: "12px 14px",
                 }}
               >
@@ -205,12 +205,12 @@ function ArtifactListPage({ parent, user, projectId }) {
                       href={artifactLinkPrefix ? `${artifactLinkPrefix}/${item.uuid}` : undefined}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ fontSize: 13.5, fontWeight: 600, color: "#1A73B5", textDecoration: "none" }}
+                      style={{ fontSize: 13.5, fontWeight: 600, color: "var(--fp-blue)", textDecoration: "none" }}
                       title={`View artifact ${item.title} details`}
                     >
                       {item.title}
                     </a>
-                    <p style={{ margin: "5px 0 0", fontSize: 12, color: "#2D3540", lineHeight: 1.5 }}>
+                    <p style={{ margin: "5px 0 0", fontSize: 12, color: "var(--fp-ink-body)", lineHeight: 1.5 }}>
                       {item.description_short}
                     </p>
                   </div>
@@ -238,7 +238,7 @@ function ArtifactListPage({ parent, user, projectId }) {
                 </div>
 
                 {/* Stats row */}
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 9, fontSize: 11, color: "#5A6370" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 9, fontSize: 11, color: "var(--fp-muted)" }}>
                   <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
                     <Eye size={13} color="#9BA3AE" strokeWidth={1.5} />
                     <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{item.artifact_views}</span>

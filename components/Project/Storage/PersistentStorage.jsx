@@ -35,7 +35,7 @@ function PersistentStorage({ projectId }) {
     <div id="persistentStorage">
       {
         volumes && volumes.length === 0 &&
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
           No persistent storage volumes allocated for this project. Project Owners can request storage
           by clicking the <b>Request Storage</b> button next to the project name.
         </div>

@@ -16,10 +16,10 @@ const RESOURCE_ROWS_LONG = [
 const RESOURCE_ROWS_SHORT = RESOURCE_ROWS_LONG.slice(0, 3);
 
 const STATUS_BADGE = {
-  Active:    { background: "#e6f4f2", color: "#005a4e", border: "1px solid #008e7a", label: "Active" },
+  Active:    { background: "var(--fp-status-success-bg)", color: "var(--fp-status-success-fg)", border: "1px solid #008e7a", label: "Active" },
   Maint:     { background: "#374955", color: "#ffffff", border: "1px solid #374955", label: "Down" },
-  PreMaint:  { background: "#fff3ec", color: "#7a3200", border: "1px solid #ff8542", label: "Pre-Maintenance" },
-  PartMaint: { background: "#fff3ec", color: "#7a3200", border: "1px solid #ff8542", label: "Partial Maintenance" },
+  PreMaint:  { background: "var(--fp-danger-tint-fill)", color: "var(--fp-status-error-fg)", border: "1px solid #ff8542", label: "Pre-Maintenance" },
+  PartMaint: { background: "var(--fp-danger-tint-fill)", color: "var(--fp-status-error-fg)", border: "1px solid #ff8542", label: "Partial Maintenance" },
 };
 
 function StatusBadge({ state }) {
@@ -34,9 +34,9 @@ function StatusBadge({ state }) {
 function ResourceBar({ free, total }) {
   const pct = total > 0 ? Math.round((free / total) * 100) : 0;
   // White text only once the fill reaches the centered label (~55%)
-  const textColor = pct > 55 ? "#fff" : "#374955";
+  const textColor = pct > 55 ? "#fff" : "var(--fp-ink-body)";
   return (
-    <div style={{ position: "relative", height: "1.5rem", borderRadius: "0.25rem", background: "#e9ecef", overflow: "hidden" }}>
+    <div style={{ position: "relative", height: "1.5rem", borderRadius: "0.25rem", background: "var(--fp-surface-alt)", overflow: "hidden" }}>
       {total > 0 && (
         <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, background: "#2196C9", width: `${Math.min(pct, 100)}%`, borderRadius: "0.25rem", transition: "width 150ms" }} />
       )}
@@ -64,9 +64,9 @@ const NodeDetailTable = ({ name, resource, parent }) => {
   const isDevSite = DEV_SITES.has(acronym);
 
   return (
-    <div style={{ borderRadius: "0.75rem", border: "1px solid rgba(33,150,201,0.3)", background: "white", display: "flex", flexDirection: "column", overflow: "hidden", height: "100%" }}>
+    <div style={{ borderRadius: "0.75rem", border: "1px solid rgba(33,150,201,0.3)", background: "var(--fp-surface)", display: "flex", flexDirection: "column", overflow: "hidden", height: "100%" }}>
       {/* Header */}
-      <div style={{ padding: "0.75rem 1rem", borderBottom: "1px solid #a8c9dc" }}>
+      <div style={{ padding: "0.75rem 1rem", borderBottom: "1px solid var(--fp-blue-tint-border)" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
           {resource && !isSitePage ? (
             <Link href={`/resources/sites/${resource.name}`} style={{ fontSize: "0.9rem", fontWeight: 700, color: "#2196C9", textTransform: "uppercase", letterSpacing: "0.05em", textDecoration: "none" }}>
@@ -100,7 +100,7 @@ const NodeDetailTable = ({ name, resource, parent }) => {
             <div style={{ fontSize: "0.68rem", fontWeight: 600, color: "#838385", textTransform: "uppercase", letterSpacing: "0.05em", paddingBottom: "0.375rem", textAlign: "right" }}>Available / Total</div>
             {rows.map(([label, totalKey, freeKey]) => (
               <React.Fragment key={label}>
-                <div style={{ fontSize: "0.8rem", color: "#374955", padding: "0.35rem 0", alignSelf: "center" }}>{label}</div>
+                <div style={{ fontSize: "0.8rem", color: "var(--fp-ink-body)", padding: "0.35rem 0", alignSelf: "center" }}>{label}</div>
                 <div style={{ padding: "0.35rem 0", alignSelf: "center" }}>
                   <ResourceBar free={resource[freeKey]} total={resource[totalKey]} />
                 </div>

@@ -14,21 +14,21 @@ import { Search } from "lucide-react";
 
 const thStyle = {
   padding: "9px 14px",
-  background: "#F7F9FB",
-  borderBottom: "1px solid #E2E6EA",
+  background: "var(--fp-surface-alt)",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 10,
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
+  color: "var(--fp-faint)",
   whiteSpace: "nowrap",
 };
 
 const tdStyle = {
   padding: "10px 14px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
 };
 
 const getTextfromHTML = (htmlStr) => {
@@ -130,11 +130,11 @@ function SearchResults() {
 
   return (
     <div style={{ padding: "14px 18px 26px" }}>
-      <h1 style={{ margin: "0 0 12px", fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>Search Results</h1>
+      <h1 style={{ margin: "0 0 12px", fontSize: 19, fontWeight: 600, color: "var(--fp-ink)" }}>Search Results</h1>
 
       {/* Search box */}
       <div style={{ display: "flex", marginBottom: 16 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0, height: 32, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0, height: 32, border: "1px solid var(--fp-border)", borderRight: 0, background: "var(--fp-surface)", padding: "0 10px" }}>
           <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
           <input
             type="text"
@@ -142,7 +142,7 @@ function SearchResults() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={raiseInputKeyDown}
-            style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+            style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "var(--fp-ink-body)", background: "transparent" }}
           />
         </div>
         <button
@@ -150,9 +150,9 @@ function SearchResults() {
           onClick={handleSearch}
           disabled={!query || query.length < 3}
           style={{
-            background: "#fff",
-            border: "1px solid #1A73B5",
-            color: "#1A73B5",
+            background: "var(--fp-surface)",
+            border: "1px solid var(--fp-blue)",
+            color: "var(--fp-blue)",
             fontSize: 12,
             fontWeight: 600,
             padding: "0 14px",
@@ -172,17 +172,17 @@ function SearchResults() {
           {/* People section */}
           <div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 9, marginBottom: 8 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C" }}>People</span>
-              <span style={{ fontSize: 11.5, color: "#5A6370" }}>{peopleCount} results.</span>
+              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "var(--fp-ink)" }}>People</span>
+              <span style={{ fontSize: 11.5, color: "var(--fp-muted)" }}>{peopleCount} results.</span>
             </div>
 
             {peopleCount === 0 ? (
-              <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+              <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
                 No users found. Please update your search query and re-try.
               </div>
             ) : (
               <>
-              <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+              <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead>
                     <tr>
@@ -197,8 +197,8 @@ function SearchResults() {
                         <td style={{ ...tdStyle, fontWeight: 500 }}>
                           <Link href={`/user/public-profile/${user.uuid}`}>{user.name}</Link>
                         </td>
-                        <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{user.email}</td>
-                        <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, color: "#5A6370", wordBreak: "break-all" }}>{user.uuid}</td>
+                        <td style={{ ...tdStyle, fontSize: 11.5, color: "var(--fp-muted)" }}>{user.email}</td>
+                        <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, color: "var(--fp-muted)", wordBreak: "break-all" }}>{user.uuid}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -217,17 +217,17 @@ function SearchResults() {
           {/* Projects section */}
           <div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 9, marginBottom: 8 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C" }}>Projects</span>
-              <span style={{ fontSize: 11.5, color: "#5A6370" }}>{projectCount} results.</span>
+              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "var(--fp-ink)" }}>Projects</span>
+              <span style={{ fontSize: 11.5, color: "var(--fp-muted)" }}>{projectCount} results.</span>
             </div>
 
             {projectCount === 0 ? (
-              <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+              <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
                 No projects found. Please update your search query and re-try.
               </div>
             ) : (
               <>
-              <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+              <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead>
                     <tr>

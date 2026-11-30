@@ -1,3 +1,4 @@
+@use "sass:map";
 // Import custom variables as a namespace
 @use "./custom" as c;
 
@@ -20,11 +21,22 @@
  $white: c.$white,
  $black: c.$black,
 
- // Background helpers
- $body-bg: c.$page-bg,
+ // Background / text helpers (light mode)
+ $body-bg: c.$page-bg-hex,
+ $body-color: c.$ink-body-hex,
+ $border-color: c.$border-hex,
 
- // Keep form inputs white even though body bg is gray.
- $input-bg: c.$white
+ // Dark mode (<html data-bs-theme="dark">)
+ $body-bg-dark: map.get(c.$dark-tokens, "page-bg"),
+ $body-color-dark: map.get(c.$dark-tokens, "ink-body"),
+ $body-secondary-color-dark: map.get(c.$dark-tokens, "muted"),
+ $body-secondary-bg-dark: map.get(c.$dark-tokens, "surface-alt"),
+ $body-tertiary-bg-dark: map.get(c.$dark-tokens, "surface-tint"),
+ $border-color-dark: map.get(c.$dark-tokens, "border"),
+ $headings-color-dark: map.get(c.$dark-tokens, "ink"),
+
+ // Form inputs sit on the surface color, not the gray page bg.
+ $input-bg: var(--fp-surface)
 );
 
 // app-wide styles
@@ -32,6 +44,16 @@
 
 // CILogon styles
 @use "./FABRIC_CILogon.css";
+
+// Themeable tokens (see custom.scss)
+:root,
+[data-bs-theme="light"] {
+  @include c.emit-tokens(c.$light-tokens);
+}
+
+[data-bs-theme="dark"] {
+  @include c.emit-tokens(c.$dark-tokens);
+}
 
 // ── Portal 2.0 base styles ──────────────────────────────────────────
 

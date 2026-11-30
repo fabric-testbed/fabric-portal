@@ -9,7 +9,7 @@ import { HelpCircle, Hand } from "lucide-react";
 const labelStyle = {
   fontSize: 12,
   fontWeight: 500,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 2,
   display: "block",
 };
@@ -17,11 +17,11 @@ const labelStyle = {
 const disabledInputStyle = {
   width: "100%",
   height: 32,
-  border: "1px solid #E2E6EA",
+  border: "1px solid var(--fp-border)",
   padding: "0 8px",
   fontSize: 12,
-  color: "#5A6370",
-  background: "#F7F9FB",
+  color: "var(--fp-muted)",
+  background: "var(--fp-surface-alt)",
   outline: "none",
   cursor: "not-allowed",
 };
@@ -31,10 +31,10 @@ const sectionHeader = {
   fontWeight: 600,
   letterSpacing: ".06em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   padding: "9px 12px",
-  borderBottom: "1px solid #E2E6EA",
-  background: "#F7F9FB",
+  borderBottom: "1px solid var(--fp-border)",
+  background: "var(--fp-surface-alt)",
 };
 
 const fieldGroup = {
@@ -42,9 +42,9 @@ const fieldGroup = {
 };
 
 const btnBlue = {
-  border: "1px solid #1A73B5",
-  color: "#1A73B5",
-  background: "#fff",
+  border: "1px solid var(--fp-blue)",
+  color: "var(--fp-blue)",
+  background: "var(--fp-surface)",
   fontSize: 11,
   fontWeight: 600,
   padding: "0 10px",
@@ -77,12 +77,12 @@ function sshCommandforSwitch(managementIp) {
 
 export default function DetailForm({ slice, data, leaseStartTime, leaseEndTime, onLeaseEndChange, onSliceExtend, clearSelectedData, onOpenModal }) {
   return (
-    <div style={{ border: "1px solid #E2E6EA", background: "#fff", height: "100%" }}>
+    <div style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", height: "100%" }}>
       <form>
         <div style={sectionHeader}>Details</div>
         <div style={{ padding: 12 }}>
           {!data && (
-            <div style={{ fontSize: 12, color: "#1A73B5", background: "#EAF4FB", border: "1px solid #CFE4F5", padding: "8px 10px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+            <div style={{ fontSize: 12, color: "var(--fp-blue)", background: "var(--fp-blue-tint-fill)", border: "1px solid var(--fp-blue-tint-border)", padding: "8px 10px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
               <Hand size={15} />
               Click an element on the topology to view details.
             </div>
@@ -94,7 +94,7 @@ export default function DetailForm({ slice, data, leaseStartTime, leaseEndTime, 
                 <div style={fieldGroup}>
                   <label style={labelStyle}>Project</label>
                   <div style={{ ...disabledInputStyle, display: "flex", alignItems: "center", height: "auto", minHeight: 32, cursor: "default" }}>
-                    <Link href={`/projects/${slice.project_id}`} style={{ color: "#1A73B5", fontSize: 12 }}>{slice.project_name}</Link>
+                    <Link href={`/projects/${slice.project_id}`} style={{ color: "var(--fp-blue)", fontSize: 12 }}>{slice.project_name}</Link>
                   </div>
                 </div>
               )}

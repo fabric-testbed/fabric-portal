@@ -17,21 +17,21 @@ const DEAD_STATES = ["Dead", "Closing"];
 
 const thStyle = {
   padding: "9px 14px",
-  background: "#F7F9FB",
-  borderBottom: "1px solid #E2E6EA",
+  background: "var(--fp-surface-alt)",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 10,
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
+  color: "var(--fp-faint)",
   whiteSpace: "nowrap",
 };
 
 const tdStyle = {
   padding: "10px 14px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
 };
 
 function Slices(props) {
@@ -163,28 +163,28 @@ function Slices(props) {
 
   return (
     <div className={props.styleProp}>
-      <h1 style={{ margin: "0 0 12px", fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>Slices</h1>
+      <h1 style={{ margin: "0 0 12px", fontSize: 19, fontWeight: 600, color: "var(--fp-ink)" }}>Slices</h1>
 
       {isFromProjects && props.isProjectExpired && (
-        <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "10px 14px", fontSize: 12, color: "#8A6D00", display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+        <div style={{ border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "10px 14px", fontSize: 12, color: "var(--fp-status-warning-fg)", display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <AlertTriangle size={14} />
           This project is expired and no operations are allowed. Please renew the project if you need to create a slice.
         </div>
       )}
 
       {props.parent === "Experiments" && (
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "10px 14px", fontSize: 12, color: "#1B3A5C", marginBottom: 12 }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "10px 14px", fontSize: 12, color: "var(--fp-ink)", marginBottom: 12 }}>
           To create a slice in the portal, please select a project first from{" "}
-          <Link href="/experiments/projects" onClick={() => props.handleChange(0)} style={{ color: "#1A73B5" }}>
+          <Link href="/experiments/projects" onClick={() => props.handleChange(0)} style={{ color: "var(--fp-blue)" }}>
             <LogIn size={14} style={{ verticalAlign: "middle", marginRight: 2 }} /> Projects &amp; Slices
           </Link>.
         </div>
       )}
 
       {props.parent === "UserProfile" && (
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "10px 14px", fontSize: 12, color: "#1B3A5C", marginBottom: 12 }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "10px 14px", fontSize: 12, color: "var(--fp-ink)", marginBottom: 12 }}>
           To create a slice in the portal, please select a project first from{" "}
-          <Link href="/experiments/projects" style={{ color: "#1A73B5" }}>
+          <Link href="/experiments/projects" style={{ color: "var(--fp-blue)" }}>
             <LogIn size={14} style={{ verticalAlign: "middle", marginRight: 2 }} /> Projects &amp; Slices
           </Link>.
         </div>
@@ -193,14 +193,14 @@ function Slices(props) {
       {showSpinner && <SpinnerWithText text={spinnerText} />}
 
       {!showSpinner && !hasProject && (
-        <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "14px 16px", fontSize: 12, color: "#8A6D00", lineHeight: 1.6 }}>
+        <div style={{ border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "14px 16px", fontSize: 12, color: "var(--fp-status-warning-fg)", lineHeight: 1.6 }}>
           <p style={{ margin: "0 0 6px", fontWeight: 600 }}>To generate the necessary tokens for accessing slices, you have to be in a project first:</p>
           <ul style={{ margin: 0, paddingLeft: 20 }}>
             <li>
-              If you meet the <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>FABRIC Project Lead Policy</a>, please submit a request for a new project via the <Link href="/experiments/projects" style={{ color: "#1A73B5" }}>Experiment page</Link>.
+              If you meet the <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>FABRIC Project Lead Policy</a>, please submit a request for a new project via the <Link href="/experiments/projects" style={{ color: "var(--fp-blue)" }}>Experiment page</Link>.
             </li>
             <li>
-              If you are a <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>student or other contributor</a>, please ask your project owner to add you to a project.
+              If you are a <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>student or other contributor</a>, please ask your project owner to add you to a project.
             </li>
           </ul>
         </div>
@@ -213,7 +213,7 @@ function Slices(props) {
               href={`/experiments/new-slice/${props.projectId}`}
               style={{
                 display: "inline-flex", alignItems: "center",
-                border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+                border: "1px solid var(--fp-blue)", color: "#fff", background: "#1A73B5",
                 fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
                 textDecoration: "none", whiteSpace: "nowrap",
               }}
@@ -226,7 +226,7 @@ function Slices(props) {
               rel="noreferrer"
               style={{
                 display: "inline-flex", alignItems: "center",
-                border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+                border: "1px solid var(--fp-blue)", color: "#fff", background: "#1A73B5",
                 fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
                 textDecoration: "none", whiteSpace: "nowrap",
               }}
@@ -250,7 +250,7 @@ function Slices(props) {
               onClick={handleShowAllSlices}
               disabled={checkedAllSlices}
               style={{
-                border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                border: "1px solid var(--fp-blue)", color: "var(--fp-blue)", background: "var(--fp-surface)",
                 fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
                 cursor: checkedAllSlices ? "not-allowed" : "pointer",
                 opacity: checkedAllSlices ? 0.5 : 1,
@@ -260,38 +260,38 @@ function Slices(props) {
             </button>
           </div>
           {checkedAllSlices && (
-            <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "10px 14px", fontSize: 12, color: "#1B3A5C", marginBottom: 12 }}>
+            <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "10px 14px", fontSize: 12, color: "var(--fp-ink)", marginBottom: 12 }}>
               No slices found in this project from any project member.
             </div>
           )}
-          <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "14px 16px", fontSize: 12, color: "#8A6D00", lineHeight: 1.6 }}>
+          <div style={{ border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "14px 16px", fontSize: 12, color: "var(--fp-status-warning-fg)", lineHeight: 1.6 }}>
             <p style={{ margin: "0 0 6px", fontWeight: 600 }}>
               You have no slices in this project. Please create slices in Portal or{" "}
-              <a href={jupyterLinkMap[checkPortalType(window.location.href)]} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>JupyterHub</a> first.
+              <a href={jupyterLinkMap[checkPortalType(window.location.href)]} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>JupyterHub</a> first.
             </p>
             <ul style={{ margin: 0, paddingLeft: 20 }}>
-              <li><a href={portalData.learnArticles.guideToSliceBuilder} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Portal Slice Builder User Guide</a></li>
-              <li><a href={portalData.learnArticles.guideToStartExperiment} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Start Your First Experiment</a></li>
-              <li><a href={portalData.learnArticles.guideToInstallPythonAPI} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Install the FABRIC Python API</a></li>
-              <li><a href={portalData.learnArticles.guideToSliceManager} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Slice Manager</a></li>
-              <li><a href={portalData.learnArticles.guideToSliceEditor} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Slice Editor</a></li>
+              <li><a href={portalData.learnArticles.guideToSliceBuilder} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Portal Slice Builder User Guide</a></li>
+              <li><a href={portalData.learnArticles.guideToStartExperiment} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Start Your First Experiment</a></li>
+              <li><a href={portalData.learnArticles.guideToInstallPythonAPI} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Install the FABRIC Python API</a></li>
+              <li><a href={portalData.learnArticles.guideToSliceManager} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Slice Manager</a></li>
+              <li><a href={portalData.learnArticles.guideToSliceEditor} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Slice Editor</a></li>
             </ul>
           </div>
         </div>
       )}
 
       {!showSpinner && hasProject && !hasAnySlices && !isFromProjects && (
-        <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "14px 16px", fontSize: 12, color: "#8A6D00", lineHeight: 1.6 }}>
+        <div style={{ border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "14px 16px", fontSize: 12, color: "var(--fp-status-warning-fg)", lineHeight: 1.6 }}>
           <p style={{ margin: "0 0 6px", fontWeight: 600 }}>
             We couldn&apos;t find any slices belonging to you. Please create slices in Portal or{" "}
-            <a href={jupyterLinkMap[checkPortalType(window.location.href)]} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>JupyterHub</a> first.
+            <a href={jupyterLinkMap[checkPortalType(window.location.href)]} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>JupyterHub</a> first.
           </p>
           <ul style={{ margin: 0, paddingLeft: 20 }}>
-            <li><a href={portalData.learnArticles.guideToSliceBuilder} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Portal Slice Builder User Guide</a></li>
-            <li><a href={portalData.learnArticles.guideToStartExperiment} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Start Your First Experiment</a></li>
-            <li><a href={portalData.learnArticles.guideToInstallPythonAPI} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Install the FABRIC Python API</a></li>
-            <li><a href={portalData.learnArticles.guideToSliceManager} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Slice Manager</a></li>
-            <li><a href={portalData.learnArticles.guideToSliceEditor} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>Slice Editor</a></li>
+            <li><a href={portalData.learnArticles.guideToSliceBuilder} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Portal Slice Builder User Guide</a></li>
+            <li><a href={portalData.learnArticles.guideToStartExperiment} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Start Your First Experiment</a></li>
+            <li><a href={portalData.learnArticles.guideToInstallPythonAPI} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Install the FABRIC Python API</a></li>
+            <li><a href={portalData.learnArticles.guideToSliceManager} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Slice Manager</a></li>
+            <li><a href={portalData.learnArticles.guideToSliceEditor} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>Slice Editor</a></li>
           </ul>
         </div>
       )}
@@ -303,7 +303,7 @@ function Slices(props) {
             <div style={{ display: "flex", flex: "1 1 0", minWidth: 200 }}>
               <div style={{
                 display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
-                height: 32, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+                height: 32, border: "1px solid var(--fp-border)", borderRight: 0, background: "var(--fp-surface)", padding: "0 10px",
               }}>
                 <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
                 <input
@@ -312,14 +312,14 @@ function Slices(props) {
                   value={searchQuery}
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
-                  style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+                  style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "var(--fp-ink-body)", background: "transparent" }}
                 />
               </div>
               <button
                 type="button"
                 onClick={handleSearch}
                 style={{
-                  background: "#fff", border: "1px solid #1A73B5", color: "#1A73B5",
+                  background: "var(--fp-surface)", border: "1px solid var(--fp-blue)", color: "var(--fp-blue)",
                   fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer",
                 }}
               >
@@ -332,7 +332,7 @@ function Slices(props) {
                   href={`/experiments/new-slice/${props.projectId}`}
                   style={{
                     display: "inline-flex", alignItems: "center",
-                    border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+                    border: "1px solid var(--fp-blue)", color: "#fff", background: "#1A73B5",
                     fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
                     textDecoration: "none", whiteSpace: "nowrap",
                   }}
@@ -358,15 +358,15 @@ function Slices(props) {
 
           {/* Filters + count */}
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", marginBottom: 10, gap: 8 }}>
-            <span style={{ fontSize: 12, color: "#5A6370" }}>Showing {slicesCount} slices.</span>
+            <span style={{ fontSize: 12, color: "var(--fp-muted)" }}>Showing {slicesCount} slices.</span>
             <div style={{ display: "flex", gap: 14 }}>
               {isFromProjects && (
-                <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#2D3540", cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "var(--fp-ink-body)", cursor: "pointer" }}>
                   <input type="checkbox" checked={showAllSlices} onChange={handleShowAllSlices} style={{ accentColor: "#1A73B5" }} />
                   Show All Project Slices
                 </label>
               )}
-              <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#2D3540", cursor: "pointer" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "var(--fp-ink-body)", cursor: "pointer" }}>
                 <input type="checkbox" checked={includeDeadSlices} onChange={handleIncludeDeadSlices} style={{ accentColor: "#1A73B5" }} />
                 Include Dead / Closing Slices
               </label>
@@ -374,7 +374,7 @@ function Slices(props) {
           </div>
 
           {/* Slices table */}
-          <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+          <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>

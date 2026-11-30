@@ -44,7 +44,7 @@ topomap.nodes.forEach(n => {
 
 /* ── bar color by utilisation threshold ── */
 function barColor(used, total) {
-  if (total === 0) return "#F0F2F5";
+  if (total === 0) return "var(--fp-status-neutral-bg)";
   const pct = Math.round((used / total) * 100);
   if (pct > 90) return "#D9534F";
   if (pct > 70) return "#F5C518";
@@ -58,8 +58,8 @@ function barPct(pct, total) {
   return pct === 0 ? 100 : pct;
 }
 function barFillColor(pct, used, total) {
-  if (total === 0) return "#F0F2F5";
-  if (pct === 0) return "#E7F4EC";
+  if (total === 0) return "var(--fp-status-neutral-bg)";
+  if (pct === 0) return "var(--fp-status-success-bg)";
   return barColor(used, total);
 }
 
@@ -394,7 +394,7 @@ function Resources() {
                             <span className="res-bar-fill" style={{ width: `${barPct(pct, total)}%`, background: barFillColor(pct, used, total) }} />
                           </span>
                         </span>
-                        <span className="res-sp-row-val font-mono">{used} <span style={{ color: "#9BA3AE" }}>/ {total}</span></span>
+                        <span className="res-sp-row-val font-mono">{used} <span style={{ color: "var(--fp-faint)" }}>/ {total}</span></span>
                       </div>
                     );
                   })}
@@ -413,7 +413,7 @@ function Resources() {
       </div>
 
       {/* ── Bottom tabs ── */}
-      <div style={{ display: "flex", gap: 0, borderBottom: "2px solid #E2E6EA", marginBottom: 12 }}>
+      <div style={{ display: "flex", gap: 0, borderBottom: "2px solid var(--fp-border)", marginBottom: 12 }}>
         {[
           { key: "sites", label: `Sites (${filteredSites.length})` },
           { key: "links", label: `Links${Object.keys(linkMetrics).length ? ` (${buildMetricsLinks().filter(l => linkMetrics[`${l.site_a}-${l.site_b}`]).length})` : ""}` },
@@ -427,9 +427,9 @@ function Resources() {
               fontSize: 12,
               fontWeight: 600,
               border: "none",
-              borderBottom: bottomTab === tab.key ? "2px solid #1A73B5" : "2px solid transparent",
+              borderBottom: bottomTab === tab.key ? "2px solid var(--fp-blue)" : "2px solid transparent",
               background: "none",
-              color: bottomTab === tab.key ? "#1A73B5" : "#9BA3AE",
+              color: bottomTab === tab.key ? "var(--fp-blue)" : "var(--fp-faint)",
               cursor: "pointer",
               marginBottom: -2,
             }}
@@ -502,7 +502,7 @@ function Resources() {
                   onClick={() => handleRowClick(site)}
                 >
                   <span className="res-st-col-expand" onClick={(e) => toggleSiteExpand(site.name, e)}>
-                    <ChevronDown size={14} style={{ transform: isExpanded ? "rotate(180deg)" : "rotate(0)", transition: "transform 0.15s", color: "#9BA3AE" }} />
+                    <ChevronDown size={14} style={{ transform: isExpanded ? "rotate(180deg)" : "rotate(0)", transition: "transform 0.15s", color: "var(--fp-faint)" }} />
                   </span>
                   <span className="res-st-col-site">
                     <Link href={`/resources/sites/${site.name}`} onClick={e => e.stopPropagation()} className="font-mono">
@@ -515,13 +515,13 @@ function Resources() {
                     const used = total - free;
                     const pct = total > 0 ? Math.round((used / total) * 100) : 0;
                     const color = barColor(used, total);
-                    const fg = total === 0 ? "#9BA3AE" : "#2D3540";
+                    const fg = total === 0 ? "var(--fp-faint)" : "var(--fp-ink-body)";
                     return (
                       <span key={col.key} className="res-st-col-res">
                         <span className="res-st-minibar">
                           <span className="res-bar-fill" style={{ width: `${barPct(pct, total)}%`, background: barFillColor(pct, used, total) }} />
                         </span>
-                        <span className="font-mono" style={{ color: fg }}>{used} <span style={{ color: "#9BA3AE" }}>/ {total}</span></span>
+                        <span className="font-mono" style={{ color: fg }}>{used} <span style={{ color: "var(--fp-faint)" }}>/ {total}</span></span>
                       </span>
                     );
                   })}
@@ -558,7 +558,7 @@ function Resources() {
                       </div>
                     )}
                     <div style={{ padding: "8px 14px 12px" }}>
-                      <Link href={`/resources/sites/${site.name}`} style={{ fontSize: 12, color: "#1A73B5", textDecoration: "none", fontWeight: 500 }}>
+                      <Link href={`/resources/sites/${site.name}`} style={{ fontSize: 12, color: "var(--fp-blue)", textDecoration: "none", fontWeight: 500 }}>
                         Full site detail →
                       </Link>
                     </div>
@@ -608,14 +608,14 @@ function Resources() {
                       <React.Fragment key={`${l.site_a}-${l.site_b}`}>
                         <span className="res-fp-td">
                           <span className="font-mono" style={{ fontWeight: 500 }}>{l.from}</span>
-                          <span style={{ color: "#9BA3AE", margin: "0 4px" }}>—</span>
+                          <span style={{ color: "var(--fp-faint)", margin: "0 4px" }}>—</span>
                           <span className="font-mono" style={{ fontWeight: 500 }}>{l.to}</span>
                         </span>
                         <span className="res-fp-td font-mono" style={{ justifyContent: "flex-end" }}>{formatBps(l.inBps)}</span>
                         <span className="res-fp-td font-mono" style={{ justifyContent: "flex-end" }}>{formatBps(l.outBps)}</span>
                         <span className="res-fp-td font-mono" style={{ justifyContent: "flex-end" }}>{formatBps(l.total)}</span>
                         <span className="res-fp-td">
-                          <div style={{ width: "100%", height: 6, background: "#F0F2F5", borderRadius: 3, overflow: "hidden" }}>
+                          <div style={{ width: "100%", height: 6, background: "var(--fp-status-neutral-bg)", borderRadius: 3, overflow: "hidden" }}>
                             <div style={{ height: "100%", width: `${barPctVal}%`, background: linkTrafficColor(l.total), borderRadius: 3, transition: "width 0.3s" }} />
                           </div>
                         </span>

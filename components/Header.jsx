@@ -249,7 +249,7 @@ const Header = (props) => {
   const pathname = usePathname();
 
   return (
-    <Navbar expand="lg" style={{ backgroundColor: "#f8f9fa" }}>
+    <Navbar expand="lg" style={{ backgroundColor: "var(--fp-surface-alt)" }}>
       <Navbar.Brand href="/">
         <img
           src={getLogoSrc()}

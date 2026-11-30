@@ -15,18 +15,18 @@ const labelStyle = {
   gap: 6,
   fontSize: 12,
   fontWeight: 600,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 5,
 };
 
 const inputStyle = {
   width: "100%",
   height: 34,
-  border: "1px solid #E2E6EA",
-  background: "#fff",
+  border: "1px solid var(--fp-border)",
+  background: "var(--fp-surface)",
   padding: "0 10px",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   outline: "none",
 };
 
@@ -45,11 +45,11 @@ const selectStyle = {
 };
 
 const errorStyle = {
-  border: "1px solid #F0D67A",
-  background: "#FDF6DC",
+  border: "1px solid var(--fp-gold-tint-border)",
+  background: "var(--fp-gold-tint-fill)",
   padding: "6px 10px",
   fontSize: 11.5,
-  color: "#8A6D00",
+  color: "var(--fp-status-warning-fg)",
   marginTop: 4,
 };
 
@@ -59,7 +59,7 @@ const ToastMessageWithLink = ({ newProject }) => (
     <Link href={`/experiments/projects/${newProject.uuid}`}>
       <button
         style={{
-          border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+          border: "1px solid var(--fp-blue)", color: "#fff", background: "#1A73B5",
           fontSize: 11, fontWeight: 600, padding: "4px 12px", cursor: "pointer",
         }}
       >
@@ -117,16 +117,16 @@ export default function NewProjectForm() {
 
   return (
     <div style={{ padding: "14px 18px 26px" }}>
-      <h1 style={{ margin: "0 0 14px", fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>New Project</h1>
+      <h1 style={{ margin: "0 0 14px", fontSize: 19, fontWeight: 600, color: "var(--fp-ink)" }}>New Project</h1>
 
       <div style={{
-        border: "1px solid #F0D67A", background: "#FDF6DC", padding: "10px 14px",
-        fontSize: 12, color: "#8A6D00", marginBottom: 18,
+        border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "10px 14px",
+        fontSize: 12, color: "var(--fp-status-warning-fg)", marginBottom: 18,
       }}>
         New projects are <strong>NOT</strong> active when initially created. All new projects require review from FABRIC staff prior to activation.
       </div>
 
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", padding: "18px 20px" }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", padding: "18px 20px" }}>
         <form onSubmit={handleSubmit}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {/* Name */}
@@ -171,7 +171,7 @@ export default function NewProjectForm() {
                     <option key={opt} value={opt}>{opt}</option>
                   ))}
                 </select>
-                <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", fontSize: 10, color: "#9BA3AE" }}>&#9660;</span>
+                <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", fontSize: 10, color: "var(--fp-faint)" }}>&#9660;</span>
               </div>
               {errors.facility && <div style={errorStyle}>{errors.facility}</div>}
             </div>
@@ -209,7 +209,7 @@ export default function NewProjectForm() {
                     <option key={opt} value={opt}>{opt}</option>
                   ))}
                 </select>
-                <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", fontSize: 10, color: "#9BA3AE" }}>&#9660;</span>
+                <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", fontSize: 10, color: "var(--fp-faint)" }}>&#9660;</span>
               </div>
               {errors.is_public && <div style={errorStyle}>{errors.is_public}</div>}
             </div>
@@ -239,7 +239,7 @@ export default function NewProjectForm() {
                 value={data.project_type}
                 onChange={handleChange}
                 disabled={true}
-                style={{ ...inputStyle, background: "#F7F9FB", color: "#9BA3AE", cursor: "not-allowed" }}
+                style={{ ...inputStyle, background: "var(--fp-surface-alt)", color: "var(--fp-faint)", cursor: "not-allowed" }}
               />
               {errors.project_type && <div style={errorStyle}>{errors.project_type}</div>}
             </div>
@@ -251,7 +251,7 @@ export default function NewProjectForm() {
           disabled={isLoading}
           style={{
             display: "inline-flex", alignItems: "center", gap: 6,
-            border: "1px solid #1A73B5",
+            border: "1px solid var(--fp-blue)",
             color: "#fff", background: "#1A73B5",
             fontSize: 12, fontWeight: 600, padding: "0 16px", height: 34,
             cursor: isLoading ? "not-allowed" : "pointer",

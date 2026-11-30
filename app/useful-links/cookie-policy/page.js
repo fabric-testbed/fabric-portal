@@ -3,31 +3,31 @@ import Link from "next/link";
 
 const sectionHeaderStyle = {
   padding: "9px 14px",
-  borderBottom: "1px solid #E2E6EA",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 11.5,
   fontWeight: 600,
   letterSpacing: ".07em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
 };
 
 const sectionBodyStyle = {
   padding: "12px 14px",
   fontSize: 13,
   lineHeight: 1.7,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
 };
 
-const linkStyle = { color: "#1A73B5" };
+const linkStyle = { color: "var(--fp-blue)" };
 
 export default function CookiePolicy() {
   return (
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "14px 18px 40px" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: "#1B3A5C", margin: "0 0 16px" }}>
+      <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--fp-ink)", margin: "0 0 16px" }}>
         FABRIC Portal Cookie Policy
       </h1>
 
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 12 }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", marginBottom: 12 }}>
         <div style={sectionHeaderStyle}>Cookie Details</div>
         <div style={sectionBodyStyle}>
           <p style={{ margin: "0 0 10px" }}>
@@ -38,7 +38,7 @@ export default function CookiePolicy() {
         </div>
       </section>
 
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 12 }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", marginBottom: 12 }}>
         <div style={sectionHeaderStyle}>What is a Cookie?</div>
         <div style={sectionBodyStyle}>
           <p style={{ margin: "0 0 10px" }}>
@@ -53,7 +53,7 @@ export default function CookiePolicy() {
         </div>
       </section>
 
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 12 }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", marginBottom: 12 }}>
         <div style={sectionHeaderStyle}>Consent to Allow Cookies</div>
         <div style={sectionBodyStyle}>
           <p style={{ margin: 0 }}>
@@ -62,7 +62,7 @@ export default function CookiePolicy() {
         </div>
       </section>
 
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 12 }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", marginBottom: 12 }}>
         <div style={sectionHeaderStyle}>What Cookies Do We Use?</div>
         <div style={sectionBodyStyle}>
           <p style={{ margin: "0 0 10px" }}>
@@ -86,7 +86,7 @@ export default function CookiePolicy() {
         </div>
       </section>
 
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 12 }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", marginBottom: 12 }}>
         <div style={sectionHeaderStyle}>Which Information Do We Share?</div>
         <div style={sectionBodyStyle}>
           <p style={{ margin: 0 }}>

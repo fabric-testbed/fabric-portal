@@ -35,7 +35,7 @@ const intro = {
 const labelStyle = {
   fontSize: 12,
   fontWeight: 500,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 2,
   display: "flex",
   alignItems: "center",
@@ -45,21 +45,21 @@ const labelStyle = {
 const inputStyle = {
   width: "100%",
   height: 32,
-  border: "1px solid #E2E6EA",
+  border: "1px solid var(--fp-border)",
   padding: "0 8px",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   outline: "none",
-  background: "#fff",
+  background: "var(--fp-surface)",
 };
 
 const selectStyle = { ...inputStyle, cursor: "pointer" };
 
 const alertStyle = {
   fontSize: 12,
-  color: "#8A6D00",
-  background: "#FDF6DC",
-  border: "1px solid #F0D67A",
+  color: "var(--fp-status-warning-fg)",
+  background: "var(--fp-gold-tint-fill)",
+  border: "1px solid var(--fp-gold-tint-border)",
   padding: "6px 10px",
   marginBottom: 6,
 };
@@ -81,8 +81,8 @@ export default function SideLinks({ onLinkAdd, onCPRemove, selectedCPs, nodes })
       {/* Service type guide table */}
       {linkType !== "" && (
         <div style={{ marginBottom: 10 }}>
-          <div style={{ fontSize: 12, color: "#5A6370", marginBottom: 6 }}>
-            Guide for <strong style={{ color: "#1B3A5C" }}>{linkType}</strong> type Network Service
+          <div style={{ fontSize: 12, color: "var(--fp-muted)", marginBottom: 6 }}>
+            Guide for <strong style={{ color: "var(--fp-ink)" }}>{linkType}</strong> type Network Service
           </div>
           <ServiceTypeTable service={intro[linkType]} />
         </div>
@@ -135,17 +135,17 @@ export default function SideLinks({ onLinkAdd, onCPRemove, selectedCPs, nodes })
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 5,
-                background: "#EAF4FB",
-                border: "1px solid #CFE4F5",
+                background: "var(--fp-blue-tint-fill)",
+                border: "1px solid var(--fp-blue-tint-border)",
                 padding: "4px 8px",
                 fontSize: 11.5,
-                color: "#1B3A5C",
+                color: "var(--fp-ink)",
               }}
             >
               {cp.properties.name}
               <X
                 size={12}
-                style={{ cursor: "pointer", color: "#9BA3AE" }}
+                style={{ cursor: "pointer", color: "var(--fp-faint)" }}
                 onClick={() => onCPRemove(cp.id)}
               />
             </span>

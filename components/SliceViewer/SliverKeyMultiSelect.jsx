@@ -11,7 +11,7 @@ export default function SliverKeyMultiSelect({ keys, selectedKeyIDs, onKeyCheck 
             alignItems: "center",
             gap: 7,
             fontSize: 12,
-            color: "#2D3540",
+            color: "var(--fp-ink-body)",
             cursor: "pointer",
             margin: 0,
           }}

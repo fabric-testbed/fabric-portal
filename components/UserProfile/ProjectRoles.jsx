@@ -85,12 +85,12 @@ function ProjectRoles() {
   };
 
   const renderFlag = (granted) => {
-    const fg = granted ? "#1E7A45" : "#A0322C";
+    const fg = granted ? "var(--fp-status-success-fg)" : "var(--fp-status-error-fg)";
     const iconPath = granted ? "m5 13 4.5 4.5L19 7" : "M18 6 6 18M6 6l12 12";
     const text = granted ? "Yes" : "No";
     return (
       <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2.2">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{ stroke: fg }} strokeWidth="2.2">
           <path d={iconPath} />
         </svg>
         <span style={{ fontSize: 11, color: fg }}>{text}</span>
@@ -103,17 +103,17 @@ function ProjectRoles() {
     fontWeight: 600,
     letterSpacing: ".08em",
     textTransform: "uppercase",
-    color: "#9BA3AE",
+    color: "var(--fp-faint)",
     padding: "9px 14px",
-    background: "#F7F9FB",
-    borderBottom: "1px solid #E2E6EA",
+    background: "var(--fp-surface-alt)",
+    borderBottom: "1px solid var(--fp-border)",
     whiteSpace: "nowrap",
   };
 
   if (showSpinner) {
     return (
       <div>
-        <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C", marginBottom: 8 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "var(--fp-ink)", marginBottom: 8 }}>
           Project roles
         </div>
         <SpinnerWithText text={"Loading project roles..."} />
@@ -124,10 +124,10 @@ function ProjectRoles() {
   if (!hasAnyProjects) {
     return (
       <div>
-        <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C", marginBottom: 8 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "var(--fp-ink)", marginBottom: 8 }}>
           Project roles
         </div>
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C", lineHeight: 1.6 }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)", lineHeight: 1.6 }}>
           We could not find your project. If you meet the{" "}
           <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer">
             FABRIC Project Lead Policy
@@ -144,7 +144,7 @@ function ProjectRoles() {
   return (
     <div>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <span style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C" }}>
+        <span style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "var(--fp-ink)" }}>
           Project roles
         </span>
         <div style={{ display: "flex", flex: "1 1 320px", minWidth: 0 }}>
@@ -158,11 +158,11 @@ function ProjectRoles() {
               flex: "1 1 0",
               minWidth: 0,
               height: 30,
-              border: "1px solid #E2E6EA",
+              border: "1px solid var(--fp-border)",
               borderRight: 0,
-              background: "#fff",
+              background: "var(--fp-surface)",
               fontSize: 12,
-              color: "#2D3540",
+              color: "var(--fp-ink-body)",
               padding: "0 10px",
               outline: "none",
             }}
@@ -171,9 +171,9 @@ function ProjectRoles() {
             type="button"
             onClick={handleProjectsSearch}
             style={{
-              background: "#fff",
-              border: "1px solid #1A73B5",
-              color: "#1A73B5",
+              background: "var(--fp-surface)",
+              border: "1px solid var(--fp-blue)",
+              color: "var(--fp-blue)",
               fontSize: 11.5,
               fontWeight: 600,
               padding: "0 14px",
@@ -184,10 +184,10 @@ function ProjectRoles() {
             Search
           </button>
         </div>
-        <span style={{ fontSize: 11.5, color: "#5A6370" }}>{projectsCount} results.</span>
+        <span style={{ fontSize: 11.5, color: "var(--fp-muted)" }}>{projectsCount} results.</span>
       </div>
 
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>
@@ -206,22 +206,22 @@ function ProjectRoles() {
                 : project.description;
               return (
                 <tr key={`project-role-${index}`}>
-                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5", fontSize: 12, fontWeight: 500, lineHeight: 1.4 }}>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--fp-border-soft)", fontSize: 12, fontWeight: 500, lineHeight: 1.4 }}>
                     <Link href={`/projects/${project.uuid}`}>{project.name}</Link>
                   </td>
-                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5", fontSize: 11.5, color: "#2D3540", lineHeight: 1.5 }}>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--fp-border-soft)", fontSize: 11.5, color: "var(--fp-ink-body)", lineHeight: 1.5 }}>
                     {desc}
                   </td>
-                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5", fontSize: 11.5, color: "#5A6370" }}>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--fp-border-soft)", fontSize: 11.5, color: "var(--fp-muted)" }}>
                     {project.facility}
                   </td>
-                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5" }}>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--fp-border-soft)" }}>
                     {renderFlag(project.memberships.is_member)}
                   </td>
-                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5" }}>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--fp-border-soft)" }}>
                     {renderFlag(project.memberships.is_owner)}
                   </td>
-                  <td style={{ padding: "10px 14px", borderBottom: "1px solid #F0F2F5" }}>
+                  <td style={{ padding: "10px 14px", borderBottom: "1px solid var(--fp-border-soft)" }}>
                     {renderFlag(project.memberships.is_token_holder)}
                   </td>
                 </tr>
@@ -230,7 +230,7 @@ function ProjectRoles() {
           </tbody>
         </table>
         {projectsCount === 0 && (
-          <div style={{ padding: "14px", textAlign: "center", fontSize: 12, color: "#9BA3AE" }}>
+          <div style={{ padding: "14px", textAlign: "center", fontSize: 12, color: "var(--fp-faint)" }}>
             No projects found matching your search.
           </div>
         )}

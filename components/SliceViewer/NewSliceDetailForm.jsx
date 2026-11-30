@@ -7,7 +7,7 @@ import { Info, ChevronUp, ChevronDown } from "lucide-react";
 const labelStyle = {
   fontSize: 12,
   fontWeight: 500,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 2,
   display: "block",
 };
@@ -15,26 +15,26 @@ const labelStyle = {
 const inputStyle = {
   width: "100%",
   height: 32,
-  border: "1px solid #E2E6EA",
+  border: "1px solid var(--fp-border)",
   padding: "0 8px",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   outline: "none",
-  background: "#fff",
+  background: "var(--fp-surface)",
 };
 
 const disabledInputStyle = {
   ...inputStyle,
-  background: "#F7F9FB",
-  color: "#5A6370",
+  background: "var(--fp-surface-alt)",
+  color: "var(--fp-muted)",
   cursor: "not-allowed",
 };
 
 const alertStyle = {
   fontSize: 12,
-  color: "#8A6D00",
-  background: "#FDF6DC",
-  border: "1px solid #F0D67A",
+  color: "var(--fp-status-warning-fg)",
+  background: "var(--fp-gold-tint-fill)",
+  border: "1px solid var(--fp-gold-tint-border)",
   padding: "6px 10px",
   margin: "6px 0",
 };
@@ -73,9 +73,9 @@ const btnSelect = {
 };
 
 const btnToggle = {
-  border: "1px solid #1A73B5",
-  color: "#1A73B5",
-  background: "#fff",
+  border: "1px solid var(--fp-blue)",
+  color: "var(--fp-blue)",
+  background: "var(--fp-surface)",
   width: 32,
   height: 32,
   display: "flex",
@@ -210,7 +210,7 @@ export default function NewSliceDetailForm({ data, nodes, links, selectedCPs, on
         {/* Empty state */}
         {(!data || !data.properties) && nodes.length > 0 && (
           <div style={{ padding: "8px 12px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#5A6370" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--fp-muted)" }}>
               <Info size={15} color="#9BA3AE" />
               Click an element on the topology to view details or make changes.
             </div>

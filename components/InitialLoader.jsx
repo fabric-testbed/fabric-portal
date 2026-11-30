@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { ToastContainer } from "react-toastify";
+import { useTheme } from "@/lib/theme/ThemeContext";
 import CookieConsent from "react-cookie-consent";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -12,6 +13,7 @@ import SessionTimeoutModal from "@/components/Modals/SessionTimeoutModal";
 export default function InitialLoader({ children, loaderData }) {
   const { userStatus, userName, userEmail, globalRoles, isLoading } = useAuth();
   const { showModal1, showModal2, startTimers } = useSessionTimeout();
+  const { resolvedTheme } = useTheme();
   const [activeNotices, setActiveNotices] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -70,7 +72,7 @@ export default function InitialLoader({ children, loaderData }) {
           ? React.cloneElement(child, { loaderData })
           : child
       )}
-      <ToastContainer position="top-right" autoClose={10000} />
+      <ToastContainer position="top-right" autoClose={10000} theme={resolvedTheme} />
       <CookieConsent
         location="bottom"
         buttonText="OK"

@@ -9,22 +9,22 @@ import { useUserPage } from "../UserContext";
 
 const thStyle = {
   padding: "9px 14px",
-  background: "#F7F9FB",
-  borderBottom: "1px solid #E2E6EA",
+  background: "var(--fp-surface-alt)",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 10,
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
+  color: "var(--fp-faint)",
   whiteSpace: "nowrap",
   cursor: "pointer",
 };
 
 const tdStyle = {
   padding: "10px 14px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
 };
 
 export default function UserPublicationsPage() {
@@ -59,7 +59,7 @@ export default function UserPublicationsPage() {
   };
 
   const getSortIcon = (field) => {
-    if (sortField !== field) return <ArrowUpDown size={12} style={{ marginLeft: 4, color: "#9BA3AE" }} />;
+    if (sortField !== field) return <ArrowUpDown size={12} style={{ marginLeft: 4, color: "var(--fp-faint)" }} />;
     return sortDir === "asc"
       ? <ArrowUp size={12} style={{ marginLeft: 4 }} />
       : <ArrowDown size={12} style={{ marginLeft: 4 }} />;
@@ -85,9 +85,9 @@ export default function UserPublicationsPage() {
   }
 
   const trackerLink = (
-    <div style={{ marginBottom: 10, fontSize: 12, color: "#5A6370" }}>
+    <div style={{ marginBottom: 10, fontSize: 12, color: "var(--fp-muted)" }}>
       Used FABRIC in your research?{" "}
-      <a href="https://publications.fabric-testbed.net/" target="_blank" rel="noopener noreferrer" style={{ color: "#1A73B5", fontWeight: 500 }}>
+      <a href="https://publications.fabric-testbed.net/" target="_blank" rel="noopener noreferrer" style={{ color: "var(--fp-blue)", fontWeight: 500 }}>
         Submit your publication <ExternalLink size={11} style={{ marginLeft: 2, verticalAlign: "middle" }} />
       </a>
     </div>
@@ -97,15 +97,15 @@ export default function UserPublicationsPage() {
     <div>
       {trackerLink}
       {publications.length === 0 ? (
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
           No publications found.
         </div>
       ) : (
         <div>
-          <div style={{ textAlign: "right", fontSize: 12, color: "#5A6370", marginBottom: 8 }}>
+          <div style={{ textAlign: "right", fontSize: 12, color: "var(--fp-muted)", marginBottom: 8 }}>
             Displaying <strong>{publications.length}</strong> publications
           </div>
-          <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+          <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
@@ -135,7 +135,7 @@ export default function UserPublicationsPage() {
                     <tr key={pub.uuid}>
                       <td style={{ ...tdStyle, fontWeight: 500 }}>
                         {pub.link ? (
-                          <a href={pub.link} target="_blank" rel="noopener noreferrer" style={{ color: "#1A73B5" }}>
+                          <a href={pub.link} target="_blank" rel="noopener noreferrer" style={{ color: "var(--fp-blue)" }}>
                             {pub.title} <ExternalLink size={12} style={{ marginLeft: 2 }} />
                           </a>
                         ) : (
@@ -143,11 +143,11 @@ export default function UserPublicationsPage() {
                         )}
                       </td>
                       <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{pub.year}</td>
-                      <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{authors}</td>
-                      <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{pub.venue}</td>
+                      <td style={{ ...tdStyle, fontSize: 11.5, color: "var(--fp-muted)" }}>{authors}</td>
+                      <td style={{ ...tdStyle, fontSize: 11.5, color: "var(--fp-muted)" }}>{pub.venue}</td>
                       <td style={{ ...tdStyle, fontWeight: 500 }}>
                         {pub.project_uuid ? (
-                          <a href={`/experiments/projects/${pub.project_uuid}#info`} style={{ color: "#1A73B5" }}>
+                          <a href={`/experiments/projects/${pub.project_uuid}#info`} style={{ color: "var(--fp-blue)" }}>
                             {pub.project_name} <ExternalLink size={12} style={{ marginLeft: 2 }} />
                           </a>
                         ) : (

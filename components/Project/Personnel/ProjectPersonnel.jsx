@@ -7,7 +7,7 @@ const sectionHeader = {
   fontWeight: 600,
   letterSpacing: ".07em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
 };
 
 const ProjectPersonnel = ({ canUpdate, personnelType, users, isFO, onUpdateUsers }) => {
@@ -22,11 +22,11 @@ const ProjectPersonnel = ({ canUpdate, personnelType, users, isFO, onUpdateUsers
       )}
 
       {users.length > 0 && (
-        <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginTop: 16 }}>
+        <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", marginTop: 16 }}>
           <div style={{
             padding: "10px 14px",
-            borderBottom: "1px solid #E2E6EA",
-            background: "#F7F9FB",
+            borderBottom: "1px solid var(--fp-border)",
+            background: "var(--fp-surface-alt)",
           }}>
             <span style={sectionHeader}>
               {canUpdate ? `Manage ${personnelType}` : `View ${personnelType}`}
@@ -47,7 +47,7 @@ const ProjectPersonnel = ({ canUpdate, personnelType, users, isFO, onUpdateUsers
       )}
 
       {users.length === 0 && !canUpdate && (
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
           {`This project has no ${personnelType}.`}
         </div>
       )}

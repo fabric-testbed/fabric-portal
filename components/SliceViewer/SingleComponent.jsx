@@ -6,7 +6,7 @@ import { Plus, X, HelpCircle } from "lucide-react";
 const labelStyle = {
   fontSize: 12,
   fontWeight: 500,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 2,
   display: "flex",
   alignItems: "center",
@@ -16,12 +16,12 @@ const labelStyle = {
 const inputStyle = {
   width: "100%",
   height: 32,
-  border: "1px solid #E2E6EA",
+  border: "1px solid var(--fp-border)",
   padding: "0 8px",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   outline: "none",
-  background: "#fff",
+  background: "var(--fp-surface)",
 };
 
 const selectStyle = {
@@ -31,16 +31,16 @@ const selectStyle = {
 
 const disabledInputStyle = {
   ...inputStyle,
-  background: "#F7F9FB",
-  color: "#5A6370",
+  background: "var(--fp-surface-alt)",
+  color: "var(--fp-muted)",
   cursor: "not-allowed",
 };
 
 const alertStyle = {
   fontSize: 12,
-  color: "#8A6D00",
-  background: "#FDF6DC",
-  border: "1px solid #F0D67A",
+  color: "var(--fp-status-warning-fg)",
+  background: "var(--fp-gold-tint-fill)",
+  border: "1px solid var(--fp-gold-tint-border)",
   padding: "6px 10px",
   margin: "4px 0",
 };
@@ -158,8 +158,8 @@ export default function SingleComponent({ component, onSliceComponentAdd, onSlic
               onClick={handleComponentAdd}
               style={{
                 border: "1px solid #1E7A45",
-                color: "#1E7A45",
-                background: "#fff",
+                color: "var(--fp-status-success-fg)",
+                background: "var(--fp-surface)",
                 width: 32,
                 height: 32,
                 display: "flex",
@@ -175,9 +175,9 @@ export default function SingleComponent({ component, onSliceComponentAdd, onSlic
           {componentModel !== "" && (
             <div style={{
               fontSize: 11,
-              color: "#5A6370",
-              background: "#F7F9FB",
-              border: "1px solid #E2E6EA",
+              color: "var(--fp-muted)",
+              background: "var(--fp-surface-alt)",
+              border: "1px solid var(--fp-border)",
               padding: "4px 8px",
               marginTop: 4,
             }}>
@@ -209,7 +209,7 @@ export default function SingleComponent({ component, onSliceComponentAdd, onSlic
             style={{
               border: "1px solid #D9534F",
               color: "#D9534F",
-              background: "#fff",
+              background: "var(--fp-surface)",
               width: 32,
               height: 32,
               display: "flex",

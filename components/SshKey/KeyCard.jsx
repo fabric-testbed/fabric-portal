@@ -23,13 +23,13 @@ const handleDelete = async (uuid, type) => {
 };
 
 const getExpiryTag = (expiresOn) => {
-  if (!expiresOn) return { label: "active", fg: "#1E7A45", bg: "#E7F4EC" };
+  if (!expiresOn) return { label: "active", fg: "var(--fp-status-success-fg)", bg: "var(--fp-status-success-bg)" };
   const now = new Date();
   const exp = new Date(expiresOn);
   const daysLeft = (exp - now) / (1000 * 60 * 60 * 24);
-  if (daysLeft < 0) return { label: "expired", fg: "#A0322C", bg: "#FBEDEC" };
-  if (daysLeft < 30) return { label: "expires soon", fg: "#8A6D00", bg: "#FDF6DC" };
-  return { label: "active", fg: "#1E7A45", bg: "#E7F4EC" };
+  if (daysLeft < 0) return { label: "expired", fg: "var(--fp-status-error-fg)", bg: "var(--fp-danger-tint-fill)" };
+  if (daysLeft < 30) return { label: "expires soon", fg: "var(--fp-status-warning-fg)", bg: "var(--fp-gold-tint-fill)" };
+  return { label: "active", fg: "var(--fp-status-success-fg)", bg: "var(--fp-status-success-bg)" };
 };
 
 const KeyCard = ({ data, disableKeyDelete }) => {
@@ -45,8 +45,8 @@ const KeyCard = ({ data, disableKeyDelete }) => {
 
   return (
     <section style={{
-      border: "1px solid #D5DCE4",
-      background: "#fff",
+      border: "1px solid var(--fp-border-strong)",
+      background: "var(--fp-surface)",
       boxShadow: "0 1px 2px rgba(27,58,92,.06)",
     }}>
       {/* Header */}
@@ -54,15 +54,15 @@ const KeyCard = ({ data, disableKeyDelete }) => {
         display: "flex",
         alignItems: "center",
         gap: 8,
-        background: "#F7F9FB",
-        borderBottom: "1px solid #E2E6EA",
+        background: "var(--fp-surface-alt)",
+        borderBottom: "1px solid var(--fp-border)",
         padding: "9px 14px",
       }}>
         <Key size={14} color="#1A73B5" strokeWidth={1.6} style={{ flex: "0 0 14px" }} />
         <span style={{
           fontSize: 13,
           fontWeight: 600,
-          color: "#1B3A5C",
+          color: "var(--fp-ink)",
           overflow: "hidden",
           textOverflow: "ellipsis",
           whiteSpace: "nowrap",
@@ -92,11 +92,11 @@ const KeyCard = ({ data, disableKeyDelete }) => {
       }}>
         {rows.map((row, i) => (
           <React.Fragment key={i}>
-            <span style={{ color: "#9BA3AE" }}>{row.label}</span>
+            <span style={{ color: "var(--fp-faint)" }}>{row.label}</span>
             <span style={{
               fontFamily: row.mono ? "'JetBrains Mono', monospace" : "inherit",
               fontSize: row.small ? 10.5 : undefined,
-              color: row.small ? "#5A6370" : "#2D3540",
+              color: row.small ? "var(--fp-muted)" : "var(--fp-ink-body)",
               wordBreak: row.small ? "break-all" : undefined,
             }}>
               {row.value}
@@ -117,8 +117,8 @@ const KeyCard = ({ data, disableKeyDelete }) => {
             alignItems: "center",
             gap: 6,
             background: "transparent",
-            border: "1px solid #9BC4E2",
-            color: "#1A73B5",
+            border: "1px solid var(--fp-blue-tint-border)",
+            color: "var(--fp-blue)",
             fontSize: 11,
             fontWeight: 600,
             padding: "5px 9px",
@@ -140,7 +140,7 @@ const KeyCard = ({ data, disableKeyDelete }) => {
               alignItems: "center",
               gap: 6,
               background: "transparent",
-              border: "1px solid #E8B4B1",
+              border: "1px solid var(--fp-danger-tint-border)",
               color: "#D9534F",
               fontSize: 11,
               fontWeight: 600,

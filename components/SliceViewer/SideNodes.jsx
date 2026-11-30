@@ -43,7 +43,7 @@ const osImageToAbbr = {
 const labelStyle = {
   fontSize: 11,
   fontWeight: 500,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 1,
   display: "flex",
   alignItems: "center",
@@ -53,28 +53,28 @@ const labelStyle = {
 const inputStyle = {
   width: "100%",
   height: 28,
-  border: "1px solid #E2E6EA",
+  border: "1px solid var(--fp-border)",
   padding: "0 8px",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   outline: "none",
-  background: "#fff",
+  background: "var(--fp-surface)",
 };
 
 const selectStyle = { ...inputStyle, cursor: "pointer" };
 
 const disabledSelectStyle = {
   ...inputStyle,
-  background: "#F7F9FB",
-  color: "#5A6370",
+  background: "var(--fp-surface-alt)",
+  color: "var(--fp-muted)",
   cursor: "not-allowed",
 };
 
 const alertStyle = {
   fontSize: 11,
-  color: "#8A6D00",
-  background: "#FDF6DC",
-  border: "1px solid #F0D67A",
+  color: "var(--fp-status-warning-fg)",
+  background: "var(--fp-gold-tint-fill)",
+  border: "1px solid var(--fp-gold-tint-border)",
   padding: "4px 8px",
   marginBottom: 4,
 };
@@ -84,7 +84,7 @@ const sectionLabelStyle = {
   fontWeight: 600,
   letterSpacing: ".06em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 4,
 };
 
@@ -94,10 +94,10 @@ const reactSelectStyles = {
     minHeight: 28,
     height: 28,
     fontSize: 12,
-    borderColor: "#E2E6EA",
+    borderColor: "var(--fp-border)",
     borderRadius: 0,
     boxShadow: "none",
-    "&:hover": { borderColor: "#1A73B5" },
+    "&:hover": { borderColor: "var(--fp-blue)" },
   }),
   valueContainer: (base) => ({ ...base, padding: "0 8px" }),
   input: (base) => ({ ...base, margin: 0, padding: 0 }),
@@ -106,8 +106,8 @@ const reactSelectStyles = {
     ...base,
     fontSize: 12,
     padding: "6px 10px",
-    backgroundColor: state.isSelected ? "#1A73B5" : state.isFocused ? "#EAF4FB" : "#fff",
-    color: state.isSelected ? "#fff" : "#2D3540",
+    backgroundColor: state.isSelected ? "#1A73B5" : state.isFocused ? "var(--fp-blue-tint-fill)" : "var(--fp-surface)",
+    color: state.isSelected ? "#fff" : "var(--fp-ink-body)",
   }),
   menu: (base) => ({ ...base, borderRadius: 0 }),
   menuPortal: (base) => ({ ...base, zIndex: 9999 }),
@@ -279,7 +279,7 @@ export default function SideNodes({ resources, nodes, projectTags, facilityPorts
                   href={`/resources/sites/${selectedSiteOption.value}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ color: "#1A73B5", textDecoration: "none", fontSize: 12, fontWeight: 500 }}
+                  style={{ color: "var(--fp-blue)", textDecoration: "none", fontSize: 12, fontWeight: 500 }}
                 >
                   {selectedSiteOption.value}
                   {sitesNameMapping.acronymToLongName[selectedSiteOption.value] &&
@@ -311,14 +311,14 @@ export default function SideNodes({ resources, nodes, projectTags, facilityPorts
           <button
             type="button"
             onClick={() => setShowResources(!showResources)}
-            style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 500, color: "#1A73B5", display: "flex", alignItems: "center", gap: 3, marginBottom: 6 }}
+            style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 500, color: "var(--fp-blue)", display: "flex", alignItems: "center", gap: 3, marginBottom: 6 }}
           >
             {showResources ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
             {showResources ? "Hide" : "Show"} Resources
           </button>
 
           {/* Node form */}
-          <div style={{ background: "#F7F9FB", border: "1px solid #E2E6EA", padding: "6px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
+          <div style={{ background: "var(--fp-surface-alt)", border: "1px solid var(--fp-border)", padding: "6px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
             {/* Row 1: Site + Node Type + Node Name */}
             <div style={{ display: "grid", gridTemplateColumns: nodeType === "Facility" ? "1fr 1fr 2fr" : "1fr 1fr 2fr", gap: 6 }}>
               <div>
@@ -473,7 +473,7 @@ export default function SideNodes({ resources, nodes, projectTags, facilityPorts
 
           {/* Components section (VM only) */}
           {nodeType === "VM" && (
-            <div style={{ background: "#F7F9FB", border: "1px solid #E2E6EA", borderTop: 0, padding: "6px 10px" }}>
+            <div style={{ background: "var(--fp-surface-alt)", border: "1px solid var(--fp-border)", borderTop: 0, padding: "6px 10px" }}>
               <SingleComponent
                 addedComponents={nodeComponents}
                 onSliceComponentAdd={handleSliceComponentAdd}

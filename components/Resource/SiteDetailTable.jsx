@@ -3,7 +3,7 @@ import React from "react";
 const COMPONENT_TYPES = ["GPU", "NVME", "SmartNIC", "SharedNIC", "FPGA", "Switch"];
 
 function barColor(used, total) {
-  if (total === 0) return "#F0F2F5";
+  if (total === 0) return "var(--fp-status-neutral-bg)";
   const pct = Math.round((used / total) * 100);
   if (pct > 90) return "#D9534F";
   if (pct > 70) return "#F5C518";
@@ -15,7 +15,7 @@ function OverlayBar({ free, total }) {
   const used = total - free;
   const pct = total > 0 ? Math.round((used / total) * 100) : 0;
   const barWidth = pct === 0 ? 100 : pct;
-  const fillColor = pct === 0 ? "#E7F4EC" : barColor(used, total);
+  const fillColor = pct === 0 ? "var(--fp-status-success-bg)" : barColor(used, total);
   return (
     <span className="sd-overlay-bar">
       <span className="sd-overlay-bar-fill" style={{ width: `${barWidth}%`, background: fillColor }} />

@@ -10,8 +10,8 @@ function ArtifactManager() {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "flex-end", gap: 14, marginBottom: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>Artifact Manager</h1>
-          <p style={{ margin: "3px 0 0", fontSize: 11.5, color: "#9BA3AE" }}>Share and reproduce FABRIC research artifacts</p>
+          <h1 style={{ margin: 0, fontSize: 19, fontWeight: 600, color: "var(--fp-ink)" }}>Artifact Manager</h1>
+          <p style={{ margin: "3px 0 0", fontSize: 11.5, color: "var(--fp-faint)" }}>Share and reproduce FABRIC research artifacts</p>
         </div>
         <div style={{ flex: 1 }} />
         <a
@@ -23,8 +23,8 @@ function ArtifactManager() {
             alignItems: "center",
             gap: 7,
             background: "transparent",
-            border: "1px solid #1A73B5",
-            color: "#1A73B5",
+            border: "1px solid var(--fp-blue)",
+            color: "var(--fp-blue)",
             fontSize: 12,
             fontWeight: 600,
             padding: "0 12px",
@@ -40,12 +40,12 @@ function ArtifactManager() {
 
       {/* Info banner */}
       <div style={{
-        border: "1px solid #CFE4F5",
-        background: "#EAF4FB",
+        border: "1px solid var(--fp-blue-tint-border)",
+        background: "var(--fp-blue-tint-fill)",
         padding: "11px 14px",
         marginBottom: 12,
         fontSize: 12,
-        color: "#1B3A5C",
+        color: "var(--fp-ink)",
         lineHeight: 1.55,
       }}>
         Artifact Manager is a platform for sharing and reproducing FABRIC research artifacts.

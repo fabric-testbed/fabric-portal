@@ -3,28 +3,28 @@ const thStyle = {
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
-  background: "#F7F9FB",
+  color: "var(--fp-faint)",
+  background: "var(--fp-surface-alt)",
   padding: "7px 10px",
-  borderBottom: "2px solid #E2E6EA",
+  borderBottom: "2px solid var(--fp-border)",
   textAlign: "left",
 };
 
 const tdStyle = {
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   padding: "7px 10px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   verticalAlign: "top",
 };
 
 const ErrorMessageAccordion = ({ state, errors }) => {
   return (
-    <div style={{ fontSize: 12, color: "#8A6D00", background: "#FDF6DC", border: "1px solid #F0D67A", padding: "10px 12px", marginBottom: 10 }}>
+    <div style={{ fontSize: 12, color: "var(--fp-status-warning-fg)", background: "var(--fp-gold-tint-fill)", border: "1px solid var(--fp-gold-tint-border)", padding: "10px 12px", marginBottom: 10 }}>
       <div style={{ fontWeight: 600, marginBottom: 8 }}>
         This slice is in <strong>{state}</strong> state due to the following errors.
       </div>
-      <div style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+      <div style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>

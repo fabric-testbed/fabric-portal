@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { AuthProvider } from "@/lib/auth/AuthContext";
+import { ThemeProvider } from "@/lib/theme/ThemeContext";
 import AppShell from "./layout/AppShell";
 
 const AppContent = dynamic(
@@ -13,11 +14,13 @@ const Chatbot = dynamic(() => import("./common/Chatbot"), { ssr: false });
 
 export default function ClientOnlyLoader({ children }) {
   return (
-    <AuthProvider>
-      <AppShell>
-        <AppContent>{children}</AppContent>
-      </AppShell>
-      <Chatbot />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppShell>
+          <AppContent>{children}</AppContent>
+        </AppShell>
+        <Chatbot />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

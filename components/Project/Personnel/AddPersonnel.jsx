@@ -10,7 +10,7 @@ const sectionHeader = {
   fontWeight: 600,
   letterSpacing: ".07em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
 };
 
 const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
@@ -120,8 +120,8 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
   const modeTabStyle = (isActive) => ({
     background: "transparent",
     border: "none",
-    borderBottom: isActive ? "2px solid #1A73B5" : "2px solid transparent",
-    color: isActive ? "#1B3A5C" : "#5A6370",
+    borderBottom: isActive ? "2px solid var(--fp-blue)" : "2px solid transparent",
+    color: isActive ? "var(--fp-ink)" : "var(--fp-muted)",
     fontSize: 12,
     fontWeight: isActive ? 600 : 400,
     padding: "6px 12px",
@@ -129,11 +129,11 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
   });
 
   return (
-    <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+    <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)" }}>
       <div style={{
         padding: "10px 14px",
-        borderBottom: "1px solid #E2E6EA",
-        background: "#F7F9FB",
+        borderBottom: "1px solid var(--fp-border)",
+        background: "var(--fp-surface-alt)",
       }}>
         <span style={sectionHeader}>Add {personnelType}</span>
       </div>
@@ -144,7 +144,7 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
             <div style={{ display: "flex" }}>
               <div style={{
                 display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
-                height: 34, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+                height: 34, border: "1px solid var(--fp-border)", borderRight: 0, background: "var(--fp-surface)", padding: "0 10px",
               }}>
                 <input
                   type="text"
@@ -152,13 +152,13 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
                   placeholder={`Search by name/email (at least 4 letters) or UUID to add ${personnelType}...`}
                   onChange={(e) => handleInputChange(e.currentTarget.value)}
                   onKeyDown={raiseInputKeyDown}
-                  style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+                  style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "var(--fp-ink-body)", background: "transparent" }}
                 />
               </div>
               <button
                 onClick={() => handleSearch(searchInput)}
                 style={{
-                  background: "#fff", border: "1px solid #1A73B5", color: "#1A73B5",
+                  background: "var(--fp-surface)", border: "1px solid var(--fp-blue)", color: "var(--fp-blue)",
                   fontSize: 12, fontWeight: 600, padding: "0 12px", height: 34, cursor: "pointer",
                   display: "flex", alignItems: "center",
                 }}
@@ -167,25 +167,25 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
               </button>
             </div>
             {warningMessage && (
-              <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "8px 12px", fontSize: 12, color: "#8A6D00" }}>
+              <div style={{ border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "8px 12px", fontSize: 12, color: "var(--fp-status-warning-fg)" }}>
                 {warningMessage}
               </div>
             )}
             {searchResults.length > 0 && (
-              <div style={{ border: "1px solid #E2E6EA", background: "#fff", maxHeight: 200, overflowY: "auto" }}>
+              <div style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", maxHeight: 200, overflowY: "auto" }}>
                 {searchResults.map((user, index) => (
                   <div
                     key={`search-user-result-${index}`}
                     style={{
                       display: "flex", justifyContent: "space-between", alignItems: "center",
-                      padding: "8px 12px", borderBottom: "1px solid #F0F2F5", fontSize: 12, color: "#2D3540",
+                      padding: "8px 12px", borderBottom: "1px solid var(--fp-border-soft)", fontSize: 12, color: "var(--fp-ink-body)",
                     }}
                   >
                     <span>{user.email ? `${user.name} (${user.email})` : user.name}</span>
                     <button
                       onClick={() => handleAddUser(user)}
                       style={{
-                        border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                        border: "1px solid var(--fp-blue)", color: "var(--fp-blue)", background: "var(--fp-surface)",
                         fontSize: 11, padding: "2px 8px", cursor: "pointer", display: "flex", alignItems: "center",
                       }}
                     >
@@ -201,7 +201,7 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
         {/* Search / Batch Upload for Project Members */}
         {personnelType === "Project Members" && (
           <div>
-            <div style={{ display: "flex", gap: 2, borderBottom: "1px solid #E2E6EA", marginBottom: 12 }}>
+            <div style={{ display: "flex", gap: 2, borderBottom: "1px solid var(--fp-border)", marginBottom: 12 }}>
               <button onClick={() => setAddMode("search")} style={modeTabStyle(addMode === "search")}>Search</button>
               <button onClick={() => setAddMode("batch")} style={modeTabStyle(addMode === "batch")}>Batch Upload</button>
             </div>
@@ -211,7 +211,7 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
                 <div style={{ display: "flex" }}>
                   <div style={{
                     display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
-                    height: 34, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+                    height: 34, border: "1px solid var(--fp-border)", borderRight: 0, background: "var(--fp-surface)", padding: "0 10px",
                   }}>
                     <input
                       type="text"
@@ -219,13 +219,13 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
                       placeholder={`Search by name/email (at least 4 letters) or UUID to add ${personnelType}...`}
                       onChange={(e) => handleInputChange(e.currentTarget.value)}
                       onKeyDown={raiseInputKeyDown}
-                      style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+                      style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "var(--fp-ink-body)", background: "transparent" }}
                     />
                   </div>
                   <button
                     onClick={() => handleSearch(searchInput)}
                     style={{
-                      background: "#1A73B5", border: "1px solid #1A73B5", color: "#fff",
+                      background: "#1A73B5", border: "1px solid var(--fp-blue)", color: "#fff",
                       fontSize: 12, fontWeight: 600, padding: "0 12px", height: 34, cursor: "pointer",
                       display: "flex", alignItems: "center",
                     }}
@@ -234,25 +234,25 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
                   </button>
                 </div>
                 {warningMessage && (
-                  <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "8px 12px", fontSize: 12, color: "#8A6D00" }}>
+                  <div style={{ border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "8px 12px", fontSize: 12, color: "var(--fp-status-warning-fg)" }}>
                     {warningMessage}
                   </div>
                 )}
                 {searchResults.length > 0 && (
-                  <div style={{ border: "1px solid #E2E6EA", background: "#fff", maxHeight: 200, overflowY: "auto" }}>
+                  <div style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", maxHeight: 200, overflowY: "auto" }}>
                     {searchResults.map((user, index) => (
                       <div
                         key={`search-user-result-${index}`}
                         style={{
                           display: "flex", justifyContent: "space-between", alignItems: "center",
-                          padding: "8px 12px", borderBottom: "1px solid #F0F2F5", fontSize: 12, color: "#2D3540",
+                          padding: "8px 12px", borderBottom: "1px solid var(--fp-border-soft)", fontSize: 12, color: "var(--fp-ink-body)",
                         }}
                       >
                         <span>{user.email ? `${user.name} (${user.email})` : user.name}</span>
                         <button
                           onClick={() => handleAddUser(user)}
                           style={{
-                            border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+                            border: "1px solid var(--fp-blue)", color: "var(--fp-blue)", background: "var(--fp-surface)",
                             fontSize: 11, padding: "2px 8px", cursor: "pointer", display: "flex", alignItems: "center",
                           }}
                         >
@@ -268,7 +268,7 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
             {addMode === "batch" && (
               <div>
                 {!searchCompleted && !showSpinner && (
-                  <div style={{ border: "1px solid #E2E6EA", background: "#F7F9FB", padding: 12, marginBottom: 8 }}>
+                  <div style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface-alt)", padding: 12, marginBottom: 8 }}>
                     <Dropfile
                       onFileDrop={handleFileDrop}
                       accept={{ 'text/csv': [".csv"] }}
@@ -280,8 +280,8 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
                 {showSpinner && !searchCompleted && <SpinnerWithText text={"Uploading users..."} />}
                 {usersFailedToFind.length > 0 && (
                   <div style={{
-                    border: "1px solid #F0D67A", background: "#FDF6DC", padding: "10px 14px",
-                    fontSize: 12, color: "#8A6D00", maxHeight: 200, overflowY: "auto", marginBottom: 8,
+                    border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "10px 14px",
+                    fontSize: 12, color: "var(--fp-status-warning-fg)", maxHeight: 200, overflowY: "auto", marginBottom: 8,
                   }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
                       <AlertTriangle size={14} />
@@ -302,8 +302,8 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
         {/* Success message after batch upload */}
         {searchCompleted && !showSpinner && (
           <div style={{
-            border: "1px solid #B8E6C8", background: "#E7F4EC", padding: "9px 12px",
-            fontSize: 12, color: "#1E7A45", display: "flex", alignItems: "center", gap: 6, marginTop: 8,
+            border: "1px solid var(--fp-status-success-bg)", background: "var(--fp-status-success-bg)", padding: "9px 12px",
+            fontSize: 12, color: "var(--fp-status-success-fg)", display: "flex", alignItems: "center", gap: 6, marginTop: 8,
           }}>
             <Check size={14} />
             Users below are uploaded successfully! Please click the <strong style={{ margin: "0 3px" }}>Add</strong> button to complete adding to project members.
@@ -318,14 +318,14 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
                 key={`user-to-add-${index}`}
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 5,
-                  background: "#EAF4FB", border: "1px solid #CFE4F5",
-                  padding: "4px 8px", fontSize: 11.5, color: "#1B3A5C",
+                  background: "var(--fp-blue-tint-fill)", border: "1px solid var(--fp-blue-tint-border)",
+                  padding: "4px 8px", fontSize: 11.5, color: "var(--fp-ink)",
                 }}
               >
                 {user.email ? `${user.name} (${user.email})` : user.name}
                 <X
                   size={12}
-                  style={{ cursor: "pointer", color: "#9BA3AE" }}
+                  style={{ cursor: "pointer", color: "var(--fp-faint)" }}
                   onClick={() => handleDeleteUser(user.name)}
                 />
               </span>
@@ -339,7 +339,7 @@ const AddPersonnel = ({ personnelType, users, onUpdateUsers }) => {
           disabled={usersToAdd.length === 0}
           style={{
             display: "inline-flex", alignItems: "center",
-            border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+            border: "1px solid var(--fp-blue)", color: "var(--fp-blue)", background: "var(--fp-surface)",
             fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
             cursor: usersToAdd.length === 0 ? "not-allowed" : "pointer",
             opacity: usersToAdd.length === 0 ? 0.5 : 1,

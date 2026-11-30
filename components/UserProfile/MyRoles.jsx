@@ -12,11 +12,11 @@ function MyRoles({ user, onRoleRefresh }) {
         flexWrap: "wrap",
         alignItems: "center",
         gap: 10,
-        border: "1px solid #CFE4F5",
-        background: "#EAF4FB",
+        border: "1px solid var(--fp-blue-tint-border)",
+        background: "var(--fp-blue-tint-fill)",
         padding: "10px 14px",
         fontSize: 12,
-        color: "#1B3A5C",
+        color: "var(--fp-ink)",
       }}>
         <span>
           Please consult{" "}
@@ -33,9 +33,9 @@ function MyRoles({ user, onRoleRefresh }) {
             display: "flex",
             alignItems: "center",
             gap: 6,
-            background: "#fff",
-            border: "1px solid #9BC4E2",
-            color: "#1A73B5",
+            background: "var(--fp-surface)",
+            border: "1px solid var(--fp-blue-tint-border)",
+            color: "var(--fp-blue)",
             fontSize: 11.5,
             fontWeight: 600,
             padding: "5px 10px",

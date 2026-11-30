@@ -11,10 +11,10 @@ import checkGlobalRoles from "@/lib/permissions/checkGlobalRoles";
 
 const navItems = [
   { name: "Profile", path: "/user/profile" },
-  { name: "My Roles & Projects", path: "/user/roles" },
+  { name: "Roles & Projects", path: "/user/roles" },
   { name: "SSH Keys", path: "/user/ssh-keys" },
   { name: "Slices", path: "/user/slices" },
-  { name: "My Artifacts", path: "/user/artifacts" },
+  { name: "Artifacts", path: "/user/artifacts" },
   { name: "Publications", path: "/user/publications" },
 ];
 
@@ -49,15 +49,15 @@ function UserHeader({ user }) {
         display: "flex",
         gap: 14,
         alignItems: "center",
-        border: "1px solid #E2E6EA",
-        background: "#fff",
+        border: "1px solid var(--fp-border)",
+        background: "var(--fp-surface)",
         padding: "13px 14px",
       }}>
         <span style={{
           width: 48,
           height: 48,
-          background: "#EAF4FB",
-          color: "#1A73B5",
+          background: "var(--fp-blue-tint-fill)",
+          color: "var(--fp-blue)",
           fontSize: 16,
           fontWeight: 600,
           display: "flex",
@@ -69,16 +69,16 @@ function UserHeader({ user }) {
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 9 }}>
-            <span style={{ fontSize: 16, fontWeight: 600, color: "#1B3A5C" }}>{user.name}</span>
+            <span style={{ fontSize: 16, fontWeight: 600, color: "var(--fp-ink)" }}>{user.name}</span>
             {subtitle && (
-              <span style={{ fontSize: 11.5, color: "#5A6370" }}>{subtitle}</span>
+              <span style={{ fontSize: 11.5, color: "var(--fp-muted)" }}>{subtitle}</span>
             )}
           </div>
           {meta && (
             <div style={{
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: 11,
-              color: "#9BA3AE",
+              color: "var(--fp-faint)",
               marginTop: 3,
             }}>
               {meta}
@@ -90,9 +90,9 @@ function UserHeader({ user }) {
                 <span key={r} style={{
                   fontFamily: "'JetBrains Mono', monospace",
                   fontSize: 10,
-                  color: "#1A73B5",
-                  background: "#EAF4FB",
-                  border: "1px solid #CFE4F5",
+                  color: "var(--fp-blue)",
+                  background: "var(--fp-blue-tint-fill)",
+                  border: "1px solid var(--fp-blue-tint-border)",
                   padding: "2px 6px",
                   whiteSpace: "nowrap",
                 }}>
@@ -113,7 +113,7 @@ function UserTabs({ pathname, onNavigate }) {
       display: "flex",
       flexWrap: "wrap",
       gap: 2,
-      borderBottom: "1px solid #E2E6EA",
+      borderBottom: "1px solid var(--fp-border)",
       marginBottom: 12,
     }}>
       {navItems.map((item) => {
@@ -123,14 +123,14 @@ function UserTabs({ pathname, onNavigate }) {
             key={item.path}
             onClick={() => onNavigate(item.path)}
             style={{
-              background: isActive ? "#fff" : "transparent",
-              border: isActive ? "1px solid #E2E6EA" : "1px solid transparent",
-              borderBottom: isActive ? "1px solid #fff" : "1px solid transparent",
+              background: isActive ? "var(--fp-surface)" : "transparent",
+              border: isActive ? "1px solid var(--fp-border)" : "1px solid transparent",
+              borderBottom: isActive ? "1px solid var(--fp-surface)" : "1px solid transparent",
               marginBottom: -1,
               padding: "8px 14px",
               fontSize: 12,
               fontWeight: isActive ? 600 : 400,
-              color: isActive ? "#1B3A5C" : "#5A6370",
+              color: isActive ? "var(--fp-ink)" : "var(--fp-muted)",
               cursor: "pointer",
               whiteSpace: "nowrap",
             }}

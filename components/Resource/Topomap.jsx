@@ -7,6 +7,7 @@ import {
   Line,
   Marker,
 } from "react-simple-maps";
+import { useTheme } from "@/lib/theme/ThemeContext";
 import { sitesNameMapping }  from "../../assets/data/sites";
 import { topomap } from "../../assets/data/topomap.js";
 import { default as geoData } from "../../assets/data/world-countries.json";
@@ -18,7 +19,7 @@ const zoomBtnStyle = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  background: "white",
+  background: "var(--fp-surface)",
   border: "1px solid rgba(33,150,201,0.3)",
   borderRadius: "0.5rem",
   boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
@@ -28,12 +29,12 @@ const zoomBtnStyle = {
 const tooltipStyle = {
   position: "fixed",
   pointerEvents: "none",
-  background: "rgba(255,255,255,0.95)",
+  background: "color-mix(in srgb, var(--fp-surface) 95%, transparent)",
   border: "1px solid rgba(33,150,201,0.3)",
   borderRadius: "0.375rem",
   padding: "6px 10px",
   fontSize: 12,
-  color: "#374955",
+  color: "var(--fp-ink-body)",
   boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
   zIndex: 9999,
   whiteSpace: "nowrap",
@@ -73,6 +74,11 @@ function getMetricsKey(from, to) {
 
 const Topomap = props => {
   const [position, setPosition] = useState({ coordinates: [-95, 36], zoom: 2.5 });
+  const isDark = useTheme().resolvedTheme === "dark";
+  // SVG attributes cannot read CSS variables, so pick the map palette here.
+  const landFill = isDark ? "#24496A" : "#D6E8F4";
+  const landStroke = isDark ? "#16202C" : "#FFFFFF";
+  const haloFill = isDark ? "#16202C" : "white";
   const [selectedNode, setSelectedNode] = useState("StarLight");
   const [hoveredLink, setHoveredLink] = useState(null); // { from, to, x, y }
 
@@ -160,7 +166,7 @@ const Topomap = props => {
   })() : null;
 
   return (
-    <div style={{ position: "relative", borderRadius: "0.75rem", border: "1px solid rgba(33,150,201,0.3)", overflow: "hidden", background: "#EAF4FB" }}>
+    <div style={{ position: "relative", borderRadius: "0.75rem", border: "1px solid rgba(33,150,201,0.3)", overflow: "hidden", background: "var(--fp-blue-tint-fill)" }}>
       <ComposableMap
         projection="geoEqualEarth"
         width={800}
@@ -175,7 +181,7 @@ const Topomap = props => {
           maxZoom={8}
           onMoveEnd={handleMoveEnd}
         >
-          <Geographies geography={geoData} fill="#D6E8F4" stroke="#FFFFFF" strokeWidth={0.4}>
+          <Geographies geography={geoData} fill={landFill} stroke={landStroke} strokeWidth={0.4}>
             {({ geographies }) =>
               geographies.map(geo => <Geography key={geo.rsmKey} geography={geo} />)
             }
@@ -206,7 +212,7 @@ const Topomap = props => {
               >
                 {isSelected && (
                 <>
-                  <circle r={r * 1.6} fill="white" />
+                  <circle r={r * 1.6} fill={haloFill} />
                   <circle r={r * 1.6} fill="none" stroke={color} strokeWidth={0.2} />
                 </>
               )}
@@ -216,7 +222,7 @@ const Topomap = props => {
                   textAnchor="middle"
                   y={markerOffset}
                   style={{
-                    fill: "#374955",
+                    fill: "var(--fp-ink-body)",
                     fontSize: type === "edge" ? "0.28rem" : "0.32rem",
                     fontWeight: (isSelected || type === "us_core") ? 700 : 400,
                     fontFamily: "sans-serif",
@@ -237,18 +243,18 @@ const Topomap = props => {
       {/* Zoom controls */}
       <div style={{ position: "absolute", bottom: "1rem", right: "1rem", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
         <button onClick={handleZoomIn} style={zoomBtnStyle}>
-          <Plus size={16} color="#374955" />
+          <Plus size={16} color="currentColor" />
         </button>
         <button onClick={handleZoomOut} style={zoomBtnStyle}>
-          <Minus size={16} color="#374955" />
+          <Minus size={16} color="currentColor" />
         </button>
         <button onClick={() => setPosition({ coordinates: [-95, 36], zoom: 2.5 })} style={zoomBtnStyle} title="Reset view">
-          <RotateCcw size={14} color="#374955" />
+          <RotateCcw size={14} color="currentColor" />
         </button>
       </div>
 
       {/* Legend */}
-      <div style={{ position: "absolute", bottom: "1rem", left: "1rem", display: "flex", flexDirection: "column", gap: "0.375rem", background: "rgba(255,255,255,0.85)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)", borderRadius: "0.5rem", padding: "0.5rem 0.75rem", border: "1px solid rgba(33,150,201,0.3)", fontSize: "0.72rem", color: "#374955" }}>
+      <div style={{ position: "absolute", bottom: "1rem", left: "1rem", display: "flex", flexDirection: "column", gap: "0.375rem", background: "color-mix(in srgb, var(--fp-surface) 85%, transparent)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)", borderRadius: "0.5rem", padding: "0.5rem 0.75rem", border: "1px solid rgba(33,150,201,0.3)", fontSize: "0.72rem", color: "var(--fp-ink-body)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <span style={{ display: "inline-block", width: "1.5rem", height: "2px", background: "#F5C518" }} />
           <span>Super Core</span>

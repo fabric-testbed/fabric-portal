@@ -165,22 +165,22 @@ function checkProjectExpireInOneMonth(expirationTime) {
 // ─── Design token styles ───
 const sectionHeaderStyle = {
   padding: "9px 14px",
-  borderBottom: "1px solid #E2E6EA",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 11.5,
   fontWeight: 600,
   letterSpacing: ".07em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
 };
-const labelStyle = { display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5 };
-const inputStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 9px", outline: "none" };
-const selectStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 7px" };
+const labelStyle = { display: "block", fontSize: 11, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 5 };
+const inputStyle = { width: "100%", height: 30, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "0 9px", outline: "none" };
+const selectStyle = { width: "100%", height: 30, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "0 7px" };
 const btnOutline = {
   flex: "0 0 auto",
   whiteSpace: "nowrap",
   background: "transparent",
-  border: "1px solid #1A73B5",
-  color: "#1A73B5",
+  border: "1px solid var(--fp-blue)",
+  color: "var(--fp-blue)",
   fontSize: 12,
   fontWeight: 600,
   padding: "0 12px",
@@ -343,6 +343,11 @@ export default function ProjectFormPage() {
       if (fabricMatrix !== originalMatrix) {
         await updateMatrix(data.uuid, fabricMatrix);
       }
+      if (globalRoles.isFacilityOperator) {
+        await updateProjectExpirationTime(data.uuid, data.expired);
+        await updateTags(data.uuid, selectedTags);
+        setOriginalTags(selectedTags);
+      }
       setIsSaving(false);
       setEditMode(false);
       toast.success("Project updated successfully!");
@@ -384,19 +389,6 @@ export default function ProjectFormPage() {
     setFabricMatrix(e.target.value);
   };
 
-  const handlePermissionUpdate = async () => {
-    setShowSpinner(true);
-    setSpinner({ text: "Updating project permissions...", btnText: "", btnPath: "" });
-    try {
-      await updateTags(data.uuid, selectedTags);
-      setOriginalTags(selectedTags);
-      toast.success("Permissions updated successfully.");
-    } catch (err) {
-      toast.error("Failed to save project permissions.");
-    }
-    setShowSpinner(false);
-    setSpinner({ text: "", btnText: "", btnPath: "" });
-  };
 
   const handleTabChange = (newIndex) => {
     setActiveIndex(newIndex);
@@ -496,8 +488,8 @@ export default function ProjectFormPage() {
   };
 
   const canUpdate =
-    !checkProjectExpiration(data.expired) &&
-    (globalRoles.isFacilityOperator || ((data.is_creator || data.is_owner) && isActive));
+    globalRoles.isFacilityOperator ||
+    (!checkProjectExpiration(data.expired) && (data.is_creator || data.is_owner) && isActive);
 
   const urlSuffix = `email=${user.email}&customfield_10058=${data.uuid}&customfield_10059=${encodeURIComponent(data.name)}`;
 
@@ -575,22 +567,22 @@ export default function ProjectFormPage() {
   return (
     <div style={{ padding: "14px 18px 26px" }}>
       {/* Breadcrumb */}
-      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#9BA3AE", marginBottom: 9 }}>
-        <Link href="/experiments/projects" style={{ color: "#1A73B5" }}>Projects</Link>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "var(--fp-faint)", marginBottom: 9 }}>
+        <Link href="/experiments/projects" style={{ color: "var(--fp-blue)" }}>Projects</Link>
         <span>/</span>
-        <span style={{ color: "#2D3540" }}>{projectName}</span>
+        <span style={{ color: "var(--fp-ink-body)" }}>{projectName}</span>
       </div>
 
       {/* Title bar */}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", marginBottom: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>{projectName}</h1>
-        <span style={{ flex: "0 0 auto", fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, color: "#5A6370", border: "1px solid #E2E6EA", padding: "2px 7px", whiteSpace: "nowrap" }}>
+        <h1 style={{ margin: 0, fontSize: 19, fontWeight: 600, color: "var(--fp-ink)" }}>{projectName}</h1>
+        <span style={{ flex: "0 0 auto", fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, color: "var(--fp-muted)", border: "1px solid var(--fp-border)", padding: "2px 7px", whiteSpace: "nowrap" }}>
           {data.project_type}
         </span>
         <span style={{
           flex: "0 0 auto", fontSize: 10.5, fontWeight: 600, padding: "2px 7px", whiteSpace: "nowrap",
-          color: data.is_public === "Yes" ? "#1E7A45" : "#5A6370",
-          background: data.is_public === "Yes" ? "#E7F4EC" : "#F0F2F5",
+          color: data.is_public === "Yes" ? "var(--fp-status-success-fg)" : "var(--fp-muted)",
+          background: data.is_public === "Yes" ? "var(--fp-status-success-bg)" : "var(--fp-status-neutral-bg)",
         }}>
           {data.is_public === "Yes" ? "PUBLIC" : "PRIVATE"}
         </span>
@@ -598,7 +590,7 @@ export default function ProjectFormPage() {
           <span style={{
             display: "flex", flex: "0 0 auto", alignItems: "center", gap: 6,
             fontSize: 10.5, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase",
-            color: "#8A6D00", background: "#FDF6DC", border: "1px solid #F0D67A", padding: "3px 8px", whiteSpace: "nowrap",
+            color: "var(--fp-status-warning-fg)", background: "var(--fp-gold-tint-fill)", border: "1px solid var(--fp-gold-tint-border)", padding: "3px 8px", whiteSpace: "nowrap",
           }}>
             <Star size={12} strokeWidth={1.8} color="#8A6D00" />
             Facility Operator
@@ -634,21 +626,21 @@ export default function ProjectFormPage() {
 
       {/* Expiration warnings */}
       {isExpired && (
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, border: "1px solid #E8B4B1", background: "#FBEDEC", padding: "10px 14px", fontSize: 12, color: "#A0322C", marginBottom: 12 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, border: "1px solid var(--fp-danger-tint-border)", background: "var(--fp-danger-tint-fill)", padding: "10px 14px", fontSize: 12, color: "var(--fp-status-error-fg)", marginBottom: 12 }}>
           <AlertTriangle size={14} />
           <span>This project is expired and no operations are allowed. Please submit a ticket to renew the project.</span>
           <div style={{ flex: 1 }} />
           <button
             type="button"
             onClick={() => window.open(`${portalData.jiraLinks.renewProjectRequest}?${urlSuffix}`, "_blank")}
-            style={{ ...btnOutline, borderColor: "#A0322C", color: "#A0322C" }}
+            style={{ ...btnOutline, borderColor: "#A0322C", color: "var(--fp-status-error-fg)" }}
           >
             Renew Project
           </button>
         </div>
       )}
       {expiresSoon && (
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, border: "1px solid #F0D67A", background: "#FDF6DC", padding: "10px 14px", fontSize: 12, color: "#5A4600", marginBottom: 12 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "10px 14px", fontSize: 12, color: "var(--fp-status-warning-fg)", marginBottom: 12 }}>
           <AlertTriangle size={14} />
           <span>
             This project is going to expire in a month on {utcToLocalTimeParser(data.expired)}.
@@ -659,7 +651,7 @@ export default function ProjectFormPage() {
             <button
               type="button"
               onClick={() => window.open(`${portalData.jiraLinks.renewProjectRequest}?${urlSuffix}`, "_blank")}
-              style={{ ...btnOutline, borderColor: "#8A6D00", color: "#8A6D00" }}
+              style={{ ...btnOutline, borderColor: "#8A6D00", color: "var(--fp-status-warning-fg)" }}
             >
               Renew Project
             </button>
@@ -668,17 +660,17 @@ export default function ProjectFormPage() {
       )}
 
       {/* Facts bar */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: 1, border: "1px solid #E2E6EA", marginBottom: 12, overflowX: "auto", background: "#E2E6EA" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: 1, border: "1px solid var(--fp-border)", marginBottom: 12, overflowX: "auto", background: "var(--fp-border)" }}>
         {facts.map((f, i) => (
-          <div key={i} style={{ background: "#fff", padding: "9px 12px" }}>
-            <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE" }}>{f.k}</div>
-            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#2D3540", marginTop: 4, wordBreak: "break-all" }}>{f.v}</div>
+          <div key={i} style={{ background: "var(--fp-surface)", padding: "9px 12px" }}>
+            <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)" }}>{f.k}</div>
+            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--fp-ink-body)", marginTop: 4, wordBreak: "break-all" }}>{f.v}</div>
           </div>
         ))}
       </div>
 
       {/* Tabs */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 2, borderBottom: "1px solid #E2E6EA", marginBottom: 12 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 2, borderBottom: "1px solid var(--fp-border)", marginBottom: 12 }}>
         {tabDefs.map((tab, i) => {
           const active = activeIndex === i;
           return (
@@ -686,14 +678,14 @@ export default function ProjectFormPage() {
               key={tab.hash}
               onClick={() => handleTabChange(i)}
               style={{
-                background: active ? "#fff" : "transparent",
-                border: active ? "1px solid #E2E6EA" : "1px solid transparent",
-                borderBottom: active ? "1px solid #fff" : "1px solid transparent",
+                background: active ? "var(--fp-surface)" : "transparent",
+                border: active ? "1px solid var(--fp-border)" : "1px solid transparent",
+                borderBottom: active ? "1px solid var(--fp-surface)" : "1px solid transparent",
                 marginBottom: -1,
                 padding: "8px 14px",
                 fontSize: 12,
                 fontWeight: active ? 600 : 400,
-                color: active ? "#1B3A5C" : "#5A6370",
+                color: active ? "var(--fp-ink)" : "var(--fp-muted)",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
               }}
@@ -709,7 +701,7 @@ export default function ProjectFormPage() {
         <div>
           {/* FO review toggle */}
           {(globalRoles.isFacilityOperator || globalRoles.isProjectAdmin) && (
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "10px 14px", fontSize: 12, color: "#1B3A5C", marginBottom: 12 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "10px 14px", fontSize: 12, color: "var(--fp-ink)", marginBottom: 12 }}>
               <span>For Facility Operator and Project Admin Only: Toggle the switch to set the project as active or inactive after review.</span>
               <div style={{ flex: 1 }} />
               <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
@@ -724,7 +716,7 @@ export default function ProjectFormPage() {
             </div>
           )}
           {!isExpired && !isActive && (
-            <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "10px 14px", fontSize: 12, color: "#5A4600", marginBottom: 12, lineHeight: 1.5 }}>
+            <div style={{ border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "10px 14px", fontSize: 12, color: "var(--fp-status-warning-fg)", marginBottom: 12, lineHeight: 1.5 }}>
               <AlertTriangle size={14} style={{ marginRight: 6 }} />
               This project is currently under review. If you are a Project Owner, please update the project information to include more details for the review.
             </div>
@@ -750,10 +742,10 @@ export default function ProjectFormPage() {
             <div style={{
               position: "sticky", top: 0, zIndex: 20,
               display: "flex", alignItems: "center", gap: 10,
-              background: "#FFF9E6", borderBottom: "2px solid #F5C518",
+              background: "var(--fp-gold-tint-fill)", borderBottom: "2px solid #F5C518",
               padding: "8px 14px", marginBottom: 10,
             }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: "#5A4600" }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--fp-status-warning-fg)" }}>
                 Editing — remember to save your changes
               </span>
               <div style={{ flex: 1 }} />
@@ -762,7 +754,7 @@ export default function ProjectFormPage() {
                 onClick={() => { setData(mapToViewModel(originalProject)); setSelectedTags(originalTags); setEditMode(false); }}
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 4,
-                  background: "#fff", color: "#5A6370", border: "1px solid #E2E6EA",
+                  background: "var(--fp-surface)", color: "var(--fp-muted)", border: "1px solid var(--fp-border)",
                   fontSize: 12, fontWeight: 600, padding: "5px 14px", cursor: "pointer",
                 }}
               >
@@ -774,8 +766,8 @@ export default function ProjectFormPage() {
                 disabled={isSaving}
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 5,
-                  background: isSaving ? "#E2E6EA" : "#1A73B5",
-                  color: isSaving ? "#9BA3AE" : "#fff", border: "none",
+                  background: isSaving ? "var(--fp-border)" : "#1A73B5",
+                  color: isSaving ? "var(--fp-faint)" : "#fff", border: "none",
                   fontSize: 12, fontWeight: 600, padding: "5px 16px",
                   cursor: isSaving ? "not-allowed" : "pointer",
                 }}
@@ -788,23 +780,23 @@ export default function ProjectFormPage() {
 
           <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 1fr)", gap: 12, alignItems: "stretch" }}>
             {/* Left: Basic information card */}
-            <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+            <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)" }}>
               <div style={sectionHeaderStyle}>Basic information</div>
               {/* Read-only info grid */}
               {!editMode && (
                 <div style={{ padding: "11px 14px", display: "grid", gridTemplateColumns: "112px minmax(0, 1fr)", gap: "8px 12px", fontSize: 12 }}>
-                  <span style={{ color: "#9BA3AE" }}>Name</span>
-                  <span style={{ color: "#2D3540" }}>{data.name}</span>
-                  <span style={{ color: "#9BA3AE" }}>Description</span>
-                  <div style={{ color: "#2D3540", lineHeight: 1.5, fontSize: 12, fontFamily: "inherit", overflow: "hidden", wordBreak: "break-word" }} className="parsed-html-reset">{safeParse(data.description || "")}</div>
-                  <span style={{ color: "#9BA3AE" }}>Facility</span>
-                  <span style={{ color: "#2D3540" }}>{data.facility}</span>
-                  <span style={{ color: "#9BA3AE" }}>Public</span>
-                  <span style={{ color: "#2D3540" }}>{data.is_public}</span>
-                  <span style={{ color: "#9BA3AE" }}>Project Type</span>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", color: "#2D3540" }}>{data.project_type}</span>
-                  <span style={{ color: "#9BA3AE" }}>FABRIC Matrix</span>
-                  <span style={{ color: fabricMatrix ? "#2D3540" : "#9BA3AE" }}>{fabricMatrix || "—"}</span>
+                  <span style={{ color: "var(--fp-faint)" }}>Name</span>
+                  <span style={{ color: "var(--fp-ink-body)" }}>{data.name}</span>
+                  <span style={{ color: "var(--fp-faint)" }}>Description</span>
+                  <div style={{ color: "var(--fp-ink-body)", lineHeight: 1.5, fontSize: 12, fontFamily: "inherit", overflow: "hidden", wordBreak: "break-word" }} className="parsed-html-reset">{safeParse(data.description || "")}</div>
+                  <span style={{ color: "var(--fp-faint)" }}>Facility</span>
+                  <span style={{ color: "var(--fp-ink-body)" }}>{data.facility}</span>
+                  <span style={{ color: "var(--fp-faint)" }}>Public</span>
+                  <span style={{ color: "var(--fp-ink-body)" }}>{data.is_public}</span>
+                  <span style={{ color: "var(--fp-faint)" }}>Project Type</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", color: "var(--fp-ink-body)" }}>{data.project_type}</span>
+                  <span style={{ color: "var(--fp-faint)" }}>FABRIC Matrix</span>
+                  <span style={{ color: fabricMatrix ? "var(--fp-ink-body)" : "var(--fp-faint)" }}>{fabricMatrix || "—"}</span>
                 </div>
               )}
               {/* Edit form */}
@@ -820,7 +812,7 @@ export default function ProjectFormPage() {
                       name="description"
                       label="Description"
                       content={data.description}
-                      onChange={(e) => handleChange({ target: { name: "description", value: e.target.value } })}
+                      onChange={(e) => handleChange({ currentTarget: { name: "description", value: e.target.value } })}
                     />
                     {errors.description && <div style={{ fontSize: 11, color: "#D9534F", marginTop: 3 }}>{errors.description}</div>}
                   </div>
@@ -849,7 +841,7 @@ export default function ProjectFormPage() {
                   </label>
                   {data.is_public === "Yes" && (
                     <div>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 6 }}>Privacy Preferences</div>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 6 }}>Privacy Preferences</div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                         {projectAllOptions.map((option) => {
                           const checked = data.selectedOptions.includes(option);
@@ -861,14 +853,14 @@ export default function ProjectFormPage() {
                               style={{
                                 display: "flex", alignItems: "center", gap: 6,
                                 background: "transparent",
-                                border: "1px solid " + (checked ? "#1A73B5" : "#E2E6EA"),
+                                border: "1px solid " + (checked ? "var(--fp-blue)" : "var(--fp-border)"),
                                 padding: "4px 8px", fontSize: 11,
-                                color: checked ? "#1A73B5" : "#5A6370", cursor: "pointer",
+                                color: checked ? "var(--fp-blue)" : "var(--fp-muted)", cursor: "pointer",
                               }}
                             >
                               <span style={{
                                 width: 12, height: 12, display: "flex", alignItems: "center", justifyContent: "center",
-                                border: "1px solid " + (checked ? "#1A73B5" : "#E2E6EA"),
+                                border: "1px solid " + (checked ? "var(--fp-blue)" : "var(--fp-border)"),
                                 background: checked ? "#1A73B5" : "transparent", flex: "0 0 12px",
                               }}>
                                 {checked && (
@@ -893,7 +885,7 @@ export default function ProjectFormPage() {
             </section>
 
             {/* Right: Funding, community & topics */}
-            <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+            <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)" }}>
               <div style={sectionHeaderStyle}>Funding, community &amp; topics</div>
               <div style={{ padding: "11px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
                 <ProjectBasicInfoTable
@@ -917,19 +909,19 @@ export default function ProjectFormPage() {
             </section>
 
             {/* Full-width: Other information */}
-            <section style={{ border: "1px solid #E2E6EA", background: "#fff", gridColumn: "1 / -1" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid #E2E6EA" }}>
-                <span style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C" }}>Other information</span>
+            <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", gridColumn: "1 / -1" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid var(--fp-border)" }}>
+                <span style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "var(--fp-ink)" }}>Other information</span>
                 <div style={{ flex: 1 }} />
-                <span style={{ fontSize: 11, color: "#9BA3AE" }}>Project ID</span>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#2D3540" }}>{data.uuid}</span>
+                <span style={{ fontSize: 11, color: "var(--fp-faint)" }}>Project ID</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--fp-ink-body)" }}>{data.uuid}</span>
                 {idCopied ? (
-                  <span style={{ fontSize: 11, fontWeight: 500, color: "#1E7A45" }}>Copied!</span>
+                  <span style={{ fontSize: 11, fontWeight: 500, color: "var(--fp-status-success-fg)" }}>Copied!</span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => { navigator.clipboard.writeText(data.uuid); setIdCopied(true); setTimeout(() => setIdCopied(false), 2000); }}
-                    style={{ background: "transparent", border: "1px solid #9BC4E2", color: "#1A73B5", fontSize: 11, fontWeight: 500, padding: "3px 9px", cursor: "pointer" }}
+                    style={{ background: "transparent", border: "1px solid var(--fp-blue-tint-border)", color: "var(--fp-blue)", fontSize: 11, fontWeight: 500, padding: "3px 9px", cursor: "pointer" }}
                   >
                     Copy
                   </button>
@@ -939,25 +931,25 @@ export default function ProjectFormPage() {
               {/* View mode: read-only metadata + permissions tags */}
               {!editMode && (
                 <>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 1, background: "#E2E6EA", borderBottom: "1px solid #E2E6EA" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 1, background: "var(--fp-border)", borderBottom: "1px solid var(--fp-border)" }}>
                     {facts.map((f, i) => (
-                      <div key={`meta-${i}`} style={{ background: "#fff", padding: "9px 12px" }}>
-                        <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE" }}>{f.k}</div>
-                        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#2D3540", marginTop: 4, wordBreak: "break-all" }}>{f.v}</div>
+                      <div key={`meta-${i}`} style={{ background: "var(--fp-surface)", padding: "9px 12px" }}>
+                        <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)" }}>{f.k}</div>
+                        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--fp-ink-body)", marginTop: 4, wordBreak: "break-all" }}>{f.v}</div>
                       </div>
                     ))}
                   </div>
                   {/* Read-only permission tags */}
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid #E2E6EA" }}>
-                    <span style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE" }}>Project permissions</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid var(--fp-border)" }}>
+                    <span style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)" }}>Project permissions</span>
                   </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "11px 14px", background: "#F7FAFD" }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "11px 14px", background: "var(--fp-surface-tint)" }}>
                     {originalTags.length > 0 ? originalTags.map((tag) => (
                       <span key={tag} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: "#fff", background: "#2196C9", padding: "2px 6px", whiteSpace: "nowrap" }}>
                         {tag}
                       </span>
                     )) : (
-                      <span style={{ fontSize: 11.5, color: "#9BA3AE" }}>No permissions assigned</span>
+                      <span style={{ fontSize: 11.5, color: "var(--fp-faint)" }}>No permissions assigned</span>
                     )}
                   </div>
                 </>
@@ -967,20 +959,20 @@ export default function ProjectFormPage() {
               {editMode && (
                 <>
                   {/* Metadata grid */}
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 1, background: "#E2E6EA", borderBottom: "1px solid #E2E6EA" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 1, background: "var(--fp-border)", borderBottom: "1px solid var(--fp-border)" }}>
                     {facts.map((f, i) => (
-                      <div key={`meta-${i}`} style={{ background: "#fff", padding: "9px 12px" }}>
-                        <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE" }}>{f.k}</div>
-                        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#2D3540", marginTop: 4, wordBreak: "break-all" }}>{f.v}</div>
+                      <div key={`meta-${i}`} style={{ background: "var(--fp-surface)", padding: "9px 12px" }}>
+                        <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)" }}>{f.k}</div>
+                        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--fp-ink-body)", marginTop: 4, wordBreak: "break-all" }}>{f.v}</div>
                       </div>
                     ))}
                   </div>
                   {/* FO: Expiration date update + Danger zone */}
                   {canUpdate && (
-                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid #E2E6EA", background: "#FCFDFE" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid var(--fp-border)", background: "var(--fp-surface-tint)" }}>
                       {globalRoles.isFacilityOperator && (
                         <>
-                          <span style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE" }}>Expiration date</span>
+                          <span style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)" }}>Expiration date</span>
                           <CalendarDateTime
                             id="projectExpiration"
                             name="projectExpiration"
@@ -991,34 +983,16 @@ export default function ProjectFormPage() {
                               setData((prev) => ({ ...prev, expired: formatted }));
                             }}
                           />
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              try {
-                                await updateProjectExpirationTime(data.uuid, data.expired);
-                                toast.success("Expiration date updated successfully.");
-                              } catch {
-                                toast.error("Failed to update expiration date.");
-                              }
-                            }}
-                            style={{
-                              display: "flex", alignItems: "center", gap: 5,
-                              background: "#1A73B5", border: "none", color: "#fff",
-                              fontSize: 11, fontWeight: 600, padding: "4px 11px", cursor: "pointer",
-                            }}
-                          >
-                            <Save size={12} /> Save
-                          </button>
                         </>
                       )}
                       <div style={{ flex: 1 }} />
-                      <span style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE" }}>Danger zone</span>
+                      <span style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)" }}>Danger zone</span>
                       <button
                         type="button"
                         onClick={() => { if (window.confirm("Are you sure you want to retire this project?")) handleDeleteProject(data); }}
                         style={{
                           display: "flex", alignItems: "center", gap: 6,
-                          background: "transparent", border: "1px solid #E8B4B1", color: "#D9534F",
+                          background: "transparent", border: "1px solid var(--fp-danger-tint-border)", color: "#D9534F",
                           fontSize: 11, fontWeight: 600, padding: "4px 11px", cursor: "pointer",
                         }}
                       >
@@ -1028,23 +1002,23 @@ export default function ProjectFormPage() {
                     </div>
                   )}
                   {/* Project permissions */}
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid #E2E6EA" }}>
-                    <span style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE" }}>Project permissions</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid var(--fp-border)" }}>
+                    <span style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)" }}>Project permissions</span>
                     <div style={{ flex: 1 }} />
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, border: "1px solid #E2E6EA", background: "#fff", height: 27, padding: "0 9px", width: 210 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", height: 27, padding: "0 9px", width: 210 }}>
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9BA3AE" strokeWidth="1.5"><circle cx="11" cy="11" r="7" /><path d="m20 20-4.3-4.3" /></svg>
                       <input
                         placeholder="Filter permissions"
                         value={permQuery}
                         onChange={(e) => setPermQuery(e.target.value)}
-                        style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 11.5, color: "#2D3540", background: "transparent" }}
+                        style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 11.5, color: "var(--fp-ink-body)", background: "transparent" }}
                       />
                     </div>
                   </div>
                   {/* Permission tags/toggles */}
                   {globalRoles.isFacilityOperator ? (
                     <>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 10px", padding: "11px 14px", maxHeight: 230, overflowY: "auto", background: "#F7FAFD" }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 10px", padding: "11px 14px", maxHeight: 230, overflowY: "auto", background: "var(--fp-surface-tint)" }}>
                         <button
                           type="button"
                           onClick={() => handleTagCheck("all")}
@@ -1052,11 +1026,11 @@ export default function ProjectFormPage() {
                         >
                           <span style={{
                             width: 12, height: 12,
-                            border: "1px solid #1A73B5",
+                            border: "1px solid var(--fp-blue)",
                             background: selectedTags.length === tagVocabulary.length ? "#1A73B5" : "transparent",
                             flex: "0 0 12px",
                           }} />
-                          <span style={{ fontSize: 11, fontWeight: 600, color: "#1B3A5C" }}>Select All</span>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: "var(--fp-ink)" }}>Select All</span>
                         </button>
                         {filteredTags.map((tag) => {
                           const checked = selectedTags.includes(tag);
@@ -1069,7 +1043,7 @@ export default function ProjectFormPage() {
                             >
                               <span style={{
                                 width: 12, height: 12, display: "flex", alignItems: "center", justifyContent: "center",
-                                border: "1px solid " + (checked ? "#1A73B5" : "#E2E6EA"),
+                                border: "1px solid " + (checked ? "var(--fp-blue)" : "var(--fp-border)"),
                                 background: checked ? "#1A73B5" : "transparent", flex: "0 0 12px",
                               }}>
                                 {checked && (
@@ -1078,32 +1052,23 @@ export default function ProjectFormPage() {
                                   </svg>
                                 )}
                               </span>
-                              <span style={{ fontSize: 10, color: "#2D3540", whiteSpace: "nowrap" }}>{tag}</span>
+                              <span style={{ fontSize: 10, color: "var(--fp-ink-body)", whiteSpace: "nowrap" }}>{tag}</span>
                             </button>
                           );
                         })}
                         {filteredTags.length === 0 && (
-                          <span style={{ fontSize: 11.5, color: "#9BA3AE" }}>No permissions match that filter.</span>
+                          <span style={{ fontSize: 11.5, color: "var(--fp-faint)" }}>No permissions match that filter.</span>
                         )}
-                      </div>
-                      <div style={{ padding: "10px 14px", borderTop: "1px solid #E2E6EA" }}>
-                        <button
-                          type="button"
-                          onClick={handlePermissionUpdate}
-                          style={{ background: "#1A73B5", color: "#fff", border: 0, fontSize: 11.5, fontWeight: 600, padding: "6px 13px", cursor: "pointer" }}
-                        >
-                          Update Permissions
-                        </button>
                       </div>
                     </>
                   ) : (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "11px 14px", maxHeight: 230, overflowY: "auto", background: "#F7FAFD" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "11px 14px", maxHeight: 230, overflowY: "auto", background: "var(--fp-surface-tint)" }}>
                       {filteredTags.length > 0 ? filteredTags.map((tag) => (
                         <span key={tag} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: "#fff", background: "#2196C9", padding: "2px 6px", whiteSpace: "nowrap" }}>
                           {tag}
                         </span>
                       )) : (
-                        <span style={{ fontSize: 11.5, color: "#9BA3AE" }}>
+                        <span style={{ fontSize: 11.5, color: "var(--fp-faint)" }}>
                           {originalTags.length === 0 ? "No permissions assigned" : "No permissions match that filter."}
                         </span>
                       )}

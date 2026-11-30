@@ -3,25 +3,25 @@ const thStyle = {
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
+  color: "var(--fp-faint)",
   padding: "4px 8px",
-  background: "#F7F9FB",
-  borderBottom: "1px solid #E2E6EA",
+  background: "var(--fp-surface-alt)",
+  borderBottom: "1px solid var(--fp-border)",
   whiteSpace: "nowrap",
   textAlign: "left",
 };
 
 const tdStyle = {
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   padding: "4px 8px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   fontFamily: "'JetBrains Mono', monospace",
 };
 
 const SiteResourceTable = props => {
   return (
-    <div style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+    <div style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>

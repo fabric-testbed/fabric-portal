@@ -1,3 +1,5 @@
+@use "sass:map";
+
 // ── FABRIC Portal 2.0 Design Tokens ──────────────────────────────────
 
 // Core brand
@@ -8,58 +10,148 @@ $fabric-sky: #5BC4E5;
 $fabric-yellow: #F5C518;
 $fabric-yellow-dark: #D4A800;
 
+// ── Themeable tokens ────────────────────────────────────────────────
+// Surface, ink, border, status and tint colors are CSS custom properties
+// (--fp-*) so they can change at runtime with <html data-bs-theme>.
+// The hex values live in the two maps below; globals.scss emits them.
+// Keep SCSS color functions (darken, rgba($x, ...)) off these tokens:
+// they are var() strings, not colors. Brand colors above stay hex.
+
+$light-tokens: (
+  "ink": #1B3A5C,
+  "ink-body": #2D3540,
+  "muted": #5A6370,
+  "faint": #9BA3AE,
+  "blue": #1A73B5,
+  "bar-fill": #7FBCDB,
+  "page-bg": #F5F7FA,
+  "surface": #FFFFFF,
+  "surface-alt": #F7F9FB,
+  "surface-tint": #F7FAFD,
+  "border": #E2E6EA,
+  "border-soft": #F0F2F5,
+  "border-strong": #D5DCE4,
+  "status-success-fg": #1E7A45,
+  "status-success-bg": #E7F4EC,
+  "status-info-fg": #155C8A,
+  "status-info-bg": #EAF4FB,
+  "status-warning-fg": #8A6D00,
+  "status-warning-bg": #FDF6DC,
+  "status-error-fg": #A0322C,
+  "status-error-bg": #FBEDEC,
+  "status-neutral-fg": #3F4A57,
+  "status-neutral-bg": #F0F2F5,
+  "blue-tint-fill": #EAF4FB,
+  "blue-tint-border": #CFE4F5,
+  "gold-tint-fill": #FDF6DC,
+  "gold-tint-border": #F0D67A,
+  "danger-tint-fill": #FBEDEC,
+  "danger-tint-border": #E8B4B1,
+  "shadow-color": rgba(27, 58, 92, .18),
+);
+
+// Navy-tinted dark palette. Text pairs meet WCAG AA on surface/page-bg.
+$dark-tokens: (
+  "ink": #E6EDF5,
+  "ink-body": #C9D3DE,
+  "muted": #97A4B2,
+  "faint": #6F7D8C,
+  "blue": #5BB8E6,
+  "bar-fill": #3D7FA6,
+  "page-bg": #0F1722,
+  "surface": #16202C,
+  "surface-alt": #1B2633,
+  "surface-tint": #1A2735,
+  "border": #2A3746,
+  "border-soft": #222E3B,
+  "border-strong": #36475A,
+  "status-success-fg": #6CD39A,
+  "status-success-bg": #133022,
+  "status-info-fg": #7CC4EE,
+  "status-info-bg": #12283A,
+  "status-warning-fg": #E9C44A,
+  "status-warning-bg": #2E2710,
+  "status-error-fg": #F2958F,
+  "status-error-bg": #3A1A19,
+  "status-neutral-fg": #B8C2CD,
+  "status-neutral-bg": #222E3B,
+  "blue-tint-fill": #12283A,
+  "blue-tint-border": #24496A,
+  "gold-tint-fill": #2E2710,
+  "gold-tint-border": #6B5A1A,
+  "danger-tint-fill": #3A1A19,
+  "danger-tint-border": #6E2E2B,
+  "shadow-color": rgba(0, 0, 0, .45),
+);
+
+@mixin emit-tokens($tokens) {
+  @each $name, $value in $tokens {
+    --fp-#{$name}: #{$value};
+  }
+}
+
 // Ink / text hierarchy
-$ink: #1B3A5C;
-$ink-body: #2D3540;
-$muted: #5A6370;
-$faint: #9BA3AE;
+$ink: var(--fp-ink);
+$ink-body: var(--fp-ink-body);
+$muted: var(--fp-muted);
+$faint: var(--fp-faint);
 
 // Action / link
-$blue: #1A73B5;
+$blue: var(--fp-blue);
 $blue-bright: #2196C9;
 $blue-pale: #5BC4E5;
 
 // Data
-$bar-fill: #7FBCDB;
+$bar-fill: var(--fp-bar-fill);
 
 // Semantic
 $green: #2E9E5B;
 $red: #D9534F;
 
 // Surfaces
-$page-bg: #F5F7FA;
-$surface: #FFFFFF;
-$surface-alt: #F7F9FB;
-$surface-tint: #F7FAFD;
+$page-bg: var(--fp-page-bg);
+$surface: var(--fp-surface);
+$surface-alt: var(--fp-surface-alt);
+$surface-tint: var(--fp-surface-tint);
 
 // Borders
-$border: #E2E6EA;
-$border-soft: #F0F2F5;
-$border-strong: #D5DCE4;
+$border: var(--fp-border);
+$border-soft: var(--fp-border-soft);
+$border-strong: var(--fp-border-strong);
 
 // Status pairs (fg / bg)
-$status-success-fg: #1E7A45;
-$status-success-bg: #E7F4EC;
-$status-info-fg: #155C8A;
-$status-info-bg: #EAF4FB;
-$status-warning-fg: #8A6D00;
-$status-warning-bg: #FDF6DC;
-$status-error-fg: #A0322C;
-$status-error-bg: #FBEDEC;
-$status-neutral-fg: #3F4A57;
-$status-neutral-bg: #F0F2F5;
+$status-success-fg: var(--fp-status-success-fg);
+$status-success-bg: var(--fp-status-success-bg);
+$status-info-fg: var(--fp-status-info-fg);
+$status-info-bg: var(--fp-status-info-bg);
+$status-warning-fg: var(--fp-status-warning-fg);
+$status-warning-bg: var(--fp-status-warning-bg);
+$status-error-fg: var(--fp-status-error-fg);
+$status-error-bg: var(--fp-status-error-bg);
+$status-neutral-fg: var(--fp-status-neutral-fg);
+$status-neutral-bg: var(--fp-status-neutral-bg);
 
 // Accent tints
-$blue-tint-fill: #EAF4FB;
-$blue-tint-border: #CFE4F5;
-$gold-tint-fill: #FDF6DC;
-$gold-tint-border: #F0D67A;
-$danger-tint-fill: #FBEDEC;
-$danger-tint-border: #E8B4B1;
+$blue-tint-fill: var(--fp-blue-tint-fill);
+$blue-tint-border: var(--fp-blue-tint-border);
+$gold-tint-fill: var(--fp-gold-tint-fill);
+$gold-tint-border: var(--fp-gold-tint-border);
+$danger-tint-fill: var(--fp-danger-tint-fill);
+$danger-tint-border: var(--fp-danger-tint-border);
 
 // Shadows
-$shadow-sm: 0 3px 12px rgba(27,58,92,.18);
-$shadow-lg: 0 8px 26px rgba(27,58,92,.18);
+$shadow-sm: 0 3px 12px var(--fp-shadow-color);
+$shadow-lg: 0 8px 26px var(--fp-shadow-color);
+
+// Fixed (non-themed) chrome: the top bar and active segments stay navy.
+$chrome-bg: $fabric-navy;
+$carousel-bg: #2D3540;
+
+// Hex copies for Bootstrap, which runs color math at compile time.
+$muted-hex: map.get($light-tokens, "muted");
+$page-bg-hex: map.get($light-tokens, "page-bg");
+$ink-body-hex: map.get($light-tokens, "ink-body");
+$border-hex: map.get($light-tokens, "border");
 
 // Layout
 $topbar-height: 52px;
@@ -71,7 +163,7 @@ $theme-colors: (
   "primary": $fabric-teal,
   "primary-dark": $fabric-navy,
   "primary-light": $fabric-sky,
-  "secondary": $muted,
+  "secondary": $muted-hex,
   "success": $green,
   "danger": $red,
   "warning": $fabric-yellow,
@@ -82,13 +174,13 @@ $theme-colors: (
 $primary: $fabric-teal;
 $primary-dark: $fabric-navy;
 $primary-light: $fabric-sky;
-$secondary: $muted;
+$secondary: $muted-hex;
 $success: $green;
 $danger: $red;
 $warning: $fabric-yellow;
 $info: $fabric-teal;
 $dark: $fabric-navy;
-$light: $page-bg;
+$light: $page-bg-hex;
 $white: #fff;
 $black: #000;
 

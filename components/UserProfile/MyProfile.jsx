@@ -37,15 +37,15 @@ const optionsDisplayMapping = {
   show_other_identities: "Other Identities",
 };
 
-const labelStyle = { display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5 };
-const inputStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 9px", outline: "none" };
-const textareaStyle = { width: "100%", border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "7px 9px", outline: "none", resize: "vertical" };
-const selectStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 7px" };
-const sectionHeaderStyle = { display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid #E2E6EA", fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#1B3A5C" };
+const labelStyle = { display: "block", fontSize: 11, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 5 };
+const inputStyle = { width: "100%", height: 30, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "0 9px", outline: "none" };
+const textareaStyle = { width: "100%", border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "7px 9px", outline: "none", resize: "vertical" };
+const selectStyle = { width: "100%", height: 30, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "0 7px" };
+const sectionHeaderStyle = { display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderBottom: "1px solid var(--fp-border)", fontSize: 11.5, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "var(--fp-ink)" };
 
-const viewRowStyle = { display: "grid", gridTemplateColumns: "120px minmax(0, 1fr)", gap: "8px 12px", padding: "7px 0", borderBottom: "1px solid #F0F2F5" };
-const viewLabelStyle = { fontSize: 12, color: "#9BA3AE", fontWeight: 500 };
-const viewValueStyle = { fontSize: 12, color: "#2D3540", wordBreak: "break-word" };
+const viewRowStyle = { display: "grid", gridTemplateColumns: "120px minmax(0, 1fr)", gap: "8px 12px", padding: "7px 0", borderBottom: "1px solid var(--fp-border-soft)" };
+const viewLabelStyle = { fontSize: 12, color: "var(--fp-faint)", fontWeight: 500 };
+const viewValueStyle = { fontSize: 12, color: "var(--fp-ink-body)", wordBreak: "break-word" };
 
 export default function MyProfile() {
   const [user, setUser] = useState({ email: "", email_addresses: [] });
@@ -191,10 +191,10 @@ export default function MyProfile() {
         <div style={{
           position: "sticky", top: 0, zIndex: 20,
           display: "flex", alignItems: "center", gap: 10,
-          background: "#FFF9E6", borderBottom: "2px solid #F5C518",
+          background: "var(--fp-gold-tint-fill)", borderBottom: "2px solid #F5C518",
           padding: "8px 14px", marginBottom: 10,
         }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#5A4600" }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--fp-status-warning-fg)" }}>
             Editing — remember to save your changes
           </span>
           <div style={{ flex: 1 }} />
@@ -222,7 +222,7 @@ export default function MyProfile() {
             }}
             style={{
               display: "inline-flex", alignItems: "center", gap: 4,
-              background: "#fff", color: "#5A6370", border: "1px solid #E2E6EA",
+              background: "var(--fp-surface)", color: "var(--fp-muted)", border: "1px solid var(--fp-border)",
               fontSize: 12, fontWeight: 600, padding: "5px 14px", cursor: "pointer",
             }}
           >
@@ -234,8 +234,8 @@ export default function MyProfile() {
             type="button"
             style={{
               display: "inline-flex", alignItems: "center", gap: 5,
-              background: showSpinner ? "#E2E6EA" : "#1A73B5",
-              color: showSpinner ? "#9BA3AE" : "#fff", border: "none",
+              background: showSpinner ? "var(--fp-border)" : "#1A73B5",
+              color: showSpinner ? "var(--fp-faint)" : "#fff", border: "none",
               fontSize: 12, fontWeight: 600, padding: "5px 16px",
               cursor: showSpinner ? "not-allowed" : "pointer",
             }}
@@ -253,7 +253,7 @@ export default function MyProfile() {
         alignItems: "start",
       }}>
         {/* Left column: Profile + Other Identities */}
-        <section style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+        <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)" }}>
           <div style={sectionHeaderStyle}>
             <span>Profile</span>
             <div style={{ flex: 1 }} />
@@ -261,7 +261,7 @@ export default function MyProfile() {
               href={portalData.learnArticles.guideToOtherIdentities}
               target="_blank"
               rel="noreferrer"
-              style={{ fontSize: 11, fontWeight: 500, color: "#1A73B5", textTransform: "none", letterSpacing: "normal" }}
+              style={{ fontSize: 11, fontWeight: 500, color: "var(--fp-blue)", textTransform: "none", letterSpacing: "normal" }}
             >
               User Guide
             </a>
@@ -288,15 +288,15 @@ export default function MyProfile() {
                 <span style={viewLabelStyle}>Visible to others</span>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                   {visiblePrefs.length > 0 ? visiblePrefs.map((p) => (
-                    <span key={p} style={{ fontSize: 10.5, color: "#1A73B5", background: "#EAF4FB", padding: "2px 7px", whiteSpace: "nowrap" }}>{p}</span>
+                    <span key={p} style={{ fontSize: 10.5, color: "var(--fp-blue)", background: "var(--fp-blue-tint-fill)", padding: "2px 7px", whiteSpace: "nowrap" }}>{p}</span>
                   )) : (
-                    <span style={{ fontSize: 12, color: "#9BA3AE" }}>None</span>
+                    <span style={{ fontSize: 12, color: "var(--fp-faint)" }}>None</span>
                   )}
                 </div>
               </div>
               {/* Other Identities (read-only) */}
-              <div style={{ marginTop: 6, paddingTop: 10, borderTop: "1px solid #E2E6EA" }}>
-                <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE", marginBottom: 8 }}>
+              <div style={{ marginTop: 6, paddingTop: 10, borderTop: "1px solid var(--fp-border)" }}>
+                <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)", marginBottom: 8 }}>
                   Other Identities
                 </div>
                 <OtherIdentity
@@ -362,9 +362,9 @@ export default function MyProfile() {
                 </select>
               </label>
               <div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 6 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 6 }}>
                   <span>Privacy Preferences</span>
-                  <span style={{ fontSize: 10.5, color: "#9BA3AE" }}>— what other users can see</span>
+                  <span style={{ fontSize: 10.5, color: "var(--fp-faint)" }}>— what other users can see</span>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {allOptions.map((option) => {
@@ -377,14 +377,14 @@ export default function MyProfile() {
                         style={{
                           display: "flex", alignItems: "center", gap: 6,
                           background: "transparent",
-                          border: "1px solid " + (checked ? "#1A73B5" : "#E2E6EA"),
+                          border: "1px solid " + (checked ? "var(--fp-blue)" : "var(--fp-border)"),
                           padding: "4px 8px", fontSize: 11,
-                          color: checked ? "#1A73B5" : "#5A6370", cursor: "pointer",
+                          color: checked ? "var(--fp-blue)" : "var(--fp-muted)", cursor: "pointer",
                         }}
                       >
                         <span style={{
                           width: 12, height: 12, display: "flex", alignItems: "center", justifyContent: "center",
-                          border: "1px solid " + (checked ? "#1A73B5" : "#E2E6EA"),
+                          border: "1px solid " + (checked ? "var(--fp-blue)" : "var(--fp-border)"),
                           background: checked ? "#1A73B5" : "transparent", flex: "0 0 12px",
                         }}>
                           {checked && (
@@ -400,8 +400,8 @@ export default function MyProfile() {
                 </div>
               </div>
               {/* Other Identities (editable) */}
-              <div style={{ marginTop: 4, paddingTop: 10, borderTop: "1px solid #E2E6EA" }}>
-                <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE", marginBottom: 8 }}>
+              <div style={{ marginTop: 4, paddingTop: 10, borderTop: "1px solid var(--fp-border)" }}>
+                <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)", marginBottom: 8 }}>
                   Other Identities
                 </div>
                 <OtherIdentity

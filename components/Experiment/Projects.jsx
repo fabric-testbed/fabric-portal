@@ -14,21 +14,21 @@ import { LogIn, Search, HelpCircle } from "lucide-react";
 
 const thStyle = {
   padding: "9px 14px",
-  background: "#F7F9FB",
-  borderBottom: "1px solid #E2E6EA",
+  background: "var(--fp-surface-alt)",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 10,
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
+  color: "var(--fp-faint)",
   whiteSpace: "nowrap",
 };
 
 const tdStyle = {
   padding: "10px 14px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
 };
 
 const getTextfromHTML = (htmlStr) => {
@@ -200,12 +200,12 @@ function Projects() {
       {/* Header row */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <h1 style={{ margin: 0, fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>Projects</h1>
+          <h1 style={{ margin: 0, fontSize: 19, fontWeight: 600, color: "var(--fp-ink)" }}>Projects</h1>
           <a
             href={portalData.learnArticles.guideToProjectPermissions}
             target="_blank"
             rel="noreferrer"
-            style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "#1A73B5", textDecoration: "none" }}
+            style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "var(--fp-blue)", textDecoration: "none" }}
           >
             <HelpCircle size={14} />
             User Guide
@@ -218,7 +218,7 @@ function Projects() {
             rel="noreferrer"
             style={{
               display: "inline-flex", alignItems: "center", gap: 6,
-              border: "1px solid #1A73B5", color: "#1A73B5", background: "#fff",
+              border: "1px solid var(--fp-blue)", color: "var(--fp-blue)", background: "var(--fp-surface)",
               fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
               textDecoration: "none", whiteSpace: "nowrap",
             }}
@@ -231,7 +231,7 @@ function Projects() {
               href="/projects/new"
               style={{
                 display: "inline-flex", alignItems: "center",
-                border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5",
+                border: "1px solid var(--fp-blue)", color: "#fff", background: "#1A73B5",
                 fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32,
                 textDecoration: "none", whiteSpace: "nowrap",
               }}
@@ -247,7 +247,7 @@ function Projects() {
         <div style={{ display: "flex", marginBottom: 12 }}>
           <div style={{
             display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
-            height: 32, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+            height: 32, border: "1px solid var(--fp-border)", borderRight: 0, background: "var(--fp-surface)", padding: "0 10px",
           }}>
             <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
             <input
@@ -256,14 +256,14 @@ function Projects() {
               value={searchQuery}
               onChange={handleInputChange}
               onKeyDown={raiseInputKeyDown}
-              style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+              style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "var(--fp-ink-body)", background: "transparent" }}
             />
           </div>
           <button
             type="button"
             onClick={handleProjectsSearch}
             style={{
-              background: "#fff", border: "1px solid #1A73B5", color: "#1A73B5",
+              background: "var(--fp-surface)", border: "1px solid var(--fp-blue)", color: "var(--fp-blue)",
               fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer",
             }}
           >
@@ -280,22 +280,22 @@ function Projects() {
               value={filterOption}
               onChange={(e) => handleChangeFilter(e.target.value)}
               style={{
-                height: 32, border: "1px solid #E2E6EA", background: "#F7F9FB",
-                fontSize: 12, color: "#2D3540", padding: "0 28px 0 10px", cursor: "pointer",
+                height: 32, border: "1px solid var(--fp-border)", background: "var(--fp-surface-alt)",
+                fontSize: 12, color: "var(--fp-ink-body)", padding: "0 28px 0 10px", cursor: "pointer",
                 appearance: "none", WebkitAppearance: "none",
               }}
             >
               <option value="description">Description</option>
               <option value="community">Community</option>
             </select>
-            <span style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", fontSize: 10, color: "#9BA3AE" }}>&#9660;</span>
+            <span style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", fontSize: 10, color: "var(--fp-faint)" }}>&#9660;</span>
           </div>
 
           {filterOption === "description" && (
             <div style={{ display: "flex", flex: "1 1 0", minWidth: 0 }}>
               <div style={{
                 display: "flex", alignItems: "center", gap: 6, flex: "1 1 0", minWidth: 0,
-                height: 32, border: "1px solid #E2E6EA", borderRight: 0, background: "#fff", padding: "0 10px",
+                height: 32, border: "1px solid var(--fp-border)", borderRight: 0, background: "var(--fp-surface)", padding: "0 10px",
               }}>
                 <Search size={13} color="#9BA3AE" strokeWidth={1.5} />
                 <input
@@ -304,14 +304,14 @@ function Projects() {
                   value={searchQuery}
                   onChange={handleInputChange}
                   onKeyDown={raiseInputKeyDown}
-                  style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "#2D3540", background: "transparent" }}
+                  style={{ flex: "1 1 0", minWidth: 0, border: 0, outline: "none", fontSize: 12, color: "var(--fp-ink-body)", background: "transparent" }}
                 />
               </div>
               <button
                 type="button"
                 onClick={handleProjectsSearch}
                 style={{
-                  background: "#fff", border: "1px solid #1A73B5", color: "#1A73B5",
+                  background: "var(--fp-surface)", border: "1px solid var(--fp-blue)", color: "var(--fp-blue)",
                   fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer",
                 }}
               >
@@ -333,7 +333,7 @@ function Projects() {
                 avoidHighlightFirstOption={true}
                 hideSelectedList={true}
                 style={{
-                  searchBox: { minHeight: 30, height: 32, border: "1px solid #E2E6EA", borderRadius: 0, padding: "0 10px", fontSize: 12 },
+                  searchBox: { minHeight: 30, height: 32, border: "1px solid var(--fp-border)", borderRadius: 0, padding: "0 10px", fontSize: 12 },
                   inputField: { margin: 0, padding: 0, fontSize: 12 },
                   chips: { fontSize: 11 },
                   optionContainer: { fontSize: 12, borderRadius: 0 },
@@ -353,7 +353,7 @@ function Projects() {
           ].map((opt) => (
             <label
               key={opt.value}
-              style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#2D3540", cursor: "pointer" }}
+              style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "var(--fp-ink-body)", cursor: "pointer" }}
               onClick={() => handleProjectTypeChange(opt.value)}
             >
               <input
@@ -374,13 +374,13 @@ function Projects() {
               href={portalData.learnArticles.guideToCommunityList}
               target="_blank"
               rel="noreferrer"
-              style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "#1A73B5", textDecoration: "none" }}
+              style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "var(--fp-blue)", textDecoration: "none" }}
             >
               <HelpCircle size={14} />
               Community List
             </a>
           )}
-          <span style={{ fontSize: 12, color: "#5A6370" }}>{projectsCount} results.</span>
+          <span style={{ fontSize: 12, color: "var(--fp-muted)" }}>{projectsCount} results.</span>
         </div>
       </div>
 
@@ -388,14 +388,14 @@ function Projects() {
 
       {/* Empty state for My Projects */}
       {!showSpinner && projectsCount === 0 && isMyProjects && (
-        <div style={{ border: "1px solid #F0D67A", background: "#FDF6DC", padding: "14px 16px", fontSize: 12, color: "#8A6D00", lineHeight: 1.6 }}>
+        <div style={{ border: "1px solid var(--fp-gold-tint-border)", background: "var(--fp-gold-tint-fill)", padding: "14px 16px", fontSize: 12, color: "var(--fp-status-warning-fg)", lineHeight: 1.6 }}>
           <p style={{ margin: "0 0 6px", fontWeight: 600 }}>We could not find your project:</p>
           <ul style={{ margin: 0, paddingLeft: 20 }}>
             <li>
-              If you meet the <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>FABRIC Project Lead Policy</a>, please submit a request for a new project via the <Link href="/experiments/projects" style={{ color: "#1A73B5" }}>Experiment page</Link>.
+              If you meet the <a href={portalData.learnArticles.guideToProjectLeadPolicy} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>FABRIC Project Lead Policy</a>, please submit a request for a new project via the <Link href="/experiments/projects" style={{ color: "var(--fp-blue)" }}>Experiment page</Link>.
             </li>
             <li>
-              If you are a <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer" style={{ color: "#1A73B5" }}>student or other contributor</a>, please ask your project owner to add you to a project.
+              If you are a <a href={portalData.learnArticles.guideToProjectRoles} target="_blank" rel="noreferrer" style={{ color: "var(--fp-blue)" }}>student or other contributor</a>, please ask your project owner to add you to a project.
             </li>
           </ul>
         </div>
@@ -405,12 +405,12 @@ function Projects() {
       {!showSpinner && (projectsCount > 0 || isAllProjects) && (
         <>
           {projectsCount === 0 ? (
-            <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+            <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
               No projects found. Please update your search query and re-try.
             </div>
           ) : (
             <>
-            <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+            <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead>
                   <tr>

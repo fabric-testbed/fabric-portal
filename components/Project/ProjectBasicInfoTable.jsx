@@ -4,10 +4,10 @@ import { getFundingAgencies, getFundingDirectorates } from "../../services/proje
 import { toast } from "react-toastify";
 import { default as portalData } from "../../services/portalData.json";
 
-const subLabelStyle = { fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "#9BA3AE", marginBottom: 5 };
-const smallLabelStyle = { display: "block", fontSize: 10.5, fontWeight: 600, color: "#5A6370", marginBottom: 4 };
-const smallSelectStyle = { width: "100%", height: 29, border: "1px solid #E2E6EA", background: "#fff", fontSize: 11.5, color: "#2D3540", padding: "0 6px" };
-const smallInputStyle = { width: "100%", height: 29, border: "1px solid #E2E6EA", background: "#fff", fontSize: 11.5, color: "#2D3540", padding: "0 8px", outline: "none" };
+const subLabelStyle = { fontSize: 9.5, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fp-faint)", marginBottom: 5 };
+const smallLabelStyle = { display: "block", fontSize: 10.5, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 4 };
+const smallSelectStyle = { width: "100%", height: 29, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 11.5, color: "var(--fp-ink-body)", padding: "0 6px" };
+const smallInputStyle = { width: "100%", height: 29, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 11.5, color: "var(--fp-ink-body)", padding: "0 8px", outline: "none" };
 
 const parseFundingStr = (funding) => {
   if (funding.agency === "Other") {
@@ -89,7 +89,7 @@ const ProjectBasicInfoTable = ({ projectFunding, communities, topics, canUpdate,
       {/* Funding */}
       <div>
         <div style={subLabelStyle}>Funding Information</div>
-        <div style={{ fontSize: 11.5, color: "#5A6370", background: "#F7F9FB", border: "1px solid #E2E6EA", padding: "7px 10px" }}>
+        <div style={{ fontSize: 11.5, color: "var(--fp-muted)", background: "var(--fp-surface-alt)", border: "1px solid var(--fp-border)", padding: "7px 10px" }}>
           {fundingStr || "This project has no funding added yet."}
         </div>
         {editMode && projectFunding.length > 0 && (
@@ -141,7 +141,7 @@ const ProjectBasicInfoTable = ({ projectFunding, communities, topics, canUpdate,
                 onClick={handleFundingAdd}
                 disabled={!agency}
                 style={{
-                  background: "transparent", border: "1px solid #9BC4E2", color: "#1A73B5",
+                  background: "transparent", border: "1px solid var(--fp-blue-tint-border)", color: "var(--fp-blue)",
                   fontSize: 11.5, fontWeight: 600, padding: "0 12px", height: 29, cursor: agency ? "pointer" : "not-allowed",
                   opacity: agency ? 1 : 0.5,
                 }}
@@ -166,7 +166,7 @@ const ProjectBasicInfoTable = ({ projectFunding, communities, topics, canUpdate,
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 11.5, color: "#5A6370", background: "#F7F9FB", border: "1px solid #E2E6EA", padding: "7px 10px" }}>
+          <div style={{ fontSize: 11.5, color: "var(--fp-muted)", background: "var(--fp-surface-alt)", border: "1px solid var(--fp-border)", padding: "7px 10px" }}>
             This project has no community tag added yet.
           </div>
         )}
@@ -195,7 +195,7 @@ const ProjectBasicInfoTable = ({ projectFunding, communities, topics, canUpdate,
                 onClick={handleCommunityAdd}
                 disabled={!selectedDomain}
                 style={{
-                  background: "transparent", border: "1px solid #9BC4E2", color: "#1A73B5",
+                  background: "transparent", border: "1px solid var(--fp-blue-tint-border)", color: "var(--fp-blue)",
                   fontSize: 11.5, fontWeight: 600, padding: "0 12px", height: 29, cursor: selectedDomain ? "pointer" : "not-allowed",
                   opacity: selectedDomain ? 1 : 0.5,
                 }}
@@ -220,7 +220,7 @@ const ProjectBasicInfoTable = ({ projectFunding, communities, topics, canUpdate,
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 11.5, color: "#5A6370", background: "#F7F9FB", border: "1px solid #E2E6EA", padding: "7px 10px" }}>
+          <div style={{ fontSize: 11.5, color: "var(--fp-muted)", background: "var(--fp-surface-alt)", border: "1px solid var(--fp-border)", padding: "7px 10px" }}>
             This project has no project topic added yet.
           </div>
         )}

@@ -64,8 +64,8 @@ function OtherIdentity({ other_identities, onIdentityUpdate, editMode }) {
     setIdentity("");
   };
 
-  const inputStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 9px", outline: "none" };
-  const selectStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 7px" };
+  const inputStyle = { width: "100%", height: 30, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "0 9px", outline: "none" };
+  const selectStyle = { width: "100%", height: 30, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "0 7px" };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
@@ -73,7 +73,7 @@ function OtherIdentity({ other_identities, onIdentityUpdate, editMode }) {
         <>
           <div style={{ display: "flex", gap: 7, alignItems: "flex-end" }}>
             <label style={{ flex: "0 0 140px" }}>
-              <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5 }}>Type</span>
+              <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 5 }}>Type</span>
               <select value={type} onChange={handleTypeChange} style={selectStyle}>
                 <option value="">Choose…</option>
                 {identityOptions.map((t) => (
@@ -82,7 +82,7 @@ function OtherIdentity({ other_identities, onIdentityUpdate, editMode }) {
               </select>
             </label>
             <label style={{ flex: "1 1 0", minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5 }}>Identity</span>
+              <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 5 }}>Identity</span>
               <input
                 type="text"
                 value={identity}
@@ -92,7 +92,7 @@ function OtherIdentity({ other_identities, onIdentityUpdate, editMode }) {
               />
             </label>
             <label style={{ flex: "0 0 auto" }}>
-              <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5, visibility: "hidden" }}>&nbsp;</span>
+              <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 5, visibility: "hidden" }}>&nbsp;</span>
               <button
                 type="button"
                 onClick={handleIdentityAdd}
@@ -100,8 +100,8 @@ function OtherIdentity({ other_identities, onIdentityUpdate, editMode }) {
                 style={{
                   height: 30, padding: "0 10px",
                   background: "transparent",
-                  border: "1px solid #9BC4E2",
-                  color: "#1A73B5",
+                  border: "1px solid var(--fp-blue-tint-border)",
+                  color: "var(--fp-blue)",
                   fontSize: 12, fontWeight: 600,
                   cursor: (!type || !identity || !isValid) ? "not-allowed" : "pointer",
                   opacity: (!type || !identity || !isValid) ? 0.5 : 1,
@@ -117,7 +117,7 @@ function OtherIdentity({ other_identities, onIdentityUpdate, editMode }) {
         </>
       )}
       {other_identities.length === 0 && !editMode && (
-        <div style={{ fontSize: 12, color: "#9BA3AE" }}>No other identities added.</div>
+        <div style={{ fontSize: 12, color: "var(--fp-faint)" }}>No other identities added.</div>
       )}
       {other_identities.map((id, index) => (
         <div
@@ -126,7 +126,7 @@ function OtherIdentity({ other_identities, onIdentityUpdate, editMode }) {
             display: "flex",
             alignItems: "center",
             gap: 9,
-            border: "1px solid #E2E6EA",
+            border: "1px solid var(--fp-border)",
             padding: "6px 9px",
           }}
         >
@@ -153,8 +153,8 @@ function OtherIdentity({ other_identities, onIdentityUpdate, editMode }) {
                 width: 22,
                 height: 22,
                 background: "transparent",
-                border: "1px solid #9BC4E2",
-                color: "#1A73B5",
+                border: "1px solid var(--fp-blue-tint-border)",
+                color: "var(--fp-blue)",
                 fontSize: 12,
                 cursor: "pointer",
                 flex: "0 0 22px",

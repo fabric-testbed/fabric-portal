@@ -37,15 +37,15 @@ export default function GenerateKey({ type }) {
     doSubmit
   );
 
-  const labelStyle = { display: "block", fontSize: 11, fontWeight: 600, color: "#5A6370", marginBottom: 5 };
-  const inputStyle = { width: "100%", height: 30, border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "0 9px", outline: "none" };
-  const textareaStyle = { width: "100%", border: "1px solid #E2E6EA", background: "#fff", fontSize: 12, color: "#2D3540", padding: "7px 9px", outline: "none", resize: "vertical" };
+  const labelStyle = { display: "block", fontSize: 11, fontWeight: 600, color: "var(--fp-muted)", marginBottom: 5 };
+  const inputStyle = { width: "100%", height: 30, border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "0 9px", outline: "none" };
+  const textareaStyle = { width: "100%", border: "1px solid var(--fp-border)", background: "var(--fp-surface)", fontSize: 12, color: "var(--fp-ink-body)", padding: "7px 9px", outline: "none", resize: "vertical" };
 
   return (
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 10 }}>
         <Upload size={14} color="#1A73B5" strokeWidth={1.6} />
-        <span style={{ fontSize: 12, fontWeight: 600, color: "#1B3A5C" }}>Generate key pair</span>
+        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--fp-ink)" }}>Generate key pair</span>
       </div>
       {showKeySpinner && <SpinnerWithText text={"Generating Keys..."} />}
       <KeyModal data={generatedKey} name={data.name} />
@@ -80,8 +80,8 @@ export default function GenerateKey({ type }) {
               disabled={validate()}
               type="submit"
               style={{
-                background: validate() ? "#E2E6EA" : "#1A73B5",
-                color: validate() ? "#9BA3AE" : "#fff",
+                background: validate() ? "var(--fp-border)" : "#1A73B5",
+                color: validate() ? "var(--fp-faint)" : "#fff",
                 border: 0,
                 fontSize: 12,
                 fontWeight: 600,
@@ -91,7 +91,7 @@ export default function GenerateKey({ type }) {
             >
               Generate
             </button>
-            <span style={{ fontSize: 11, color: "#9BA3AE" }}>The private key is downloaded once and never stored.</span>
+            <span style={{ fontSize: 11, color: "var(--fp-faint)" }}>The private key is downloaded once and never stored.</span>
           </div>
         </form>
       )}

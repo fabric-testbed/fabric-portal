@@ -21,25 +21,25 @@ const gettingStartedLinks = [
 export default function Help() {
   return (
     <div className="container-fluid" style={{ paddingTop: "1.5rem", paddingBottom: "2rem" }}>
-      <h1 style={{ fontSize: "1.35rem", fontWeight: 700, color: "#1B3A5C", marginBottom: "1rem" }}>
+      <h1 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--fp-ink)", marginBottom: "1rem" }}>
         Getting Help
       </h1>
 
       {/* Getting started banner */}
       <div
         style={{
-          background: "#EAF4FB",
-          border: "1px solid #CFE4F5",
+          background: "var(--fp-blue-tint-fill)",
+          border: "1px solid var(--fp-blue-tint-border)",
           padding: "12px 16px",
           marginBottom: "1.25rem",
           fontSize: "0.82rem",
           lineHeight: 1.65,
-          color: "#2D3540",
+          color: "var(--fp-ink-body)",
         }}
       >
         <span style={{ fontWeight: 600 }}>New to FABRIC?</span>{" "}
         Start with our{" "}
-        <a href={portalData.learnArticles.gettingStarted} target="_blank" rel="noreferrer" style={{ fontWeight: 600, color: "#1A73B5" }}>
+        <a href={portalData.learnArticles.gettingStarted} target="_blank" rel="noreferrer" style={{ fontWeight: 600, color: "var(--fp-blue)" }}>
           Getting Started
         </a>{" "}
         guide, then explore:
@@ -50,7 +50,7 @@ export default function Help() {
               href={link.href}
               target="_blank"
               rel="noreferrer"
-              style={{ color: "#1A73B5", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 3 }}
+              style={{ color: "var(--fp-blue)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 3 }}
             >
               <ArrowRight size={12} />
               {link.label}

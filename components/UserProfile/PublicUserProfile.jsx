@@ -8,21 +8,21 @@ import { getPublicationsByAuthor } from "@/services/publicationService";
 
 const thStyle = {
   padding: "9px 14px",
-  background: "#F7F9FB",
-  borderBottom: "1px solid #E2E6EA",
+  background: "var(--fp-surface-alt)",
+  borderBottom: "1px solid var(--fp-border)",
   fontSize: 10,
   fontWeight: 600,
   letterSpacing: ".08em",
   textTransform: "uppercase",
-  color: "#9BA3AE",
+  color: "var(--fp-faint)",
   whiteSpace: "nowrap",
 };
 
 const tdStyle = {
   padding: "10px 14px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
 };
 
 const sectionHeader = {
@@ -30,7 +30,7 @@ const sectionHeader = {
   fontWeight: 600,
   letterSpacing: ".07em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 10,
   marginTop: 24,
 };
@@ -114,7 +114,7 @@ function PublicUserProfile() {
   };
 
   const getPubSortIcon = (field) => {
-    if (pubSortField !== field) return <ArrowUpDown size={12} style={{ marginLeft: 4, color: "#9BA3AE" }} />;
+    if (pubSortField !== field) return <ArrowUpDown size={12} style={{ marginLeft: 4, color: "var(--fp-faint)" }} />;
     return pubSortDir === "asc" ? <ArrowUp size={12} style={{ marginLeft: 4 }} /> : <ArrowDown size={12} style={{ marginLeft: 4 }} />;
   };
 
@@ -182,21 +182,21 @@ function PublicUserProfile() {
   const parseIdentityStr = (id) => {
     if (id.type === "google_scholar") {
       return (
-        <a href={`https://scholar.google.com/citations?user=${id.identity}`} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#1A73B5" }}>
+        <a href={`https://scholar.google.com/citations?user=${id.identity}`} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--fp-blue)" }}>
           <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{`Google Scholar [ID: ${id.identity}]`}</span>
           <LinkIcon size={12} />
         </a>
       );
     } else if (id.type === "orcid") {
       return (
-        <a href={`https://orcid.org/${id.identity}`} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#1A73B5" }}>
+        <a href={`https://orcid.org/${id.identity}`} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--fp-blue)" }}>
           <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{`ORCID [ID: ${id.identity}]`}</span>
           <LinkIcon size={12} />
         </a>
       );
     } else {
       return (
-        <a href={id.identity} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#1A73B5" }}>
+        <a href={id.identity} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--fp-blue)" }}>
           <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{`Other [Link: ${id.identity}]`}</span>
           <LinkIcon size={12} />
         </a>
@@ -219,18 +219,18 @@ function PublicUserProfile() {
 
   return (
     <div style={{ padding: "14px 18px 26px" }}>
-      <h1 style={{ margin: "0 0 16px", fontSize: 19, fontWeight: 600, color: "#1B3A5C" }}>
+      <h1 style={{ margin: "0 0 16px", fontSize: 19, fontWeight: 600, color: "var(--fp-ink)" }}>
         Public User Profile — {user.name}
       </h1>
 
       {/* Basic Information */}
       <div style={sectionHeader}>Basic Information</div>
-      <section style={{ border: "1px solid #E2E6EA", background: "#fff", marginBottom: 4 }}>
+      <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", marginBottom: 4 }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <tbody>
             {allInfoRows.map((row, i) => (
               <tr key={i}>
-                <td style={{ ...tdStyle, fontWeight: 600, width: 140, color: "#1B3A5C" }}>{row.label}</td>
+                <td style={{ ...tdStyle, fontWeight: 600, width: 140, color: "var(--fp-ink)" }}>{row.label}</td>
                 <td style={{ ...tdStyle, fontFamily: row.label === "UUID" ? "'JetBrains Mono', monospace" : "inherit", fontSize: row.label === "UUID" ? 11 : 12 }}>
                   {row.value}
                 </td>
@@ -238,11 +238,11 @@ function PublicUserProfile() {
             ))}
             {user.profile && user.profile.other_identities && user.profile.other_identities.length > 0 && (
               <tr>
-                <td style={{ ...tdStyle, fontWeight: 600, width: 140, color: "#1B3A5C" }}>Other Identities</td>
+                <td style={{ ...tdStyle, fontWeight: 600, width: 140, color: "var(--fp-ink)" }}>Other Identities</td>
                 <td style={tdStyle}>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {user.profile.other_identities.map((id, index) => (
-                      <span key={index} style={{ background: "#F7F9FB", border: "1px solid #E2E6EA", padding: "3px 8px" }}>
+                      <span key={index} style={{ background: "var(--fp-surface-alt)", border: "1px solid var(--fp-border)", padding: "3px 8px" }}>
                         {parseIdentityStr(id)}
                       </span>
                     ))}
@@ -257,17 +257,17 @@ function PublicUserProfile() {
       {/* Project Roles */}
       <div style={sectionHeader}>Project Roles</div>
       {!user.roles && (
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
           The user sets <strong>Roles</strong> as private information.
         </div>
       )}
       {user.roles && user.roles.length === 0 && (
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
           The user doesn&apos;t have any role.
         </div>
       )}
       {roles.projectRoles && Object.keys(roles.projectRoles).length > 0 && (
-        <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+        <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr>
@@ -292,12 +292,12 @@ function PublicUserProfile() {
       {/* SSH Keys */}
       <div style={sectionHeader}>SSH Keys</div>
       {!user.sshkeys && (
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
           The user sets <strong>SSH Keys</strong> as private information.
         </div>
       )}
       {user.sshkeys && user.sshkeys.length === 0 && (
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
           The user doesn&apos;t have any sliver key.
         </div>
       )}
@@ -308,15 +308,15 @@ function PublicUserProfile() {
       {/* Publications */}
       <div style={sectionHeader}>Publications</div>
       {publications.length === 0 ? (
-        <div style={{ border: "1px solid #CFE4F5", background: "#EAF4FB", padding: "11px 14px", fontSize: 12, color: "#1B3A5C" }}>
+        <div style={{ border: "1px solid var(--fp-blue-tint-border)", background: "var(--fp-blue-tint-fill)", padding: "11px 14px", fontSize: 12, color: "var(--fp-ink)" }}>
           No publications found.
         </div>
       ) : (
         <div>
-          <div style={{ textAlign: "right", fontSize: 12, color: "#5A6370", marginBottom: 8 }}>
+          <div style={{ textAlign: "right", fontSize: 12, color: "var(--fp-muted)", marginBottom: 8 }}>
             Displaying <strong>{publications.length}</strong> publications
           </div>
-          <section style={{ border: "1px solid #E2E6EA", background: "#fff", overflowX: "auto" }}>
+          <section style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
@@ -344,7 +344,7 @@ function PublicUserProfile() {
                     <tr key={pub.uuid}>
                       <td style={{ ...tdStyle, fontWeight: 500 }}>
                         {pub.link ? (
-                          <a href={pub.link} target="_blank" rel="noopener noreferrer" style={{ color: "#1A73B5" }}>
+                          <a href={pub.link} target="_blank" rel="noopener noreferrer" style={{ color: "var(--fp-blue)" }}>
                             {pub.title} <ExternalLink size={12} style={{ marginLeft: 2 }} />
                           </a>
                         ) : (
@@ -352,11 +352,11 @@ function PublicUserProfile() {
                         )}
                       </td>
                       <td style={{ ...tdStyle, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{pub.year}</td>
-                      <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{authors}</td>
-                      <td style={{ ...tdStyle, fontSize: 11.5, color: "#5A6370" }}>{pub.venue}</td>
+                      <td style={{ ...tdStyle, fontSize: 11.5, color: "var(--fp-muted)" }}>{authors}</td>
+                      <td style={{ ...tdStyle, fontSize: 11.5, color: "var(--fp-muted)" }}>{pub.venue}</td>
                       <td style={{ ...tdStyle, fontWeight: 500 }}>
                         {pub.project_uuid ? (
-                          <a href={`/experiments/projects/${pub.project_uuid}#info`} style={{ color: "#1A73B5" }}>
+                          <a href={`/experiments/projects/${pub.project_uuid}#info`} style={{ color: "var(--fp-blue)" }}>
                             {pub.project_name} <ExternalLink size={12} style={{ marginLeft: 2 }} />
                           </a>
                         ) : (

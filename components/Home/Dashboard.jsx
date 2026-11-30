@@ -18,7 +18,7 @@ function AvailabilityBar({ pct, height = 6 }) {
   if (pct < 15) fill = "#D9534F";
   else if (pct < 35) fill = "#F5C518";
   return (
-    <div style={{ height, background: "#F0F2F5", width: "100%" }}>
+    <div style={{ height, background: "var(--fp-status-neutral-bg)", width: "100%" }}>
       <div style={{ height: "100%", width: `${Math.min(pct, 100)}%`, background: fill }} />
     </div>
   );
@@ -31,10 +31,10 @@ function UtilisationBar({ pct, height = 6 }) {
   else if (pct > 30) fill = "#2196C9";
   // pct 0–30: green (plenty available)
   const barPct = pct === 0 ? 100 : Math.min(pct, 100);
-  const bgColor = pct === 0 ? "#E7F4EC" : "#F0F2F5";
+  const bgColor = pct === 0 ? "var(--fp-status-success-bg)" : "var(--fp-status-neutral-bg)";
   return (
     <div style={{ height, background: bgColor, width: "100%" }}>
-      <div style={{ height: "100%", width: `${barPct}%`, background: pct === 0 ? "#E7F4EC" : fill }} />
+      <div style={{ height: "100%", width: `${barPct}%`, background: pct === 0 ? "var(--fp-status-success-bg)" : fill }} />
     </div>
   );
 }
@@ -260,7 +260,7 @@ export default function Dashboard() {
           {/* Sites by utilisation */}
           <div className="dash-section-card">
             <div className="dash-section-header">
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 0, background: "#EEF1F4", borderRadius: 3, overflow: "hidden", flexShrink: 0 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 0, background: "var(--fp-surface-alt)", borderRadius: 3, overflow: "hidden", flexShrink: 0 }}>
                 <button
                   type="button"
                   onClick={() => setSiteSort("loaded")}
@@ -268,7 +268,7 @@ export default function Dashboard() {
                     fontSize: 10, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase",
                     padding: "4px 10px", border: "none", cursor: "pointer",
                     background: siteSort === "loaded" ? "#1A73B5" : "transparent",
-                    color: siteSort === "loaded" ? "#fff" : "#5A6370",
+                    color: siteSort === "loaded" ? "#fff" : "var(--fp-muted)",
                   }}
                 >Most Loaded</button>
                 <button
@@ -278,7 +278,7 @@ export default function Dashboard() {
                     fontSize: 10, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase",
                     padding: "4px 10px", border: "none", cursor: "pointer",
                     background: siteSort === "available" ? "#1A73B5" : "transparent",
-                    color: siteSort === "available" ? "#fff" : "#5A6370",
+                    color: siteSort === "available" ? "#fff" : "var(--fp-muted)",
                   }}
                 >Most Available</button>
               </span>
@@ -286,8 +286,8 @@ export default function Dashboard() {
                 value={siteMetric}
                 onChange={(e) => setSiteMetric(e.target.value)}
                 style={{
-                  marginLeft: "auto", fontSize: 11, fontWeight: 600, color: "#5A6370",
-                  border: "1px solid #E2E6EA", background: "#fff", padding: "3px 6px",
+                  marginLeft: "auto", fontSize: 11, fontWeight: 600, color: "var(--fp-muted)",
+                  border: "1px solid var(--fp-border)", background: "var(--fp-surface)", padding: "3px 6px",
                   cursor: "pointer", outline: "none",
                 }}
               >

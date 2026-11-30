@@ -15,8 +15,8 @@ const ProjectMemberships = ({ canUpdate, owners, members, token_holders, urlSuff
   const tabStyle = (isActive) => ({
     background: "transparent",
     border: "none",
-    borderBottom: isActive ? "2px solid #1A73B5" : "2px solid transparent",
-    color: isActive ? "#1B3A5C" : "#5A6370",
+    borderBottom: isActive ? "2px solid var(--fp-blue)" : "2px solid transparent",
+    color: isActive ? "var(--fp-ink)" : "var(--fp-muted)",
     fontSize: 12.5,
     fontWeight: isActive ? 600 : 400,
     padding: "8px 14px",
@@ -26,7 +26,7 @@ const ProjectMemberships = ({ canUpdate, owners, members, token_holders, urlSuff
   return (
     <div>
       {/* Sub-tabs */}
-      <div style={{ display: "flex", gap: 2, borderBottom: "1px solid #E2E6EA", marginBottom: 16 }}>
+      <div style={{ display: "flex", gap: 2, borderBottom: "1px solid var(--fp-border)", marginBottom: 16 }}>
         {tabs.map((tab) => (
           <button
             key={tab.id}

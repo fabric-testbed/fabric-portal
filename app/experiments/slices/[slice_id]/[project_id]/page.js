@@ -38,23 +38,23 @@ import portalData from "@/services/portalData.json";
 
 /* ── Tinted state badges (LoomAI-inspired rgba pattern) ── */
 const stateColors = {
-  "Nascent":        { bg: "rgba(27,58,92,0.12)",   color: "#1B3A5C" },
-  "StableOK":       { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+  "Nascent":        { bg: "rgba(27,58,92,0.12)",   color: "var(--fp-ink)" },
+  "StableOK":       { bg: "rgba(30,122,69,0.12)",  color: "var(--fp-status-success-fg)" },
   "StableError":    { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
-  "AllocatedOK":    { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+  "AllocatedOK":    { bg: "rgba(30,122,69,0.12)",  color: "var(--fp-status-success-fg)" },
   "AllocatedError":  { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
-  "Closing":        { bg: "rgba(155,163,174,0.12)", color: "#5A6370" },
-  "Dead":           { bg: "rgba(155,163,174,0.12)", color: "#5A6370" },
-  "Configuring":    { bg: "rgba(26,115,181,0.12)",  color: "#1A73B5" },
-  "Modifying":      { bg: "rgba(26,115,181,0.12)",  color: "#1A73B5" },
+  "Closing":        { bg: "rgba(155,163,174,0.12)", color: "var(--fp-muted)" },
+  "Dead":           { bg: "rgba(155,163,174,0.12)", color: "var(--fp-muted)" },
+  "Configuring":    { bg: "rgba(26,115,181,0.12)",  color: "var(--fp-blue)" },
+  "Modifying":      { bg: "rgba(26,115,181,0.12)",  color: "var(--fp-blue)" },
   "ModifyError":    { bg: "rgba(212,160,23,0.12)", color: "#B8860B" },
-  "ModifyOK":       { bg: "rgba(30,122,69,0.12)",  color: "#1E7A45" },
+  "ModifyOK":       { bg: "rgba(30,122,69,0.12)",  color: "var(--fp-status-success-fg)" },
 };
 
 const btnBack = {
-  border: "1px solid #1A73B5",
-  color: "#1A73B5",
-  background: "#fff",
+  border: "1px solid var(--fp-blue)",
+  color: "var(--fp-blue)",
+  background: "var(--fp-surface)",
   fontSize: 12,
   fontWeight: 600,
   padding: "0 12px",
@@ -79,9 +79,9 @@ const subTabStyle = (active) => ({
   textTransform: "uppercase",
   letterSpacing: ".04em",
   border: "none",
-  borderBottom: active ? "2px solid #1A73B5" : "2px solid transparent",
+  borderBottom: active ? "2px solid var(--fp-blue)" : "2px solid transparent",
   background: "none",
-  color: active ? "#1A73B5" : "#9BA3AE",
+  color: active ? "var(--fp-blue)" : "var(--fp-faint)",
   cursor: "pointer",
   marginBottom: -1,
 });
@@ -214,7 +214,7 @@ function SliceViewer() {
     }
   };
 
-  const sc = stateColors[slice.state] || { bg: "rgba(155,163,174,0.12)", color: "#5A6370" };
+  const sc = stateColors[slice.state] || { bg: "rgba(155,163,174,0.12)", color: "var(--fp-muted)" };
   let showSlice = !showSpinner && hasProject;
 
   return(
@@ -243,7 +243,7 @@ function SliceViewer() {
             {/* Header */}
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, margin: "8px 0 12px" }}>
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                <h1 style={{ fontSize: 22, fontWeight: 700, color: "#1B3A5C", margin: 0 }}>
+                <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--fp-ink)", margin: 0 }}>
                   {slice.name}
                 </h1>
                 <span style={{
@@ -275,7 +275,7 @@ function SliceViewer() {
                     btnStyle={{
                       border: "1px solid #D9534F",
                       color: "#D9534F",
-                      background: "#fff",
+                      background: "var(--fp-surface)",
                       fontSize: 12,
                       fontWeight: 600,
                       padding: "0 12px",
@@ -297,7 +297,7 @@ function SliceViewer() {
             </div>
 
             {/* Sub-view tabs */}
-            <div style={{ display: "flex", gap: 0, borderBottom: "2px solid #E2E6EA", marginBottom: 12 }}>
+            <div style={{ display: "flex", gap: 0, borderBottom: "2px solid var(--fp-border)", marginBottom: 12 }}>
               {SUB_VIEWS.map(sv => (
                 <button key={sv.key} style={subTabStyle(subView === sv.key)} onClick={() => setSubView(sv.key)}>
                   {sv.label}

@@ -4,8 +4,8 @@ import { getPeopleById } from "../../../services/peopleService";
 import { toast } from "react-toastify";
 import { HardDrive } from "lucide-react";
 
-const labelStyle = { fontSize: 11, fontWeight: 600, color: "#9BA3AE", textTransform: "uppercase", letterSpacing: ".04em" };
-const valueStyle = { fontSize: 13, color: "#2D3540", marginTop: 1 };
+const labelStyle = { fontSize: 11, fontWeight: 600, color: "var(--fp-faint)", textTransform: "uppercase", letterSpacing: ".04em" };
+const valueStyle = { fontSize: 13, color: "var(--fp-ink-body)", marginTop: 1 };
 
 function StorageCard({ data }) {
   const [userName, setUserName] = useState("");
@@ -27,11 +27,11 @@ function StorageCard({ data }) {
   const parseSites = (sites) => sites.join(", ");
 
   return (
-    <div style={{ border: "1px solid #E2E6EA", background: "#fff", overflow: "hidden" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", background: "#F7F9FB", borderBottom: "1px solid #E2E6EA" }}>
+    <div style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)", overflow: "hidden" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", background: "var(--fp-surface-alt)", borderBottom: "1px solid var(--fp-border)" }}>
         <HardDrive size={15} color="#1A73B5" />
-        <span style={{ fontSize: 14, fontWeight: 700, color: "#1B3A5C" }}>{data.volume_name || "Unknown"}</span>
-        <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 600, background: "rgba(26,115,181,0.1)", color: "#1A73B5", padding: "2px 8px" }}>
+        <span style={{ fontSize: 14, fontWeight: 700, color: "var(--fp-ink)" }}>{data.volume_name || "Unknown"}</span>
+        <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 600, background: "rgba(26,115,181,0.1)", color: "var(--fp-blue)", padding: "2px 8px" }}>
           {data.volume_size_gb || 0} GB
         </span>
       </div>
@@ -44,7 +44,7 @@ function StorageCard({ data }) {
           <div style={labelStyle}>Requested By</div>
           <div style={valueStyle}>
             {data.requested_by_uuid && userName ? (
-              <Link href={`/user/public-profile/${data.requested_by_uuid}`} style={{ color: "#1A73B5", textDecoration: "none" }}>
+              <Link href={`/user/public-profile/${data.requested_by_uuid}`} style={{ color: "var(--fp-blue)", textDecoration: "none" }}>
                 {userName}
               </Link>
             ) : "Unknown"}
@@ -60,7 +60,7 @@ function StorageCard({ data }) {
         </div>
         <div style={{ gridColumn: "1 / -1" }}>
           <div style={labelStyle}>UUID</div>
-          <div style={{ ...valueStyle, fontSize: 11, color: "#5A6370", wordBreak: "break-all" }}>{data.uuid || "Unknown"}</div>
+          <div style={{ ...valueStyle, fontSize: 11, color: "var(--fp-muted)", wordBreak: "break-all" }}>{data.uuid || "Unknown"}</div>
         </div>
       </div>
     </div>

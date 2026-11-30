@@ -10,7 +10,7 @@ import { LogIn, HelpCircle, AlertTriangle } from "lucide-react";
 const labelStyle = {
   fontSize: 12,
   fontWeight: 500,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 2,
   display: "flex",
   alignItems: "center",
@@ -20,23 +20,23 @@ const labelStyle = {
 const disabledInputStyle = {
   width: "100%",
   height: 32,
-  border: "1px solid #E2E6EA",
+  border: "1px solid var(--fp-border)",
   padding: "0 8px",
   fontSize: 12,
-  color: "#5A6370",
-  background: "#F7F9FB",
+  color: "var(--fp-muted)",
+  background: "var(--fp-surface-alt)",
   outline: "none",
   cursor: "not-allowed",
 };
 
 const inputStyle = {
   width: "100%",
-  border: "1px solid #E2E6EA",
+  border: "1px solid var(--fp-border)",
   padding: "6px 8px",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   outline: "none",
-  background: "#fff",
+  background: "var(--fp-surface)",
   resize: "vertical",
 };
 
@@ -87,7 +87,7 @@ export default function TerminalFormModal({ data, ephemeralKey, onGenerateEpheme
   return (
     <Modal show={show} onHide={closeModal} centered>
       <Modal.Header closeButton>
-        <Modal.Title style={{ fontSize: 15, fontWeight: 600, color: "#1B3A5C" }}>Connect to Web SSH App</Modal.Title>
+        <Modal.Title style={{ fontSize: 15, fontWeight: 600, color: "var(--fp-ink)" }}>Connect to Web SSH App</Modal.Title>
       </Modal.Header>
       {showSpinner && (
         <Modal.Body>
@@ -101,7 +101,7 @@ export default function TerminalFormModal({ data, ephemeralKey, onGenerateEpheme
               <button
                 type="button"
                 onClick={closeModal}
-                style={{ border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5", fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer", marginTop: 12, display: "flex", alignItems: "center", gap: 6 }}
+                style={{ border: "1px solid var(--fp-blue)", color: "#fff", background: "#1A73B5", fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer", marginTop: 12, display: "flex", alignItems: "center", gap: 6 }}
               >
                 <LogIn size={14} />
                 Open Terminal
@@ -132,7 +132,7 @@ export default function TerminalFormModal({ data, ephemeralKey, onGenerateEpheme
                 <label style={labelStyle}>Bastion Username</label>
                 <input type="text" style={disabledInputStyle} defaultValue={getSessionItem("bastionLogin")} disabled />
               </div>
-              <div style={{ fontSize: 12, color: "#1A73B5", background: "#EAF4FB", border: "1px solid #CFE4F5", padding: "8px 10px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+              <div style={{ fontSize: 12, color: "var(--fp-blue)", background: "var(--fp-blue-tint-fill)", border: "1px solid var(--fp-blue-tint-border)", padding: "8px 10px", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
                 <AlertTriangle size={15} />
                 Your private keys will only be used to establish connection and will not be stored.
               </div>
@@ -140,7 +140,7 @@ export default function TerminalFormModal({ data, ephemeralKey, onGenerateEpheme
                 <label style={labelStyle}>Please choose</label>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
-                <label style={{ fontSize: 12, color: "#2D3540", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
+                <label style={{ fontSize: 12, color: "var(--fp-ink-body)", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
                   <input
                     type="radio"
                     name="keyRadios"
@@ -151,7 +151,7 @@ export default function TerminalFormModal({ data, ephemeralKey, onGenerateEpheme
                   />
                   Input Sliver Private Key
                 </label>
-                <label style={{ fontSize: 12, color: "#2D3540", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
+                <label style={{ fontSize: 12, color: "var(--fp-ink-body)", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
                   <input
                     type="radio"
                     name="keyRadios"
@@ -202,7 +202,7 @@ export default function TerminalFormModal({ data, ephemeralKey, onGenerateEpheme
               </div>
               <button
                 type="submit"
-                style={{ border: "1px solid #1A73B5", color: "#fff", background: "#1A73B5", fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer" }}
+                style={{ border: "1px solid var(--fp-blue)", color: "#fff", background: "#1A73B5", fontSize: 12, fontWeight: 600, padding: "0 14px", height: 32, cursor: "pointer" }}
               >
                 Connect
               </button>

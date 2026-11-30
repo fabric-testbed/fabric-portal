@@ -31,18 +31,18 @@ const tagKeyValuePairs = {
 const labelStyle = {
   fontSize: 12,
   fontWeight: 600,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   padding: "8px 12px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
   width: 120,
   verticalAlign: "top",
 };
 
 const valueStyle = {
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   padding: "8px 12px",
-  borderBottom: "1px solid #F0F2F5",
+  borderBottom: "1px solid var(--fp-border-soft)",
 };
 
 export default function SliceViewerProjectTags({ project, tags, showSpinner }) {
@@ -51,13 +51,13 @@ export default function SliceViewerProjectTags({ project, tags, showSpinner }) {
       {showSpinner ? (
         <SpinnerWithText text={"Loading project permissions..."} />
       ) : (
-        <div style={{ border: "1px solid #E2E6EA", background: "#fff" }}>
+        <div style={{ border: "1px solid var(--fp-border)", background: "var(--fp-surface)" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <tbody>
               <tr>
                 <td style={labelStyle}>Project</td>
                 <td style={valueStyle}>
-                  <Link href={`/projects/${project.uuid}`} style={{ color: "#1A73B5", textDecoration: "none" }}>
+                  <Link href={`/projects/${project.uuid}`} style={{ color: "var(--fp-blue)", textDecoration: "none" }}>
                     {project.name}
                   </Link>
                 </td>
@@ -68,7 +68,7 @@ export default function SliceViewerProjectTags({ project, tags, showSpinner }) {
                     href={`${portalData.learnArticles.guideToProjectPermissions}#project-permissions`}
                     target="_blank"
                     rel="noreferrer"
-                    style={{ color: "#1A73B5", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+                    style={{ color: "var(--fp-blue)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
                   >
                     Permissions
                     <HelpCircle size={13} />
@@ -76,13 +76,13 @@ export default function SliceViewerProjectTags({ project, tags, showSpinner }) {
                 </td>
                 <td style={valueStyle}>
                   {tags.length === 0 ? (
-                    <span style={{ fontSize: 12, color: "#5A6370" }}>
+                    <span style={{ fontSize: 12, color: "var(--fp-muted)" }}>
                       This project has no{" "}
                       <a
                         href={`${portalData.learnArticles.guideToProjectPermissions}#project-permissions`}
                         target="_blank"
                         rel="noreferrer"
-                        style={{ color: "#1A73B5" }}
+                        style={{ color: "var(--fp-blue)" }}
                       >
                         permission tags
                       </a>

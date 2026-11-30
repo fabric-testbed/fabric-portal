@@ -154,10 +154,10 @@ function PublicProjectProfile() {
             {capitalizeFirstLetter(project.project_type)}
           </div>
 
-          <h3 className="pub-project-label">Publications <span style={{ fontWeight: 400, fontSize: 11, color: "#9BA3AE" }}>({publications.length})</span></h3>
+          <h3 className="pub-project-label">Publications <span style={{ fontWeight: 400, fontSize: 11, color: "var(--fp-faint)" }}>({publications.length})</span></h3>
           <div className="pub-project-text">
             {publications.length > 0 ? (
-              <div className="pp-table" style={{ border: "1px solid #E2E6EA", marginTop: 6 }}>
+              <div className="pp-table" style={{ border: "1px solid var(--fp-border)", marginTop: 6 }}>
                 <div className="pp-pub-header">
                   <span className="pp-pub-col-title" onClick={() => handleSort("title")}>
                     TITLE <ArrowUpDown size={10} />

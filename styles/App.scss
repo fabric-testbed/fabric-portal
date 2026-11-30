@@ -38,7 +38,7 @@
   align-items: center;
   height: custom.$topbar-height;
   min-height: custom.$topbar-height;
-  background: custom.$ink;
+  background: custom.$chrome-bg;
   padding: 0 14px;
   gap: 4px;
   z-index: 200;
@@ -319,6 +319,25 @@
   }
 }
 
+.topbar-theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  color: rgba(255, 255, 255, 0.85);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.12s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+}
+
 // ── Topbar responsive ────────────────────────────────────────────────
 
 .topbar-nav {
@@ -344,7 +363,7 @@
 .topbar-mobile {
   display: none;
   flex-direction: column;
-  background: custom.$ink;
+  background: custom.$chrome-bg;
   padding: 8px 0;
   z-index: 199;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -446,13 +465,17 @@
   margin: 4px 14px;
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   .topbar-nav,
   .topbar-spacer,
   .topbar-search,
   .topbar-account,
   .topbar-login {
     display: none !important;
+  }
+
+  .topbar .topbar-theme-toggle {
+    display: none;
   }
 
   .topbar-hamburger {
@@ -618,7 +641,7 @@ body {
 }
 
 .skeleton-block {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e4e4e4 50%, #f0f0f0 75%);
+  background: linear-gradient(90deg, custom.$border-soft 25%, #e4e4e4 50%, custom.$border-soft 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
   border-radius: 4px;
@@ -638,7 +661,7 @@ body {
 }
 
 .skeleton-card {
-  border: 1px solid #e8e8e8;
+  border: 1px solid custom.$border;
   border-radius: 6px;
   padding: 1.25rem;
   margin-bottom: 1rem;
@@ -700,7 +723,7 @@ label, .form-label {
 }
 
 .bg-light {
-  background-color: #f8f9fa;
+  background-color: custom.$surface-alt;
 }
 
 .public-project-profile {
@@ -715,7 +738,7 @@ label, .form-label {
 
 .public-project-profile-upper {
   margin-top: 0;
-  background-color: #edf2f8;
+  background-color: custom.$blue-tint-fill;
   padding-top: 3.5rem;
   padding-bottom: 3.5rem;
   padding-left: 20%;
@@ -760,7 +783,7 @@ label, .form-label {
 }
 
 .carousel-item {
-  background: custom.$fabric-gray-800;
+  background: custom.$carousel-bg;
 }
 
 .carousel-item img {
@@ -1355,7 +1378,7 @@ ul,
 /* Input tags */
 .input-tag {
   background: white;
-  border: 1px solid #d6d6d6;
+  border: 1px solid custom.$border;
   border-radius: 2px;
   display: flex;
   flex-wrap: wrap;
@@ -1446,7 +1469,7 @@ ul,
   position: relative;
   text-align: center;
   text-transform: uppercase;
-  color: #7d7d7d;
+  color: custom.$muted;
 }
 
 .progressbar li:before {
@@ -1502,7 +1525,7 @@ ul,
   min-height: unset;
 
   > .border {
-    border: 1px solid #E2E6EA !important;
+    border: 1px solid custom.$border !important;
     overflow: hidden;
   }
 }
@@ -1513,14 +1536,14 @@ ul,
 }
 
 .tab-content {
-  border: 1px solid #E2E6EA;
+  border: 1px solid custom.$border;
   border-top: none;
   padding: 1.25rem 1rem;
 }
 
 /* Tabs style */
 .tab-list {
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid custom.$border;
   padding-left: 0;
   margin-bottom: 0;
 }
@@ -1538,7 +1561,7 @@ ul,
 .tab-list-active {
   font-weight: 600;
   background-color: white;
-  border: solid #dee2e6;
+  border: solid custom.$border;
   border-width: 1px 1px 0 1px;
 }
 
@@ -1564,7 +1587,7 @@ ul,
 .slice-builder-right {
   width: 55%;
   overflow: hidden;
-  border: 1px solid #E2E6EA;
+  border: 1px solid custom.$border;
 }
 
 @media only screen and (max-width: 991px) {
@@ -1622,7 +1645,7 @@ ul,
   font-size: 12px !important;
   margin-bottom: 2px !important;
   font-weight: 500;
-  color: #1B3A5C;
+  color: custom.$ink;
 }
 
 .slice-builder-form-group {
@@ -1635,8 +1658,8 @@ ul,
 
 .new-slice-detail-form {
   width: 100% !important;
-  background-color: #F7F9FB;
-  border: 1px solid #E2E6EA;
+  background-color: custom.$surface-alt;
+  border: 1px solid custom.$border;
   flex-shrink: 0;
 }
 
@@ -1646,9 +1669,9 @@ ul,
 
 .sm-alert {
   font-size: 12px;
-  color: #8A6D00;
-  background-color: #FDF6DC;
-  border: 1px solid #F0D67A;
+  color: custom.$status-warning-fg;
+  background-color: custom.$gold-tint-fill;
+  border: 1px solid custom.$gold-tint-border;
   position: relative;
   padding: 6px 10px;
   margin-bottom: 6px;
@@ -1662,7 +1685,7 @@ ul,
 .slice-form-label {
   font-size: 12px;
   font-weight: 500;
-  color: #1B3A5C;
+  color: custom.$ink;
   margin-bottom: 2px !important;
 }
 
@@ -1734,14 +1757,14 @@ ul,
   width: 100%;
   font-size: 90%;
   color: rgb(77, 77, 77);
-  background-color: #f5f5f5;
+  background-color: custom.$surface-alt;
 }
 
 .slice-form-element {
   width: 100%;
-  background-color: #F7F9FB;
-  border: 1px solid #E2E6EA;
-  color: #5A6370;
+  background-color: custom.$surface-alt;
+  border: 1px solid custom.$border;
+  color: custom.$muted;
   display: block;
   font-size: 12px;
   font-weight: 400;
@@ -2002,7 +2025,7 @@ ul,
   font-size: 12px;
   font-weight: 600;
   color: custom.$blue;
-  background: #fff;
+  background: custom.$surface;
   border: 1px solid custom.$blue;
   text-decoration: none;
   white-space: nowrap;
@@ -2057,7 +2080,7 @@ ul,
 .testbed-header {
   min-height: 200px;
   max-height: 200px;
-  background-color: #fff;
+  background-color: custom.$surface;
   border: solid custom.$fabric-teal !important;
   border-width: 1px 1px 4px 1px !important;
   padding: 1rem;
@@ -2130,9 +2153,9 @@ ul,
   width: 14rem;
   top: 42px;
   right: 0px;
-  background-color: #fff;
+  background-color: custom.$surface;
   padding: 10px;
-  border: 1px solid #ccc;
+  border: 1px solid custom.$border-strong;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   cursor: pointer;
 }
@@ -2335,19 +2358,19 @@ div:has(> #multiselectContainerReact) {
 
 .AccordionItem button {
   width: 100% !important;
-  background: #f0f2f5;
+  background: custom.$border-soft;
   padding: 1em 1.5em;
   font-weight: bolder;
   font-size: 1.15rem;
   line-height: 1;
-  color: #333;
+  color: custom.$ink;
   position: relative;
   border-radius: 5px;
   box-shadow: none;
 }
 
 .accordion-button:not(.collapsed) {
-  background: #ddeaf2 !important;
+  background: custom.$blue-tint-fill !important;
   box-shadow: none;
 }
 
@@ -2366,10 +2389,10 @@ div:has(> #multiselectContainerReact) {
 }
 
 .disabled-project-description {
-  background-color: #e9ecef;
-  border: 1px solid #ced4da;
+  background-color: custom.$border-soft;
+  border: 1px solid custom.$border-strong;
   border-radius: .25rem;
-  color: #495057;
+  color: custom.$ink-body;
   display: block;
   font-size: 1rem;
   font-weight: 400;
@@ -2392,12 +2415,12 @@ div:has(> #multiselectContainerReact) {
 }
 
 .page-link {
-  color: #1A73B5;
+  color: custom.$blue;
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   padding: 4px 10px;
   line-height: 1.4;
-  border-color: #E2E6EA;
+  border-color: custom.$border;
   border-radius: 0 !important;
 }
 
@@ -2407,13 +2430,13 @@ div:has(> #multiselectContainerReact) {
 }
 
 .table-primary {
-  --bs-table-bg: #ddeaf2 !important;
-  --bs-table-border-color: #d0e2ec !important;
+  --bs-table-bg: custom.$blue-tint-fill !important;
+  --bs-table-border-color: custom.$blue-tint-border !important;
 }
 
 .alert-primary {
-  --bs-alert-bg: #ddeaf2 !important;
-  --bs-alert-border-color: #d0e2ec !important;
+  --bs-alert-bg: custom.$blue-tint-fill !important;
+  --bs-alert-border-color: custom.$blue-tint-border !important;
 }
 
 .btn-primary, .btn-secondary, .btn-success {
@@ -2470,7 +2493,7 @@ textarea:focus-visible {
 
 .form-control:focus,
 .form-select:focus {
-  border-color: #dee2e6 !important;
+  border-color: custom.$border !important;
   box-shadow: none !important;
 }
 
@@ -2527,7 +2550,7 @@ caption {
 .skeleton-line {
   height: 20rem;
   margin: 5rem 10%;
-  background: linear-gradient(90deg, #eee 25%, #ddd 37%, #eee 63%);
+  background: linear-gradient(90deg, custom.$border-soft 25%, #ddd 37%, custom.$border-soft 63%);
   background-size: 400% 100%;
   animation: shimmer 3s ease infinite;
   border-radius: 1rem;
@@ -2546,11 +2569,11 @@ caption {
 
 /* Container */
 #mc_embed_signup {
-  background: #fff;
+  background: custom.$surface;
   font: 14px/1.45 Helvetica, Arial, sans-serif;
-  color: #222;
+  color: custom.$ink;
   max-width: 600px;
-  border: 1px solid #dcdcdc;
+  border: 1px solid custom.$border;
   border-radius: 8px;
   padding: 24px;
   box-shadow: 0 1px 2px rgba(0,0,0,0.04);
@@ -2569,7 +2592,7 @@ caption {
 #mc_embed_signup .indicates-required,
 #mc_embed_signup .helper_text {
   font-size: 12px;
-  color: #666;
+  color: custom.$muted;
   margin: 6px 0 14px;
 }
 
@@ -2586,7 +2609,7 @@ caption {
   display: inline-block;
   margin-bottom: 6px;
   font-weight: 600;
-  color: #222;
+  color: custom.$ink;
 }
 
 /* Inputs */
@@ -2599,11 +2622,11 @@ caption {
   display: block;
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #bbb;
+  border: 1px solid custom.$border-strong;
   border-radius: 4px;
   font: inherit;
-  color: #222;
-  background: #fff;
+  color: custom.$ink;
+  background: custom.$surface;
   box-sizing: border-box;
 }
 
@@ -2754,7 +2777,7 @@ caption {
   .navbar-collapse {
     max-height: calc(100vh - 50px);
     overflow-y: auto;
-    background-color: #f8f9fa;
+    background-color: custom.$surface-alt;
     padding: 0.5rem 0;
     border-top: 1px solid custom.$fabric-gray-200;
   }
@@ -2777,7 +2800,7 @@ caption {
   }
 
   .navbar-collapse .nav-item {
-    border-bottom: 1px solid #edf0f3;
+    border-bottom: 1px solid custom.$border-soft;
   }
 
   .navbar-collapse .nav-item:last-child {
@@ -2964,7 +2987,7 @@ caption {
 
 // Card-like wrapper for tables
 .table-responsive {
-  background: #fff;
+  background: custom.$surface;
   border-radius: 0.75rem;
   box-shadow: custom.$card-shadow;
   border: 1px solid custom.$fabric-gray-200;
@@ -2983,7 +3006,7 @@ caption {
   font-size: 0.9rem;
   border: none !important;
   margin-bottom: 0;
-  background: #fff;
+  background: custom.$surface;
   border-radius: 0.75rem;
   box-shadow: custom.$card-shadow;
   border: 1px solid custom.$fabric-gray-200 !important;
@@ -3914,7 +3937,7 @@ caption {
 /* ── Testbed Resource Summary ── */
 .res-summary-card {
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
   margin-bottom: 14px;
 }
 
@@ -3950,7 +3973,7 @@ caption {
 }
 
 .res-summary-cell {
-  background: #fff;
+  background: custom.$surface;
   padding: 9px 10px;
   min-width: 0;
 }
@@ -4029,7 +4052,7 @@ caption {
 
 .res-site-panel {
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
   min-width: 0;
   max-height: 420px;
   overflow: auto;
@@ -4189,7 +4212,7 @@ caption {
 .res-type-seg {
   display: flex;
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
 
   button {
     border: none;
@@ -4204,7 +4227,7 @@ caption {
     white-space: nowrap;
 
     &:not(:last-child) { border-right: 1px solid custom.$border; }
-    &.active { background: custom.$ink; color: #fff; }
+    &.active { background: custom.$chrome-bg; color: #fff; }
     &:hover:not(.active) { background: #F0F2F5; }
   }
 }
@@ -4224,7 +4247,7 @@ caption {
 
   button {
     border: 1px solid custom.$border;
-    background: #fff;
+    background: custom.$surface;
     font-family: inherit;
     font-size: 10.5px;
     font-weight: 500;
@@ -4235,9 +4258,9 @@ caption {
     white-space: nowrap;
 
     &.active {
-      background: custom.$ink;
+      background: custom.$chrome-bg;
       color: #fff;
-      border-color: custom.$ink;
+      border-color: custom.$chrome-bg;
     }
 
     &:hover:not(.active) { background: #F0F2F5; }
@@ -4249,7 +4272,7 @@ caption {
   align-items: center;
   gap: 6px;
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
   height: 29px;
   padding: 0 9px;
   width: 210px;
@@ -4273,7 +4296,7 @@ caption {
 /* ── Sites table ── */
 .res-sites-table-wrap {
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
   overflow-x: auto;
   margin-bottom: 22px;
 }
@@ -4288,7 +4311,7 @@ caption {
   gap: 10px;
   padding: 8px 14px;
   border-bottom: 1px solid custom.$border;
-  background: #F7F9FB;
+  background: custom.$surface-alt;
 
   span {
     font-size: 10px;
@@ -4366,7 +4389,7 @@ caption {
 
 /* ── Expanded site detail ── */
 .res-st-expand {
-  background: #F7F9FB;
+  background: custom.$surface-alt;
   border-bottom: 1px solid custom.$border;
 }
 
@@ -4398,7 +4421,7 @@ caption {
 
 .res-st-host-card {
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
   margin-bottom: 8px;
 }
 
@@ -4408,7 +4431,7 @@ caption {
   justify-content: space-between;
   padding: 8px 12px;
   border-bottom: 1px solid custom.$border-soft;
-  background: #FAFBFC;
+  background: custom.$surface-alt;
   font-size: 12px;
   color: custom.$ink-body;
 }
@@ -4431,7 +4454,7 @@ caption {
 /* ── Facility Ports card ── */
 .res-fp-card {
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
 }
 
 .res-fp-table-outer {
@@ -4467,7 +4490,7 @@ caption {
 
 .res-fp-th {
   padding: 8px 10px;
-  background: #F7F9FB;
+  background: custom.$surface-alt;
   border-bottom: 1px solid custom.$border;
   font-size: 10px;
   font-weight: 600;
@@ -4563,7 +4586,7 @@ caption {
   transition: background 0.12s;
 
   &:hover {
-    background: #EAF4FB;
+    background: custom.$blue-tint-fill;
     color: custom.$blue;
   }
 }
@@ -4585,7 +4608,7 @@ caption {
 /* ── Basic Information table ── */
 .sd-basic-table {
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
   margin-bottom: 20px;
 }
 
@@ -4610,7 +4633,7 @@ caption {
 .sd-basic-row-header > span {
   font-weight: 600;
   color: custom.$muted;
-  background: #F7F9FB;
+  background: custom.$surface-alt;
 }
 
 .sd-status-inline {
@@ -4628,8 +4651,8 @@ caption {
 
 /* ── Info banner (public view) ── */
 .sd-info-banner {
-  border: 1px solid #CFE4F5;
-  background: #EAF4FB;
+  border: 1px solid custom.$blue-tint-border;
+  background: custom.$blue-tint-fill;
   padding: 11px 14px;
   margin-bottom: 12px;
   font-size: 12px;
@@ -4650,7 +4673,7 @@ caption {
 .sd-time-input {
   .react-datetime-picker {
     border: 1px solid custom.$border;
-    background: #fff;
+    background: custom.$surface;
     height: 30px;
   }
 }
@@ -4668,13 +4691,13 @@ caption {
   margin-left: 4px;
   transition: background 0.12s;
 
-  &:hover { background: custom.$ink; }
+  &:hover { background: custom.$chrome-bg; }
   &:disabled { opacity: 0.6; cursor: not-allowed; }
 }
 
 .sd-btn-outline {
   background: transparent;
-  border: 1px solid #CFE4F5;
+  border: 1px solid custom.$blue-tint-border;
   color: #9BC4E2;
   font-family: inherit;
   font-size: 12px;
@@ -4685,7 +4708,7 @@ caption {
   transition: background 0.12s, color 0.12s, border-color 0.12s;
 
   &:hover {
-    background: #EAF4FB;
+    background: custom.$blue-tint-fill;
     color: custom.$blue;
     border-color: custom.$blue;
   }
@@ -4699,7 +4722,7 @@ caption {
 /* Top table (Core / Disk / RAM) */
 .sd-top-table {
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
   overflow-x: auto;
   margin-bottom: 0;
 }
@@ -4707,7 +4730,7 @@ caption {
 .sd-top-header {
   display: grid;
   grid-template-columns: minmax(150px, 1fr) repeat(3, minmax(150px, 1fr));
-  background: #F7F9FB;
+  background: custom.$surface-alt;
   border-bottom: 1px solid custom.$border;
 
   span {
@@ -4723,7 +4746,7 @@ caption {
   display: grid;
   grid-template-columns: minmax(150px, 1fr) repeat(3, minmax(150px, 1fr));
   align-items: center;
-  background: #FBFCFD;
+  background: custom.$surface-alt;
   border-bottom: 1px solid custom.$border;
 
   > span {
@@ -4767,14 +4790,14 @@ caption {
 .sd-comp-table {
   border: 1px solid custom.$border;
   border-top: 0;
-  background: #fff;
+  background: custom.$surface;
   overflow-x: auto;
 }
 
 .sd-comp-header-top {
   display: grid;
   grid-template-columns: minmax(120px, .9fr) minmax(366px, 3fr) minmax(150px, 1.1fr);
-  background: #F7F9FB;
+  background: custom.$surface-alt;
   border-bottom: 1px solid custom.$border;
   align-items: center;
 
@@ -4794,7 +4817,7 @@ caption {
 .sd-comp-header-sub {
   display: grid;
   grid-template-columns: minmax(120px, .9fr) minmax(160px, 1.3fr) minmax(96px, .8fr) minmax(110px, .9fr) minmax(150px, 1.1fr);
-  background: #F7F9FB;
+  background: custom.$surface-alt;
   border-bottom: 1px solid custom.$border;
 
   span {
@@ -4871,7 +4894,7 @@ caption {
 
 .sd-host-card {
   border: 1px solid custom.$border;
-  background: #fff;
+  background: custom.$surface;
 }
 
 .sd-host-toggle {

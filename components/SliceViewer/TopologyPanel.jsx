@@ -13,10 +13,10 @@ const sectionHeader = {
   fontWeight: 600,
   letterSpacing: ".06em",
   textTransform: "uppercase",
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   padding: "6px 12px",
-  borderBottom: "1px solid #E2E6EA",
-  background: "#F7F9FB",
+  borderBottom: "1px solid var(--fp-border)",
+  background: "var(--fp-surface-alt)",
 };
 
 const sectionBody = {
@@ -26,7 +26,7 @@ const sectionBody = {
 const labelStyle = {
   fontSize: 12,
   fontWeight: 500,
-  color: "#1B3A5C",
+  color: "var(--fp-ink)",
   marginBottom: 2,
   display: "block",
 };
@@ -34,26 +34,26 @@ const labelStyle = {
 const inputStyle = {
   width: "100%",
   height: 32,
-  border: "1px solid #E2E6EA",
+  border: "1px solid var(--fp-border)",
   padding: "0 8px",
   fontSize: 12,
-  color: "#2D3540",
+  color: "var(--fp-ink-body)",
   outline: "none",
-  background: "#fff",
+  background: "var(--fp-surface)",
 };
 
 const disabledInputStyle = {
   ...inputStyle,
-  background: "#F7F9FB",
-  color: "#5A6370",
+  background: "var(--fp-surface-alt)",
+  color: "var(--fp-muted)",
   cursor: "not-allowed",
 };
 
 const alertStyle = {
   fontSize: 12,
-  color: "#8A6D00",
-  background: "#FDF6DC",
-  border: "1px solid #F0D67A",
+  color: "var(--fp-status-warning-fg)",
+  background: "var(--fp-gold-tint-fill)",
+  border: "1px solid var(--fp-gold-tint-border)",
   padding: "6px 10px",
   margin: "6px 0",
 };
@@ -97,11 +97,11 @@ const nodeDropdownStyles = {
     minHeight: 32,
     height: 32,
     fontSize: 12,
-    borderColor: "#E2E6EA",
+    borderColor: "var(--fp-border)",
     borderRadius: 0,
     boxShadow: "none",
     flex: 1,
-    "&:hover": { borderColor: "#1A73B5" },
+    "&:hover": { borderColor: "var(--fp-blue)" },
   }),
   valueContainer: (base) => ({ ...base, padding: "0 8px" }),
   input: (base) => ({ ...base, margin: 0, padding: 0, caretColor: "transparent" }),
@@ -110,8 +110,8 @@ const nodeDropdownStyles = {
     ...base,
     fontSize: 12,
     padding: "6px 10px",
-    backgroundColor: state.isSelected ? "#1A73B5" : state.isFocused ? "#EAF4FB" : "#fff",
-    color: state.isSelected ? "#fff" : "#2D3540",
+    backgroundColor: state.isSelected ? "#1A73B5" : state.isFocused ? "var(--fp-blue-tint-fill)" : "var(--fp-surface)",
+    color: state.isSelected ? "#fff" : "var(--fp-ink-body)",
   }),
   menu: (base) => ({ ...base, borderRadius: 0, zIndex: 10 }),
   menuPortal: (base) => ({ ...base, zIndex: 9999 }),
@@ -277,20 +277,20 @@ function EditPanel({ selectedData, nodes, links, selectedCPs, onVMUpdate, onNode
             </button>
             <button type="button" onClick={handleNodeDeleteAndClear} style={btnDelete}>Delete</button>
           </div>
-          <div style={{ borderTop: "1px solid #E2E6EA", paddingTop: 8 }}>
+          <div style={{ borderTop: "1px solid var(--fp-border)", paddingTop: 8 }}>
             <SingleComponent
               addedComponents={getVMComponents()}
               onSliceComponentAdd={(data) => onSingleComponentAdd(data)}
             />
             {getVMComponents().length > 0 && (
               <div style={{ marginTop: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "#1B3A5C", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 4 }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--fp-ink)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 4 }}>
                   Attached Components:
                 </div>
                 {getVMComponents().map((c) => (
                   <div key={c.name} style={{
-                    fontSize: 12, padding: "4px 8px", background: "#EAF4FB",
-                    border: "1px solid #CFE4F5", marginBottom: 4,
+                    fontSize: 12, padding: "4px 8px", background: "var(--fp-blue-tint-fill)",
+                    border: "1px solid var(--fp-blue-tint-border)", marginBottom: 4,
                   }}>
                     {c.name} ({c.type} — {c.model})
                   </div>
@@ -373,7 +373,7 @@ function EditPanel({ selectedData, nodes, links, selectedCPs, onVMUpdate, onNode
             {isCPAvailable() ? (
               <button type="button" onClick={handleSelectCP} style={btnSelect}>Select</button>
             ) : (
-              <div style={{ fontSize: 12, color: "#5A6370" }}>
+              <div style={{ fontSize: 12, color: "var(--fp-muted)" }}>
                 <Info size={14} style={{ marginRight: 4 }} />
                 This connection point is already in use.
               </div>
@@ -497,7 +497,7 @@ export default function TopologyPanel({
       {nodes.length > 0 && (
         <div style={{
           display: "flex", gap: 6, padding: "8px 12px",
-          borderBottom: "1px solid #E2E6EA", background: "#F7F9FB",
+          borderBottom: "1px solid var(--fp-border)", background: "var(--fp-surface-alt)",
           alignItems: "center", flexShrink: 0,
         }}>
           <div style={{ flex: 1 }}>
@@ -542,7 +542,7 @@ export default function TopologyPanel({
             </div>
           )}
 
-          <section style={{ background: "#fff" }}>
+          <section style={{ background: "var(--fp-surface)" }}>
             <a
               href={portalData.learnArticles.guideToSliceBuilderSections["step2"]}
               target="_blank"
@@ -553,7 +553,7 @@ export default function TopologyPanel({
             </a>
             <div style={sectionBody}>
               {showResourceSpinner && (
-                <div style={{ fontSize: 12, color: "#5A6370" }}>Loading site resources...</div>
+                <div style={{ fontSize: 12, color: "var(--fp-muted)" }}>Loading site resources...</div>
               )}
               {!showResourceSpinner && (
                 <SideNodes
@@ -569,7 +569,7 @@ export default function TopologyPanel({
             </div>
           </section>
 
-          <section style={{ background: "#fff" }}>
+          <section style={{ background: "var(--fp-surface)" }}>
             <a
               href={portalData.learnArticles.guideToSliceBuilderSections["step3"]}
               target="_blank"
